@@ -140,9 +140,9 @@ it("SearchField disables the clear button along with the field", () => {
   expect(onInput).not.toHaveBeenCalled();
 });
 
-it("NumberInput buttons respect readOnly", () => {
+it("NumberInput buttons respect readonly", () => {
   const onInput = vi.fn();
-  mount(() => <NumberInput label="n" value={1} onInput={onInput} readOnly />);
+  mount(() => <NumberInput label="n" value={1} onInput={onInput} readonly />);
 
   q<HTMLButtonElement>('[aria-label="Increment"]').click();
 
