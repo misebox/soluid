@@ -1,4 +1,4 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { Align, CommonProps, Gap, Justify } from "./core/types";
 import { cls } from "./core/utils";
@@ -11,21 +11,21 @@ export interface StackProps extends CommonProps {
 }
 
 export function Stack(props: StackProps & JSX.HTMLAttributes<HTMLDivElement>) {
-  const [local, others] = splitProps(props, ["class", "density", "gap", "align", "justify", "children"]);
+  const others = omit(props, "class", "density", "gap", "align", "justify", "children");
 
   return (
     <div
       class={cls(
         "so-stack",
-        local.gap !== undefined && `so-stack--gap-${local.gap}`,
-        local.align && `so-stack--align-${local.align}`,
-        local.justify && `so-stack--justify-${local.justify}`,
-        local.class,
+        props.gap !== undefined && `so-stack--gap-${props.gap}`,
+        props.align && `so-stack--align-${props.align}`,
+        props.justify && `so-stack--justify-${props.justify}`,
+        props.class,
       )}
-      data-density={local.density}
+      data-density={props.density}
       {...others}
     >
-      {local.children}
+      {props.children}
     </div>
   );
 }

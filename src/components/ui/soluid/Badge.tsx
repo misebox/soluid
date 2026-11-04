@@ -1,4 +1,4 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { CommonProps, Fill, SmallSize, Variant } from "./core/types";
 import { cls } from "./core/utils";
@@ -11,21 +11,21 @@ export interface BadgeProps extends CommonProps {
 }
 
 export function Badge(props: BadgeProps & JSX.HTMLAttributes<HTMLSpanElement>) {
-  const [local, others] = splitProps(props, ["class", "density", "variant", "fill", "size", "children"]);
+  const others = omit(props, "class", "density", "variant", "fill", "size", "children");
 
   return (
     <span
       class={cls(
         "so-badge",
-        `so-badge--${local.variant ?? "neutral"}`,
-        `so-badge--${local.size ?? "md"}`,
-        local.fill === "solid" && "so-badge--solid",
-        local.class,
+        `so-badge--${props.variant ?? "neutral"}`,
+        `so-badge--${props.size ?? "md"}`,
+        props.fill === "solid" && "so-badge--solid",
+        props.class,
       )}
-      data-density={local.density}
+      data-density={props.density}
       {...others}
     >
-      {local.children}
+      {props.children}
     </span>
   );
 }

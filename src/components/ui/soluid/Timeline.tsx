@@ -1,4 +1,4 @@
-import { For, Show, splitProps } from "solid-js";
+import { For, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { CommonProps, FeedbackVariant } from "./core/types";
 import { cls } from "./core/utils";
@@ -19,11 +19,11 @@ export interface TimelineProps extends CommonProps {
 }
 
 export function Timeline(props: TimelineProps & JSX.HTMLAttributes<HTMLOListElement>) {
-  const [local, others] = splitProps(props, ["class", "density", "items"]);
+  const others = omit(props, "class", "density", "items");
 
   return (
-    <ol class={cls("so-timeline", local.class)} data-density={local.density} {...others}>
-      <For each={local.items}>
+    <ol class={cls("so-timeline", props.class)} data-density={props.density} {...others}>
+      <For each={props.items}>
         {(item) => (
           <li class={cls("so-timeline__item", `so-timeline__item--${item.variant ?? "info"}`)}>
             <span class="so-timeline__marker" aria-hidden="true">

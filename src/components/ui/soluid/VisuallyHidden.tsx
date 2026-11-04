@@ -1,4 +1,4 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 
 export interface VisuallyHiddenProps extends Omit<JSX.HTMLAttributes<HTMLSpanElement>, "class"> {
@@ -6,11 +6,11 @@ export interface VisuallyHiddenProps extends Omit<JSX.HTMLAttributes<HTMLSpanEle
 }
 
 export function VisuallyHidden(props: VisuallyHiddenProps) {
-  const [local, others] = splitProps(props, ["children"]);
+  const others = omit(props, "children");
 
   return (
     <span class="so-visually-hidden" {...others}>
-      {local.children}
+      {props.children}
     </span>
   );
 }

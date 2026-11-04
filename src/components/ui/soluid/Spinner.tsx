@@ -1,4 +1,4 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { CommonProps, Size, Variant } from "./core/types";
 import { cls } from "./core/utils";
@@ -11,19 +11,19 @@ export interface SpinnerProps extends CommonProps {
 }
 
 export function Spinner(props: SpinnerProps & Omit<JSX.HTMLAttributes<HTMLSpanElement>, "role" | "aria-label">) {
-  const [local, others] = splitProps(props, ["class", "density", "size", "variant", "label"]);
+  const others = omit(props, "class", "density", "size", "variant", "label");
 
   return (
     <span
       class={cls(
         "so-spinner",
-        `so-spinner--${local.size ?? "md"}`,
-        `so-spinner--${local.variant ?? "primary"}`,
-        local.class,
+        `so-spinner--${props.size ?? "md"}`,
+        `so-spinner--${props.variant ?? "primary"}`,
+        props.class,
       )}
       role="status"
-      aria-label={local.label ?? "Loading"}
-      data-density={local.density}
+      aria-label={props.label ?? "Loading"}
+      data-density={props.density}
       {...others}
     />
   );

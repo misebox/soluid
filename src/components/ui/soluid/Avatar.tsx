@@ -1,4 +1,4 @@
-import { createSignal, Show, splitProps } from "solid-js";
+import { createSignal, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { CommonProps } from "./core/types";
 import type { Size, Variant } from "./core/types";
@@ -23,36 +23,36 @@ function getInitials(name: string): string {
 
 // role and aria-label are omitted because both are derived from alt and name.
 export function Avatar(props: AvatarProps & Omit<JSX.HTMLAttributes<HTMLSpanElement>, "role" | "aria-label">) {
-  const [local, others] = splitProps(props, ["class", "density", "src", "alt", "name", "size", "variant"]);
+  const others = omit(props, "class", "density", "src", "alt", "name", "size", "variant");
 
   // Remember which src failed so a new src gets its chance to load.
   const [failedSrc, setFailedSrc] = createSignal<string>();
 
-  const showImage = () => local.src && failedSrc() !== local.src;
-  const initials = () => (local.name ? getInitials(local.name) : "");
+  const showImage = () => props.src && failedSrc() !== props.src;
+  const initials = () => (props.name ? getInitials(props.name) : "");
   // role="img" without a name is a violation, so an unnamed avatar stays a
   // plain decorative span rather than getting an invented English label.
-  const label = () => local.alt ?? local.name;
+  const label = () => props.alt ?? props.name;
 
   return (
     <span
       class={cls(
         "so-avatar",
-        `so-avatar--${local.size ?? "md"}`,
-        `so-avatar--${local.variant ?? "neutral"}`,
-        local.class,
+        `so-avatar--${props.size ?? "md"}`,
+        `so-avatar--${props.variant ?? "neutral"}`,
+        props.class,
       )}
       role={label() ? "img" : undefined}
       aria-label={label()}
-      data-density={local.density}
+      data-density={props.density}
       {...others}
     >
       <Show when={showImage()}>
         <img
           class="so-avatar__img"
-          src={local.src}
-          alt={local.alt ?? local.name ?? ""}
-          onError={() => setFailedSrc(local.src)}
+          src={props.src}
+          alt={props.alt ?? props.name ?? ""}
+          onError={() => setFailedSrc(props.src)}
         />
       </Show>
       <Show when={!showImage() && initials()}>

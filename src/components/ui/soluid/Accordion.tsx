@@ -1,4 +1,4 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { CommonProps } from "./core/types";
 import { cls } from "./core/utils";
@@ -16,11 +16,11 @@ export interface AccordionItemProps {
 }
 
 export function Accordion(props: AccordionProps & JSX.HTMLAttributes<HTMLDivElement>) {
-  const [local, others] = splitProps(props, ["class", "density", "children"]);
+  const others = omit(props, "class", "density", "children");
 
   return (
-    <div class={cls("so-accordion", local.class)} data-density={local.density} {...others}>
-      {local.children}
+    <div class={cls("so-accordion", props.class)} data-density={props.density} {...others}>
+      {props.children}
     </div>
   );
 }
@@ -29,25 +29,25 @@ export function Accordion(props: AccordionProps & JSX.HTMLAttributes<HTMLDivElem
 export function AccordionItem(
   props: AccordionItemProps & Omit<JSX.DetailsHtmlAttributes<HTMLDetailsElement>, "title">,
 ) {
-  const [local, others] = splitProps(props, ["title", "open", "disabled", "class", "children"]);
+  const others = omit(props, "title", "open", "disabled", "class", "children");
 
   return (
     <details
-      class={cls("so-accordion-item", local.disabled && "so-accordion-item--disabled", local.class)}
-      open={local.open}
+      class={cls("so-accordion-item", props.disabled && "so-accordion-item--disabled", props.class)}
+      open={props.open}
       {...others}
     >
       <summary
         class="so-accordion-item__trigger"
-        aria-disabled={local.disabled || undefined}
-        tabIndex={local.disabled ? -1 : undefined}
+        aria-disabled={props.disabled ? "true" : undefined}
+        tabindex={props.disabled ? -1 : undefined}
         onClick={(e) => {
-          if (local.disabled) {
+          if (props.disabled) {
             e.preventDefault();
           }
         }}
       >
-        <span class="so-accordion-item__title">{local.title}</span>
+        <span class="so-accordion-item__title">{props.title}</span>
         <svg
           class="so-accordion-item__chevron"
           width="16"
@@ -63,7 +63,7 @@ export function AccordionItem(
           <polyline points="6 9 12 15 18 9" />
         </svg>
       </summary>
-      <div class="so-accordion-item__content">{local.children}</div>
+      <div class="so-accordion-item__content">{props.children}</div>
     </details>
   );
 }

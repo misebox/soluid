@@ -1,4 +1,4 @@
-import { Show, splitProps } from "solid-js";
+import { omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { ButtonVariant, VariantProps } from "./core/types";
 import { cls } from "./core/utils";
@@ -11,7 +11,8 @@ export interface ButtonProps extends VariantProps<ButtonVariant> {
 }
 
 export function Button(props: ButtonProps & JSX.ButtonHTMLAttributes<HTMLButtonElement>) {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     "class",
     "density",
     "variant",
@@ -21,7 +22,7 @@ export function Button(props: ButtonProps & JSX.ButtonHTMLAttributes<HTMLButtonE
     "iconRight",
     "loading",
     "children",
-  ]);
+  );
 
   return (
     <button
@@ -30,28 +31,28 @@ export function Button(props: ButtonProps & JSX.ButtonHTMLAttributes<HTMLButtonE
       type="button"
       class={cls(
         "so-button",
-        `so-button--${local.variant ?? "neutral"}`,
-        `so-button--${local.size ?? "md"}`,
-        local.loading && "so-button--loading",
-        local.class,
+        `so-button--${props.variant ?? "neutral"}`,
+        `so-button--${props.size ?? "md"}`,
+        props.loading && "so-button--loading",
+        props.class,
       )}
-      disabled={local.disabled || local.loading}
-      aria-busy={local.loading || undefined}
-      data-density={local.density}
+      disabled={props.disabled || props.loading}
+      aria-busy={props.loading ? "true" : undefined}
+      data-density={props.density}
       {...others}
     >
-      <Show when={local.loading}>
+      <Show when={props.loading}>
         <span class="so-button__spinner" aria-hidden="true" />
       </Show>
-      <Show when={local.iconLeft}>
+      <Show when={props.iconLeft}>
         <span class="so-button__icon" aria-hidden="true">
-          {local.iconLeft}
+          {props.iconLeft}
         </span>
       </Show>
-      {local.children}
-      <Show when={local.iconRight}>
+      {props.children}
+      <Show when={props.iconRight}>
         <span class="so-button__icon" aria-hidden="true">
-          {local.iconRight}
+          {props.iconRight}
         </span>
       </Show>
     </button>

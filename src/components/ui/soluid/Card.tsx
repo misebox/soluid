@@ -1,4 +1,4 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { CommonProps } from "./core/types";
 import { cls } from "./core/utils";
@@ -26,45 +26,45 @@ export interface CardFooterProps {
 }
 
 export function Card(props: CardProps & JSX.HTMLAttributes<HTMLDivElement>) {
-  const [local, others] = splitProps(props, ["class", "density", "variant", "children"]);
+  const others = omit(props, "class", "density", "variant", "children");
 
   return (
     <div
-      class={cls("so-card", local.variant === "elevated" && "so-card--elevated", local.class)}
-      data-density={local.density}
+      class={cls("so-card", props.variant === "elevated" && "so-card--elevated", props.class)}
+      data-density={props.density}
       {...others}
     >
-      {local.children}
+      {props.children}
     </div>
   );
 }
 
 export function CardHeader(props: CardHeaderProps & JSX.HTMLAttributes<HTMLDivElement>) {
-  const [local, others] = splitProps(props, ["class", "children"]);
+  const others = omit(props, "class", "children");
 
   return (
-    <div class={cls("so-card__header", local.class)} {...others}>
-      {local.children}
+    <div class={cls("so-card__header", props.class)} {...others}>
+      {props.children}
     </div>
   );
 }
 
 export function CardBody(props: CardBodyProps & JSX.HTMLAttributes<HTMLDivElement>) {
-  const [local, others] = splitProps(props, ["class", "children"]);
+  const others = omit(props, "class", "children");
 
   return (
-    <div class={cls("so-card__body", local.class)} {...others}>
-      {local.children}
+    <div class={cls("so-card__body", props.class)} {...others}>
+      {props.children}
     </div>
   );
 }
 
 export function CardFooter(props: CardFooterProps & JSX.HTMLAttributes<HTMLDivElement>) {
-  const [local, others] = splitProps(props, ["class", "children"]);
+  const others = omit(props, "class", "children");
 
   return (
-    <div class={cls("so-card__footer", local.class)} {...others}>
-      {local.children}
+    <div class={cls("so-card__footer", props.class)} {...others}>
+      {props.children}
     </div>
   );
 }

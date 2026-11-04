@@ -1,4 +1,4 @@
-import { For, splitProps } from "solid-js";
+import { For, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { CommonProps } from "./core/types";
 import { cls } from "./core/utils";
@@ -11,15 +11,15 @@ export interface DescriptionListProps extends CommonProps {
 }
 
 export function DescriptionList(props: DescriptionListProps & JSX.HTMLAttributes<HTMLDListElement>) {
-  const [local, others] = splitProps(props, ["class", "density", "items", "columns"]);
+  const others = omit(props, "class", "density", "items", "columns");
 
   return (
     <dl
-      class={cls("so-description-list", (local.columns ?? 1) === 2 && "so-description-list--2col", local.class)}
-      data-density={local.density}
+      class={cls("so-description-list", (props.columns ?? 1) === 2 && "so-description-list--2col", props.class)}
+      data-density={props.density}
       {...others}
     >
-      <For each={local.items}>
+      <For each={props.items}>
         {(item) => (
           <>
             <dt class="so-description-list__term">{item.term}</dt>

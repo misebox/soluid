@@ -1,4 +1,4 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { CommonProps } from "./core/types";
 import { cls, mergeStyle } from "./core/utils";
@@ -10,16 +10,16 @@ export interface AspectRatioProps extends CommonProps {
 }
 
 export function AspectRatio(props: AspectRatioProps & JSX.HTMLAttributes<HTMLDivElement>) {
-  const [local, others] = splitProps(props, ["class", "density", "ratio", "children", "style"]);
+  const others = omit(props, "class", "density", "ratio", "children", "style");
 
   return (
     <div
-      class={cls("so-aspect-ratio", local.class)}
-      style={mergeStyle({ "aspect-ratio": String(local.ratio ?? 1) }, local.style)}
-      data-density={local.density}
+      class={cls("so-aspect-ratio", props.class)}
+      style={mergeStyle({ "aspect-ratio": String(props.ratio ?? 1) }, props.style)}
+      data-density={props.density}
       {...others}
     >
-      {local.children}
+      {props.children}
     </div>
   );
 }

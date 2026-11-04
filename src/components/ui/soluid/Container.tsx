@@ -1,4 +1,4 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { CommonProps } from "./core/types";
 import { cls } from "./core/utils";
@@ -14,20 +14,20 @@ export interface ContainerProps extends CommonProps {
 }
 
 export function Container(props: ContainerProps & JSX.HTMLAttributes<HTMLDivElement>) {
-  const [local, others] = splitProps(props, ["class", "density", "size", "padded", "children"]);
+  const others = omit(props, "class", "density", "size", "padded", "children");
 
   return (
     <div
       class={cls(
         "so-container",
-        `so-container--${local.size ?? "lg"}`,
-        local.padded !== false && "so-container--padded",
-        local.class,
+        `so-container--${props.size ?? "lg"}`,
+        props.padded !== false && "so-container--padded",
+        props.class,
       )}
-      data-density={local.density}
+      data-density={props.density}
       {...others}
     >
-      {local.children}
+      {props.children}
     </div>
   );
 }

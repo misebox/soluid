@@ -1,4 +1,4 @@
-import { createUniqueId, Show, splitProps } from "solid-js";
+import { createUniqueId, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { CommonProps } from "./core/types";
 import { cls } from "./core/utils";
@@ -19,15 +19,7 @@ export interface CollapsibleProps extends CommonProps {
  */
 // `title` is omitted because CollapsibleProps redefines it as JSX.
 export function Collapsible(props: CollapsibleProps & Omit<JSX.HTMLAttributes<HTMLDivElement>, "title">) {
-  const [local, others] = splitProps(props, [
-    "class",
-    "density",
-    "open",
-    "onOpenChange",
-    "title",
-    "disabled",
-    "children",
-  ]);
+  const others = omit(props, "class", "density", "open", "onOpenChange", "title", "disabled", "children");
 
   const id = createUniqueId();
   const triggerId = `so-collapsible-trigger-${id}`;
@@ -35,20 +27,20 @@ export function Collapsible(props: CollapsibleProps & Omit<JSX.HTMLAttributes<HT
 
   return (
     <div
-      class={cls("so-collapsible", local.open && "so-collapsible--open", local.class)}
-      data-density={local.density}
+      class={cls("so-collapsible", props.open && "so-collapsible--open", props.class)}
+      data-density={props.density}
       {...others}
     >
       <button
         type="button"
         id={triggerId}
         class="so-collapsible__trigger"
-        aria-expanded={local.open}
+        aria-expanded={props.open ? "true" : "false"}
         aria-controls={panelId}
-        disabled={local.disabled}
-        onClick={() => local.onOpenChange(!local.open)}
+        disabled={props.disabled}
+        onClick={() => props.onOpenChange(!props.open)}
       >
-        <span class="so-collapsible__title">{local.title}</span>
+        <span class="so-collapsible__title">{props.title}</span>
         <svg
           class="so-collapsible__chevron"
           viewBox="0 0 24 24"
@@ -62,9 +54,9 @@ export function Collapsible(props: CollapsibleProps & Omit<JSX.HTMLAttributes<HT
           <polyline points="6 9 12 15 18 9" />
         </svg>
       </button>
-      <Show when={local.open}>
+      <Show when={props.open}>
         <div id={panelId} class="so-collapsible__panel" role="region" aria-labelledby={triggerId}>
-          {local.children}
+          {props.children}
         </div>
       </Show>
     </div>

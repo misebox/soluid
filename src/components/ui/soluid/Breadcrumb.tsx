@@ -1,4 +1,4 @@
-import { Show, splitProps } from "solid-js";
+import { omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { CommonProps } from "./core/types";
 import { cls } from "./core/utils";
@@ -17,31 +17,31 @@ export interface BreadcrumbItemProps {
 }
 
 export function Breadcrumb(props: BreadcrumbProps & Omit<JSX.HTMLAttributes<HTMLElement>, "aria-label">) {
-  const [local, others] = splitProps(props, ["class", "density", "label", "children"]);
+  const others = omit(props, "class", "density", "label", "children");
 
   return (
     <nav
-      class={cls("so-breadcrumb", local.class)}
-      aria-label={local.label ?? "Breadcrumb"}
-      data-density={local.density}
+      class={cls("so-breadcrumb", props.class)}
+      aria-label={props.label ?? "Breadcrumb"}
+      data-density={props.density}
       {...others}
     >
-      <ol class="so-breadcrumb__list">{local.children}</ol>
+      <ol class="so-breadcrumb__list">{props.children}</ol>
     </nav>
   );
 }
 
 export function BreadcrumbItem(props: BreadcrumbItemProps & Omit<JSX.LiHTMLAttributes<HTMLLIElement>, "aria-current">) {
-  const [local, others] = splitProps(props, ["href", "current", "class", "children"]);
+  const others = omit(props, "href", "current", "class", "children");
 
   return (
     <li
-      class={cls("so-breadcrumb__item", local.current && "so-breadcrumb__item--current", local.class)}
-      {...(local.current ? { "aria-current": "page" } : {})}
+      class={cls("so-breadcrumb__item", props.current && "so-breadcrumb__item--current", props.class)}
+      {...(props.current ? { "aria-current": "page" } : {})}
       {...others}
     >
-      <Show when={local.href && !local.current} fallback={<span>{local.children}</span>}>
-        <a href={local.href}>{local.children}</a>
+      <Show when={props.href && !props.current} fallback={<span>{props.children}</span>}>
+        <a href={props.href}>{props.children}</a>
       </Show>
     </li>
   );

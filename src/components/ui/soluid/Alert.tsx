@@ -1,4 +1,4 @@
-import { Show, splitProps } from "solid-js";
+import { omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { CommonProps, FeedbackVariant } from "./core/types";
 import { cls } from "./core/utils";
@@ -12,22 +12,22 @@ export interface AlertProps extends CommonProps {
 }
 
 export function Alert(props: AlertProps & Omit<JSX.HTMLAttributes<HTMLDivElement>, "role">) {
-  const [local, others] = splitProps(props, ["class", "density", "variant", "children", "onDismiss", "dismissLabel"]);
+  const others = omit(props, "class", "density", "variant", "children", "onDismiss", "dismissLabel");
 
   return (
     <div
-      class={cls("so-alert", `so-alert--${local.variant ?? "info"}`, local.class)}
+      class={cls("so-alert", `so-alert--${props.variant ?? "info"}`, props.class)}
       role="alert"
-      data-density={local.density}
+      data-density={props.density}
       {...others}
     >
-      <div class="so-alert__content">{local.children}</div>
-      <Show when={local.onDismiss}>
+      <div class="so-alert__content">{props.children}</div>
+      <Show when={props.onDismiss}>
         <button
           type="button"
           class="so-alert__dismiss"
-          onClick={() => local.onDismiss?.()}
-          aria-label={local.dismissLabel ?? "Dismiss"}
+          onClick={() => props.onDismiss?.()}
+          aria-label={props.dismissLabel ?? "Dismiss"}
         >
           &times;
         </button>

@@ -1,4 +1,4 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { Align, CommonProps, Gap, GridColumns } from "./core/types";
 import { cls, mergeStyle } from "./core/utils";
@@ -23,38 +23,28 @@ export interface GridProps extends CommonProps {
 }
 
 export function Grid(props: GridProps & JSX.HTMLAttributes<HTMLDivElement>) {
-  const [local, others] = splitProps(props, [
-    "class",
-    "density",
-    "columns",
-    "minItemWidth",
-    "fit",
-    "gap",
-    "align",
-    "children",
-    "style",
-  ]);
+  const others = omit(props, "class", "density", "columns", "minItemWidth", "fit", "gap", "align", "children", "style");
 
   // min() keeps a single narrow item from overflowing its container.
   const autoColumns = () =>
-    local.minItemWidth
-      ? `repeat(auto-${local.fit ?? "fit"}, minmax(min(${local.minItemWidth}, 100%), 1fr))`
+    props.minItemWidth
+      ? `repeat(auto-${props.fit ?? "fit"}, minmax(min(${props.minItemWidth}, 100%), 1fr))`
       : undefined;
 
   return (
     <div
       class={cls(
         "so-grid",
-        local.minItemWidth === undefined && `so-grid--cols-${local.columns ?? 1}`,
-        local.gap !== undefined && `so-grid--gap-${local.gap}`,
-        local.align && `so-grid--align-${local.align}`,
-        local.class,
+        props.minItemWidth === undefined && `so-grid--cols-${props.columns ?? 1}`,
+        props.gap !== undefined && `so-grid--gap-${props.gap}`,
+        props.align && `so-grid--align-${props.align}`,
+        props.class,
       )}
-      style={mergeStyle({ "grid-template-columns": autoColumns() }, local.style)}
-      data-density={local.density}
+      style={mergeStyle({ "grid-template-columns": autoColumns() }, props.style)}
+      data-density={props.density}
       {...others}
     >
-      {local.children}
+      {props.children}
     </div>
   );
 }

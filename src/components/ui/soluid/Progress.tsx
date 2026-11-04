@@ -1,4 +1,4 @@
-import { For, Show, splitProps } from "solid-js";
+import { For, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { CommonProps, FeedbackVariant, SmallSize } from "./core/types";
 import { cls } from "./core/utils";
@@ -34,14 +34,14 @@ function clamp(n: number): number {
 }
 
 export function Progress(props: ProgressProps & ProgressAttributes) {
-  const [local, others] = splitProps(props, ["class", "density", "value", "variant", "segments", "size", "aria-label"]);
+  const others = omit(props, "class", "density", "value", "variant", "segments", "size", "aria-label");
 
-  const isSegmented = () => Array.isArray(local.segments) && local.segments.length > 0;
+  const isSegmented = () => Array.isArray(props.segments) && props.segments.length > 0;
 
-  const singleValue = () => clamp(local.value ?? 0);
+  const singleValue = () => clamp(props.value ?? 0);
 
   const segmentTotal = () => {
-    const segs = local.segments;
+    const segs = props.segments;
     if (!segs) return 0;
     let total = 0;
     for (const s of segs) total += clamp(s.value);
@@ -52,20 +52,20 @@ export function Progress(props: ProgressProps & ProgressAttributes) {
     <div
       class={cls(
         "so-progress",
-        `so-progress--${local.size ?? "md"}`,
-        isSegmented() ? "so-progress--multi" : `so-progress--${local.variant ?? "info"}`,
-        local.class,
+        `so-progress--${props.size ?? "md"}`,
+        isSegmented() ? "so-progress--multi" : `so-progress--${props.variant ?? "info"}`,
+        props.class,
       )}
       role="progressbar"
       aria-valuenow={isSegmented() ? segmentTotal() : singleValue()}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-label={local["aria-label"]}
-      data-density={local.density}
+      aria-label={props["aria-label"]}
+      data-density={props.density}
       {...others}
     >
       <Show when={isSegmented()} fallback={<div class="so-progress__bar" style={{ width: `${singleValue()}%` }} />}>
-        <For each={local.segments}>
+        <For each={props.segments}>
           {(seg) => (
             <div
               class={cls("so-progress__bar", `so-progress__bar--${seg.variant ?? "info"}`)}

@@ -25,9 +25,9 @@ export function prefersReducedMotion(): boolean {
  */
 export function mergeStyle(
   own: JSX.CSSProperties,
-  caller: JSX.CSSProperties | string | undefined,
+  caller: JSX.CSSProperties | string | false | undefined,
 ): JSX.CSSProperties | string {
-  if (caller === undefined) return own;
+  if (caller === undefined || caller === false) return own;
   if (typeof caller === "string") {
     const ownText = Object.entries(own)
       .map(([prop, value]) => `${prop}:${value}`)

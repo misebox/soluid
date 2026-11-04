@@ -1,4 +1,4 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { CommonProps, Orientation } from "./core/types";
 import { cls } from "./core/utils";
@@ -8,15 +8,15 @@ export interface DividerProps extends CommonProps {
 }
 
 export function Divider(props: DividerProps & JSX.HTMLAttributes<HTMLHRElement>) {
-  const [local, others] = splitProps(props, ["class", "density", "orientation"]);
+  const others = omit(props, "class", "density", "orientation");
 
-  const orientation = () => local.orientation ?? "horizontal";
+  const orientation = () => props.orientation ?? "horizontal";
 
   return (
     <hr
-      class={cls("so-divider", `so-divider--${orientation()}`, local.class)}
+      class={cls("so-divider", `so-divider--${orientation()}`, props.class)}
       aria-orientation={orientation()}
-      data-density={local.density}
+      data-density={props.density}
       {...others}
     />
   );

@@ -1,4 +1,4 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Dynamic } from "@solidjs/web";
 import type { CommonProps } from "./core/types";
@@ -27,18 +27,18 @@ export interface HeadingProps extends CommonProps {
 }
 
 export function Heading(props: HeadingProps & JSX.HTMLAttributes<HTMLHeadingElement>) {
-  const [local, others] = splitProps(props, ["class", "density", "level", "size", "children"]);
+  const others = omit(props, "class", "density", "level", "size", "children");
 
-  const level = () => local.level ?? 2;
+  const level = () => props.level ?? 2;
 
   return (
     <Dynamic
       component={`h${level()}`}
-      class={cls("so-heading", `so-heading--${local.size ?? SIZE_FOR_LEVEL[level()]}`, local.class)}
-      data-density={local.density}
+      class={cls("so-heading", `so-heading--${props.size ?? SIZE_FOR_LEVEL[level()]}`, props.class)}
+      data-density={props.density}
       {...others}
     >
-      {local.children}
+      {props.children}
     </Dynamic>
   );
 }

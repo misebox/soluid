@@ -1,4 +1,4 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { ButtonVariant, VariantProps } from "./core/types";
 import { cls } from "./core/utils";
@@ -9,7 +9,7 @@ export interface IconButtonProps extends VariantProps<ButtonVariant> {
 }
 
 export function IconButton(props: IconButtonProps & JSX.ButtonHTMLAttributes<HTMLButtonElement>) {
-  const [local, others] = splitProps(props, ["class", "density", "variant", "size", "disabled", "icon"]);
+  const others = omit(props, "class", "density", "variant", "size", "disabled", "icon");
 
   return (
     <button
@@ -17,15 +17,15 @@ export function IconButton(props: IconButtonProps & JSX.ButtonHTMLAttributes<HTM
       type="button"
       class={cls(
         "so-icon-button",
-        `so-icon-button--${local.variant ?? "neutral"}`,
-        `so-icon-button--${local.size ?? "md"}`,
-        local.class,
+        `so-icon-button--${props.variant ?? "neutral"}`,
+        `so-icon-button--${props.size ?? "md"}`,
+        props.class,
       )}
-      disabled={local.disabled}
-      data-density={local.density}
+      disabled={props.disabled}
+      data-density={props.density}
       {...others}
     >
-      {local.icon}
+      {props.icon}
     </button>
   );
 }

@@ -1,4 +1,4 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { Align, CommonProps, Gap, Justify } from "./core/types";
 import { cls } from "./core/utils";
@@ -12,22 +12,22 @@ export interface HStackProps extends CommonProps {
 }
 
 export function HStack(props: HStackProps & JSX.HTMLAttributes<HTMLDivElement>) {
-  const [local, others] = splitProps(props, ["class", "density", "gap", "align", "justify", "wrap", "children"]);
+  const others = omit(props, "class", "density", "gap", "align", "justify", "wrap", "children");
 
   return (
     <div
       class={cls(
         "so-hstack",
-        local.gap !== undefined && `so-hstack--gap-${local.gap}`,
-        local.align && `so-hstack--align-${local.align}`,
-        local.justify && `so-hstack--justify-${local.justify}`,
-        local.wrap && "so-hstack--wrap",
-        local.class,
+        props.gap !== undefined && `so-hstack--gap-${props.gap}`,
+        props.align && `so-hstack--align-${props.align}`,
+        props.justify && `so-hstack--justify-${props.justify}`,
+        props.wrap && "so-hstack--wrap",
+        props.class,
       )}
-      data-density={local.density}
+      data-density={props.density}
       {...others}
     >
-      {local.children}
+      {props.children}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Dynamic } from "@solidjs/web";
 import type { CommonProps, TextAlign } from "./core/types";
@@ -23,34 +23,24 @@ export interface TextProps extends CommonProps {
 }
 
 export function Text(props: TextProps & JSX.HTMLAttributes<HTMLElement>) {
-  const [local, others] = splitProps(props, [
-    "class",
-    "density",
-    "as",
-    "size",
-    "weight",
-    "tone",
-    "align",
-    "truncate",
-    "children",
-  ]);
+  const others = omit(props, "class", "density", "as", "size", "weight", "tone", "align", "truncate", "children");
 
   return (
     <Dynamic
-      component={local.as ?? "p"}
+      component={props.as ?? "p"}
       class={cls(
         "so-text",
-        `so-text--${local.size ?? "md"}`,
-        `so-text--weight-${local.weight ?? "normal"}`,
-        `so-text--tone-${local.tone ?? "default"}`,
-        local.align && `so-text--align-${local.align}`,
-        local.truncate && "so-text--truncate",
-        local.class,
+        `so-text--${props.size ?? "md"}`,
+        `so-text--weight-${props.weight ?? "normal"}`,
+        `so-text--tone-${props.tone ?? "default"}`,
+        props.align && `so-text--align-${props.align}`,
+        props.truncate && "so-text--truncate",
+        props.class,
       )}
-      data-density={local.density}
+      data-density={props.density}
       {...others}
     >
-      {local.children}
+      {props.children}
     </Dynamic>
   );
 }

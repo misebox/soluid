@@ -1,4 +1,4 @@
-import { Show, splitProps } from "solid-js";
+import { omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { CommonProps } from "./core/types";
 import { cls } from "./core/utils";
@@ -19,33 +19,24 @@ export interface LinkProps extends CommonProps {
 }
 
 export function Link(props: LinkProps & JSX.AnchorHTMLAttributes<HTMLAnchorElement>) {
-  const [local, others] = splitProps(props, [
-    "class",
-    "density",
-    "external",
-    "externalLabel",
-    "rel",
-    "underline",
-    "tone",
-    "children",
-  ]);
+  const others = omit(props, "class", "density", "external", "externalLabel", "rel", "underline", "tone", "children");
 
   return (
     <a
       // noreferrer alongside noopener keeps the referrer off cross-origin tabs.
-      target={local.external ? "_blank" : undefined}
-      rel={local.external ? cls("noopener noreferrer", local.rel) : local.rel}
+      target={props.external ? "_blank" : undefined}
+      rel={props.external ? cls("noopener noreferrer", props.rel) : props.rel}
       class={cls(
         "so-link",
-        `so-link--${local.tone ?? "primary"}`,
-        `so-link--underline-${local.underline ?? "hover"}`,
-        local.class,
+        `so-link--${props.tone ?? "primary"}`,
+        `so-link--underline-${props.underline ?? "hover"}`,
+        props.class,
       )}
-      data-density={local.density}
+      data-density={props.density}
       {...others}
     >
-      {local.children}
-      <Show when={local.external}>
+      {props.children}
+      <Show when={props.external}>
         <svg
           class="so-link__external-icon"
           viewBox="0 0 24 24"
@@ -58,7 +49,7 @@ export function Link(props: LinkProps & JSX.AnchorHTMLAttributes<HTMLAnchorEleme
         >
           <path d="M9 4h11v11M20 4 10 14M16 16v4H4V8h4" />
         </svg>
-        <VisuallyHidden>{local.externalLabel ?? "(opens in a new tab)"}</VisuallyHidden>
+        <VisuallyHidden>{props.externalLabel ?? "(opens in a new tab)"}</VisuallyHidden>
       </Show>
     </a>
   );

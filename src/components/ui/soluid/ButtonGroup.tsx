@@ -1,4 +1,4 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { CommonProps, Orientation } from "./core/types";
 import { cls } from "./core/utils";
@@ -13,22 +13,22 @@ export interface ButtonGroupProps extends CommonProps {
 }
 
 export function ButtonGroup(props: ButtonGroupProps & JSX.HTMLAttributes<HTMLDivElement>) {
-  const [local, others] = splitProps(props, ["class", "density", "orientation", "attached", "label", "children"]);
+  const others = omit(props, "class", "density", "orientation", "attached", "label", "children");
 
   return (
     <div
       class={cls(
         "so-button-group",
-        `so-button-group--${local.orientation ?? "horizontal"}`,
-        local.attached !== false && "so-button-group--attached",
-        local.class,
+        `so-button-group--${props.orientation ?? "horizontal"}`,
+        props.attached !== false && "so-button-group--attached",
+        props.class,
       )}
       role="group"
-      aria-label={local.label}
-      data-density={local.density}
+      aria-label={props.label}
+      data-density={props.density}
       {...others}
     >
-      {local.children}
+      {props.children}
     </div>
   );
 }
