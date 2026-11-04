@@ -1,4 +1,4 @@
-import { createSignal, For, Show, splitProps } from "solid-js";
+import { createSignal, For, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { CommonProps } from "./core/types";
 import { cls } from "./core/utils";
@@ -33,7 +33,8 @@ function formatSize(bytes: number): string {
 }
 
 export function FileUpload(props: FileUploadProps & Omit<JSX.HTMLAttributes<HTMLDivElement>, "onSelect">) {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     "class",
     "density",
     "onSelect",
@@ -45,27 +46,27 @@ export function FileUpload(props: FileUploadProps & Omit<JSX.HTMLAttributes<HTML
     "files",
     "onRemove",
     "removeLabel",
-  ]);
+  );
 
   const [dragging, setDragging] = createSignal(false);
 
   function emit(list: FileList | null): void {
     const all = Array.from(list ?? []);
     // A drop can carry several files even when the picker would allow one.
-    const files = local.multiple ? all : all.slice(0, 1);
-    if (files.length > 0) local.onSelect(files);
+    const files = props.multiple ? all : all.slice(0, 1);
+    if (files.length > 0) props.onSelect(files);
   }
 
   function handleDrop(e: DragEvent): void {
     e.preventDefault();
     setDragging(false);
-    if (!local.disabled) emit(e.dataTransfer?.files ?? null);
+    if (!props.disabled) emit(e.dataTransfer?.files ?? null);
   }
 
   function handleDragOver(e: DragEvent): void {
     // Always prevented, or the browser would open the dropped file.
     e.preventDefault();
-    if (local.disabled) {
+    if (props.disabled) {
       if (e.dataTransfer) e.dataTransfer.dropEffect = "none";
       return;
     }
@@ -73,14 +74,14 @@ export function FileUpload(props: FileUploadProps & Omit<JSX.HTMLAttributes<HTML
   }
 
   return (
-    <div class={cls("so-file-upload", local.class)} data-density={local.density} {...others}>
+    <div class={cls("so-file-upload", props.class)} data-density={props.density} {...others}>
       {/* A <label> wrapping the input keeps the whole zone clickable while the
           input itself stays the focusable, keyboard-operable control. */}
       <label
         class={cls(
           "so-file-upload__zone",
           dragging() && "so-file-upload__zone--dragging",
-          local.disabled && "so-file-upload__zone--disabled",
+          props.disabled && "so-file-upload__zone--disabled",
         )}
         onDrop={handleDrop}
         onDragOver={handleDragOver}
@@ -89,9 +90,9 @@ export function FileUpload(props: FileUploadProps & Omit<JSX.HTMLAttributes<HTML
         <input
           class="so-file-upload__input"
           type="file"
-          accept={local.accept}
-          multiple={local.multiple}
-          disabled={local.disabled}
+          accept={props.accept}
+          multiple={props.multiple}
+          disabled={props.disabled}
           onChange={(e) => {
             emit(e.currentTarget.files);
             // Allow selecting the same file twice in a row.
@@ -110,25 +111,25 @@ export function FileUpload(props: FileUploadProps & Omit<JSX.HTMLAttributes<HTML
         >
           <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 16v2.5A1.5 1.5 0 005.5 20h13a1.5 1.5 0 001.5-1.5V16" />
         </svg>
-        <span class="so-file-upload__label">{local.label}</span>
-        <Show when={local.hint}>
-          <span class="so-file-upload__hint">{local.hint}</span>
+        <span class="so-file-upload__label">{props.label}</span>
+        <Show when={props.hint}>
+          <span class="so-file-upload__hint">{props.hint}</span>
         </Show>
       </label>
 
-      <Show when={local.files?.length}>
+      <Show when={props.files?.length}>
         <ul class="so-file-upload__list">
-          <For each={local.files}>
+          <For each={props.files}>
             {(file, i) => (
               <li class="so-file-upload__file">
                 <span class="so-file-upload__name">{file.name}</span>
                 <span class="so-file-upload__size">{formatSize(file.size)}</span>
-                <Show when={local.onRemove}>
+                <Show when={props.onRemove}>
                   <button
                     type="button"
                     class="so-file-upload__remove"
-                    aria-label={local.removeLabel?.(file) ?? `Remove ${file.name}`}
-                    onClick={() => local.onRemove?.(file, i())}
+                    aria-label={props.removeLabel?.(file) ?? `Remove ${file.name}`}
+                    onClick={() => props.onRemove?.(file, i())}
                   >
                     &#x2715;
                   </button>

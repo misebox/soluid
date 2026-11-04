@@ -8,8 +8,8 @@ export interface FormFieldContextValue {
   hasError: boolean;
 }
 
-export const FormFieldContext = createContext<FormFieldContextValue>();
+export const FormFieldContext = createContext<FormFieldContextValue | null>(null);
 
 export function useFormField(): FormFieldContextValue | undefined {
-  return useContext(FormFieldContext);
+  return useContext(FormFieldContext) ?? undefined;
 }

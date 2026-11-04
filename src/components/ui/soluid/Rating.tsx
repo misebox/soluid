@@ -1,4 +1,4 @@
-import { createMemo, For, Show, splitProps } from "solid-js";
+import { createMemo, For, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { CommonProps, Size } from "./core/types";
 import { cls } from "./core/utils";
@@ -38,7 +38,8 @@ function Star(props: { filled: boolean }) {
 // onChange is omitted because RatingProps redefines it with a numeric value;
 // onKeyDown because the arrow keys are the component's own.
 export function Rating(props: RatingProps & Omit<JSX.HTMLAttributes<HTMLDivElement>, "onChange" | "onKeyDown">) {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     "class",
     "density",
     "value",
@@ -49,10 +50,10 @@ export function Rating(props: RatingProps & Omit<JSX.HTMLAttributes<HTMLDivEleme
     "size",
     "label",
     "itemLabel",
-  ]);
+  );
 
   const max = () => {
-    const requested = local.max ?? 5;
+    const requested = props.max ?? 5;
     // Array.from throws on Infinity and on lengths past 2^32-1.
     return Number.isFinite(requested) ? Math.max(0, Math.min(1000, Math.trunc(requested))) : 5;
   };
@@ -60,28 +61,28 @@ export function Rating(props: RatingProps & Omit<JSX.HTMLAttributes<HTMLDivEleme
   const items = createMemo(() => Array.from({ length: max() }, (_, i) => i + 1));
   // Exactly one tab stop: the selected item, else the first, so the group stays
   // reachable when the value is 0, fractional or above max.
-  const tabStop = createMemo(() => (items().includes(local.value) ? local.value : 1));
-  const itemLabel = (value: number) => local.itemLabel?.(value, max()) ?? `${value} of ${max()}`;
+  const tabStop = createMemo(() => (items().includes(props.value) ? props.value : 1));
+  const itemLabel = (value: number) => props.itemLabel?.(value, max()) ?? `${value} of ${max()}`;
   // A single image has no group name to carry the subject, so it leads the value.
-  const readOnlyLabel = () => (local.label ? `${local.label}: ${itemLabel(local.value)}` : itemLabel(local.value));
+  const readOnlyLabel = () => (props.label ? `${props.label}: ${itemLabel(props.value)}` : itemLabel(props.value));
 
   let root: HTMLDivElement | undefined;
 
   function select(value: number): void {
-    if (local.disabled || local.readOnly) return;
-    local.onChange?.(value);
+    if (props.disabled || props.readOnly) return;
+    props.onChange?.(value);
     // Roving tabindex: the stop moves to the new value, so focus must too.
     root?.querySelectorAll<HTMLButtonElement>('[role="radio"]')[Math.max(0, value - 1)]?.focus();
   }
 
   function handleKeyDown(e: KeyboardEvent): void {
-    if (local.disabled || local.readOnly) return;
+    if (props.disabled || props.readOnly) return;
     if (e.key === "ArrowRight" || e.key === "ArrowUp") {
       e.preventDefault();
-      select(Math.min(max(), local.value + 1));
+      select(Math.min(max(), props.value + 1));
     } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
       e.preventDefault();
-      select(Math.max(0, local.value - 1));
+      select(Math.max(0, props.value - 1));
     } else if (e.key === "Home") {
       e.preventDefault();
       select(1);
@@ -94,21 +95,21 @@ export function Rating(props: RatingProps & Omit<JSX.HTMLAttributes<HTMLDivEleme
   return (
     <div
       ref={root}
-      class={cls("so-rating", `so-rating--${local.size ?? "md"}`, local.disabled && "so-rating--disabled", local.class)}
+      class={cls("so-rating", `so-rating--${props.size ?? "md"}`, props.disabled && "so-rating--disabled", props.class)}
       // Read-only ratings are a single image, not a set of controls.
-      role={local.readOnly ? "img" : "radiogroup"}
-      aria-label={local.readOnly ? readOnlyLabel() : local.label}
-      data-density={local.density}
+      role={props.readOnly ? "img" : "radiogroup"}
+      aria-label={props.readOnly ? readOnlyLabel() : props.label}
+      data-density={props.density}
       onKeyDown={handleKeyDown}
       {...others}
     >
       <Show
-        when={!local.readOnly}
+        when={!props.readOnly}
         fallback={
           <For each={items()}>
             {(item) => (
-              <span class={cls("so-rating__item", item <= local.value && "so-rating__item--filled")}>
-                <Star filled={item <= local.value} />
+              <span class={cls("so-rating__item", item <= props.value && "so-rating__item--filled")}>
+                <Star filled={item <= props.value} />
               </span>
             )}
           </For>
@@ -118,15 +119,15 @@ export function Rating(props: RatingProps & Omit<JSX.HTMLAttributes<HTMLDivEleme
           {(item) => (
             <button
               type="button"
-              class={cls("so-rating__item", item <= local.value && "so-rating__item--filled")}
+              class={cls("so-rating__item", item <= props.value && "so-rating__item--filled")}
               role="radio"
-              aria-checked={item === local.value}
+              aria-checked={item === props.value ? "true" : "false"}
               aria-label={itemLabel(item)}
-              disabled={local.disabled}
-              tabIndex={item === tabStop() ? 0 : -1}
+              disabled={props.disabled}
+              tabindex={item === tabStop() ? 0 : -1}
               onClick={() => select(item)}
             >
-              <Star filled={item <= local.value} />
+              <Star filled={item <= props.value} />
             </button>
           )}
         </For>

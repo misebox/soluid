@@ -1,4 +1,4 @@
-import { children, createEffect, createSignal, createUniqueId, Show, splitProps } from "solid-js";
+import { children, createEffect, createSignal, createUniqueId, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { useCheckboxGroup } from "./CheckboxGroupContext";
 import type { CommonProps, SmallSize } from "./core/types";
@@ -24,7 +24,8 @@ export interface CheckboxProps extends CommonProps, CheckboxAttributes {
 }
 
 export function Checkbox(props: CheckboxProps) {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     "class",
     "density",
     "checked",
@@ -37,7 +38,7 @@ export function Checkbox(props: CheckboxProps) {
     "error",
     "hint",
     "children",
-  ]);
+  );
 
   let inputRef: HTMLInputElement | undefined;
 
@@ -51,46 +52,49 @@ export function Checkbox(props: CheckboxProps) {
   const [internal, setInternal] = createSignal(false);
 
   const isChecked = () => {
-    if (group && local.value != null) {
-      return group.value().includes(local.value);
+    if (group && props.value != null) {
+      return group.value().includes(props.value);
     }
-    return local.checked ?? internal();
+    return props.checked ?? internal();
   };
 
   const handleChange: JSX.ChangeEventHandlerUnion<HTMLInputElement, Event> = (e) => {
     const next = !isChecked();
     setInternal(next);
-    if (group && local.value != null) {
-      group.onChange(local.value, next);
+    if (group && props.value != null) {
+      group.onChange(props.value, next);
     }
-    local.onChange?.(next);
+    props.onChange?.(next);
     // A controlled parent may keep the old value; the box must follow the model.
     e.currentTarget.checked = isChecked();
   };
 
   const describedBy = () => {
-    if (local.error) return errorId;
-    if (local.hint) return hintId;
+    if (props.error) return errorId;
+    if (props.hint) return hintId;
     return undefined;
   };
 
-  createEffect(() => {
-    if (inputRef) {
-      inputRef.indeterminate = local.indeterminate ?? false;
-    }
-  });
+  createEffect(
+    () => props.indeterminate ?? false,
+    (indeterminate) => {
+      if (inputRef) {
+        inputRef.indeterminate = indeterminate;
+      }
+    },
+  );
 
-  // Resolved once: reading `local.children` twice would create it twice.
-  const content = children(() => local.children);
+  // Resolved once: reading `props.children` twice would create it twice.
+  const content = children(() => props.children);
 
   return (
-    <div class={cls("so-checkbox-wrapper", local.error && "so-checkbox-wrapper--error")} data-density={local.density}>
+    <div class={cls("so-checkbox-wrapper", props.error && "so-checkbox-wrapper--error")} data-density={props.density}>
       <label
         class={cls(
           "so-checkbox",
-          `so-checkbox--${local.size ?? "md"}`,
-          local.disabled && "so-checkbox--disabled",
-          local.class,
+          `so-checkbox--${props.size ?? "md"}`,
+          props.disabled && "so-checkbox--disabled",
+          props.class,
         )}
       >
         <input
@@ -98,15 +102,15 @@ export function Checkbox(props: CheckboxProps) {
           ref={inputRef}
           type="checkbox"
           class="so-checkbox__input"
-          value={local.value}
+          value={props.value}
           checked={isChecked()}
-          disabled={local.disabled}
+          disabled={props.disabled}
           onChange={handleChange}
-          aria-invalid={local.error ? true : undefined}
+          aria-invalid={props.error ? "true" : undefined}
           aria-describedby={describedBy()}
         />
         <span class="so-checkbox__indicator" aria-hidden="true">
-          <Show when={local.indeterminate}>
+          <Show when={props.indeterminate}>
             <svg
               class="so-checkbox__icon"
               viewBox="0 0 24 24"
@@ -119,7 +123,7 @@ export function Checkbox(props: CheckboxProps) {
               <path d="M4 12h16" />
             </svg>
           </Show>
-          <Show when={!local.indeterminate && isChecked()}>
+          <Show when={!props.indeterminate && isChecked()}>
             <svg
               class="so-checkbox__icon"
               viewBox="0 0 24 24"
@@ -133,18 +137,18 @@ export function Checkbox(props: CheckboxProps) {
             </svg>
           </Show>
         </span>
-        <Show when={local.label || content()}>
-          <span class="so-checkbox__label">{content() ?? local.label}</span>
+        <Show when={props.label || content()}>
+          <span class="so-checkbox__label">{content() ?? props.label}</span>
         </Show>
       </label>
-      <Show when={local.error}>
+      <Show when={props.error}>
         <p class="so-checkbox__error" id={errorId} role="alert">
-          {local.error}
+          {props.error}
         </p>
       </Show>
-      <Show when={!local.error && local.hint}>
+      <Show when={!props.error && props.hint}>
         <p class="so-checkbox__hint" id={hintId}>
-          {local.hint}
+          {props.hint}
         </p>
       </Show>
     </div>

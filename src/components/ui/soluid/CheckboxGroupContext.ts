@@ -5,8 +5,8 @@ export interface CheckboxGroupContextValue {
   onChange: (itemValue: string, checked: boolean) => void;
 }
 
-export const CheckboxGroupContext = createContext<CheckboxGroupContextValue>();
+export const CheckboxGroupContext = createContext<CheckboxGroupContextValue | null>(null);
 
 export function useCheckboxGroup(): CheckboxGroupContextValue | undefined {
-  return useContext(CheckboxGroupContext);
+  return useContext(CheckboxGroupContext) ?? undefined;
 }

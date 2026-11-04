@@ -1,4 +1,4 @@
-import { Show, splitProps } from "solid-js";
+import { omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { InteractiveProps } from "./core/types";
 import { cls } from "./core/utils";
@@ -6,7 +6,10 @@ import { FormField } from "./FormField";
 import { useFormField } from "./FormFieldContext";
 
 /** Native textarea attributes minus the ones this component owns. */
-type TextAreaAttributes = Omit<JSX.TextareaHTMLAttributes<HTMLTextAreaElement>, "value" | "onInput" | "class">;
+type TextAreaAttributes = Omit<
+  JSX.TextareaHTMLAttributes<HTMLTextAreaElement>,
+  "value" | "onInput" | "class" | "disabled"
+>;
 
 export interface TextAreaInputProps extends InteractiveProps, TextAreaAttributes {
   value?: string | undefined;
@@ -20,23 +23,23 @@ export interface TextAreaProps extends TextAreaInputProps {
 }
 
 export function TextAreaInput(props: TextAreaInputProps) {
-  const [local, others] = splitProps(props, ["value", "onInput", "rows", "size", "class", "density", "id"]);
+  const others = omit(props, "value", "onInput", "rows", "size", "class", "density", "id");
 
   const ctx = useFormField();
 
   const handleInput: JSX.InputEventHandlerUnion<HTMLTextAreaElement, InputEvent> = (e) => {
-    local.onInput?.(e.currentTarget.value);
+    props.onInput?.(e.currentTarget.value);
   };
 
   return (
     <textarea
       {...others}
-      id={ctx?.id ?? local.id}
-      class={cls("so-textarea__input", `so-textarea__input--${local.size ?? "md"}`, local.class)}
-      value={local.value ?? ""}
-      rows={local.rows ?? 3}
-      data-density={local.density}
-      aria-invalid={ctx?.hasError || undefined}
+      id={ctx?.id ?? props.id}
+      class={cls("so-textarea__input", `so-textarea__input--${props.size ?? "md"}`, props.class)}
+      value={props.value ?? ""}
+      rows={props.rows ?? 3}
+      data-density={props.density}
+      aria-invalid={ctx?.hasError ? "true" : undefined}
       aria-describedby={ctx?.hasError ? ctx.errorId : ctx?.hintId}
       onInput={handleInput}
     />
@@ -44,24 +47,24 @@ export function TextAreaInput(props: TextAreaInputProps) {
 }
 
 export function TextArea(props: TextAreaProps) {
-  const [field, input] = splitProps(props, ["label", "error", "hint", "required", "class", "density"]);
+  const input = omit(props, "label", "error", "hint", "required", "class", "density");
 
   return (
     <Show
-      when={field.label}
-      fallback={<TextAreaInput {...input} required={field.required} class={field.class} density={field.density} />}
+      when={props.label}
+      fallback={<TextAreaInput {...input} required={props.required} class={props.class} density={props.density} />}
     >
       {(label) => (
         <FormField
           label={label()}
-          id={input.id}
-          error={field.error}
-          hint={field.hint}
-          required={field.required}
-          class={field.class}
-          density={field.density}
+          id={input.id || undefined}
+          error={props.error}
+          hint={props.hint}
+          required={props.required || undefined}
+          class={props.class}
+          density={props.density}
         >
-          <TextAreaInput {...input} required={field.required} />
+          <TextAreaInput {...input} required={props.required} />
         </FormField>
       )}
     </Show>

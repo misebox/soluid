@@ -1,4 +1,4 @@
-import { createUniqueId, Show, splitProps } from "solid-js";
+import { createUniqueId, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { CommonProps } from "./core/types";
 import { cls } from "./core/utils";
@@ -17,19 +17,10 @@ export interface FormFieldProps extends CommonProps {
 
 // id is omitted because FormFieldProps uses it for the control, not the wrapper.
 export function FormField(props: FormFieldProps & Omit<JSX.HTMLAttributes<HTMLDivElement>, "id">) {
-  const [local, others] = splitProps(props, [
-    "class",
-    "density",
-    "label",
-    "id",
-    "error",
-    "hint",
-    "required",
-    "children",
-  ]);
+  const others = omit(props, "class", "density", "label", "id", "error", "hint", "required", "children");
 
   const id = createUniqueId();
-  const fieldId = () => local.id ?? `so-field-${id}`;
+  const fieldId = () => props.id ?? `so-field-${id}`;
   const errorId = `so-field-error-${id}`;
   const hintId = `so-field-hint-${id}`;
 
@@ -41,40 +32,40 @@ export function FormField(props: FormFieldProps & Omit<JSX.HTMLAttributes<HTMLDi
       return errorId;
     },
     get hintId() {
-      return local.hint ? hintId : undefined;
+      return props.hint ? hintId : undefined;
     },
     get hasError() {
-      return !!local.error;
+      return !!props.error;
     },
   };
 
   return (
-    <FormFieldContext.Provider value={context}>
+    <FormFieldContext value={context}>
       <div
-        class={cls("so-form-field", local.error && "so-form-field--error", local.class)}
-        data-density={local.density}
+        class={cls("so-form-field", props.error && "so-form-field--error", props.class)}
+        data-density={props.density}
         {...others}
       >
         <label class="so-form-field__label" for={fieldId()}>
-          {local.label}
-          <Show when={local.required}>
+          {props.label}
+          <Show when={props.required}>
             <span class="so-form-field__required" aria-hidden="true">
               *
             </span>
           </Show>
         </label>
-        {local.children}
-        <Show when={local.error}>
+        {props.children}
+        <Show when={props.error}>
           <p class="so-form-field__error" id={errorId} role="alert">
-            {local.error}
+            {props.error}
           </p>
         </Show>
-        <Show when={!local.error && local.hint}>
+        <Show when={!props.error && props.hint}>
           <p class="so-form-field__hint" id={hintId}>
-            {local.hint}
+            {props.hint}
           </p>
         </Show>
       </div>
-    </FormFieldContext.Provider>
+    </FormFieldContext>
   );
 }

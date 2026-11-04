@@ -1,4 +1,4 @@
-import { Show, splitProps } from "solid-js";
+import { omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { InteractiveProps } from "./core/types";
 import { cls } from "./core/utils";
@@ -8,7 +8,7 @@ import { TextFieldInput } from "./TextField";
 /** Native input attributes minus the ones this component owns; onKeyDown runs the search on Enter. */
 type SearchAttributes = Omit<
   JSX.InputHTMLAttributes<HTMLInputElement>,
-  "value" | "onInput" | "onKeyDown" | "type" | "size" | "class"
+  "value" | "onInput" | "onKeyDown" | "type" | "size" | "class" | "disabled"
 >;
 
 export interface SearchFieldProps extends InteractiveProps, SearchAttributes {
@@ -26,24 +26,24 @@ export interface SearchFieldProps extends InteractiveProps, SearchAttributes {
 }
 
 function SearchControl(props: SearchFieldProps) {
-  const [local, others] = splitProps(props, ["value", "onInput", "onSearch", "onClear", "clearLabel", "class"]);
+  const others = omit(props, "value", "onInput", "onSearch", "onClear", "clearLabel", "class");
 
   let inputRef: HTMLInputElement | undefined;
 
   function handleKeyDown(e: KeyboardEvent & { currentTarget: HTMLInputElement }): void {
     // keyCode 229 is how Safari delivers the Enter that confirms an IME composition.
     if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
-    local.onSearch?.(e.currentTarget.value);
+    props.onSearch?.(e.currentTarget.value);
   }
 
   function handleClear(): void {
-    local.onClear?.();
-    local.onInput?.("");
+    props.onClear?.();
+    props.onInput?.("");
     inputRef?.focus();
   }
 
   return (
-    <div class={cls("so-search-field", local.class)}>
+    <div class={cls("so-search-field", props.class)}>
       <svg
         class="so-search-field__icon"
         viewBox="0 0 24 24"
@@ -62,16 +62,16 @@ function SearchControl(props: SearchFieldProps) {
         ref={(el) => (inputRef = el)}
         class="so-search-field__input"
         type="text"
-        value={local.value}
-        onInput={local.onInput}
+        value={props.value}
+        onInput={props.onInput}
         onKeyDown={handleKeyDown}
       />
-      <Show when={local.value}>
+      <Show when={props.value}>
         <button
           type="button"
           class="so-search-field__clear"
           disabled={others.disabled}
-          aria-label={local.clearLabel ?? "Clear search"}
+          aria-label={props.clearLabel ?? "Clear search"}
           onClick={handleClear}
         >
           &#x2715;
@@ -82,24 +82,24 @@ function SearchControl(props: SearchFieldProps) {
 }
 
 export function SearchField(props: SearchFieldProps) {
-  const [field, control] = splitProps(props, ["label", "error", "hint", "required", "class", "density"]);
+  const control = omit(props, "label", "error", "hint", "required", "class", "density");
 
   return (
     <Show
-      when={field.label}
-      fallback={<SearchControl {...control} required={field.required} class={field.class} density={field.density} />}
+      when={props.label}
+      fallback={<SearchControl {...control} required={props.required} class={props.class} density={props.density} />}
     >
       {(label) => (
         <FormField
           label={label()}
-          id={control.id}
-          error={field.error}
-          hint={field.hint}
-          required={field.required}
-          class={field.class}
-          density={field.density}
+          id={control.id || undefined}
+          error={props.error}
+          hint={props.hint}
+          required={props.required || undefined}
+          class={props.class}
+          density={props.density}
         >
-          <SearchControl {...control} required={field.required} />
+          <SearchControl {...control} required={props.required} />
         </FormField>
       )}
     </Show>

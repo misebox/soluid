@@ -6,8 +6,8 @@ export interface RadioGroupContextValue {
   onChange: (value: string) => void;
 }
 
-export const RadioGroupContext = createContext<RadioGroupContextValue>();
+export const RadioGroupContext = createContext<RadioGroupContextValue | null>(null);
 
 export function useRadioGroup(): RadioGroupContextValue | undefined {
-  return useContext(RadioGroupContext);
+  return useContext(RadioGroupContext) ?? undefined;
 }

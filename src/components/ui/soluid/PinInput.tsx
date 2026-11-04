@@ -1,4 +1,4 @@
-import { Index, splitProps } from "solid-js";
+import { For, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { CommonProps } from "./core/types";
 import { cls } from "./core/utils";
@@ -34,7 +34,8 @@ export interface PinInputProps extends CommonProps {
 
 // onChange is omitted because PinInputProps redefines it with the box array.
 export function PinInput(props: PinInputProps & Omit<JSX.HTMLAttributes<HTMLDivElement>, "onChange">) {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     "class",
     "density",
     "value",
@@ -46,20 +47,20 @@ export function PinInput(props: PinInputProps & Omit<JSX.HTMLAttributes<HTMLDivE
     "label",
     "itemLabel",
     "onComplete",
-  ]);
+  );
 
   const boxes = new Map<number, HTMLInputElement>();
 
   const length = () => {
-    const requested = local.length ?? 6;
+    const requested = props.length ?? 6;
     // Array.from throws on Infinity and on lengths past 2^32-1.
     return Number.isFinite(requested) ? Math.max(0, Math.min(64, Math.trunc(requested))) : 6;
   };
-  const chars = () => Array.from({ length: length() }, (_, i) => local.value[i] ?? "");
+  const chars = () => Array.from({ length: length() }, (_, i) => props.value[i] ?? "");
   const itemLabel = (index: number) =>
-    local.itemLabel?.(index + 1, length()) ?? `Character ${index + 1} of ${length()}`;
+    props.itemLabel?.(index + 1, length()) ?? `Character ${index + 1} of ${length()}`;
 
-  const accepts = (char: string) => PATTERNS[local.type ?? "numeric"].test(char);
+  const accepts = (char: string) => PATTERNS[props.type ?? "numeric"].test(char);
 
   function focusBox(index: number): void {
     boxes.get(index)?.focus();
@@ -67,9 +68,9 @@ export function PinInput(props: PinInputProps & Omit<JSX.HTMLAttributes<HTMLDivE
   }
 
   function commit(next: string[]): void {
-    local.onChange(next);
+    props.onChange(next);
     if (next.length === length() && next.every((c) => c !== "")) {
-      local.onComplete?.(next.join(""));
+      props.onComplete?.(next.join(""));
     }
   }
 
@@ -138,36 +139,36 @@ export function PinInput(props: PinInputProps & Omit<JSX.HTMLAttributes<HTMLDivE
 
   return (
     <div
-      class={cls("so-pin-input", local.class)}
+      class={cls("so-pin-input", props.class)}
       role="group"
-      aria-label={local.label}
-      data-density={local.density}
+      aria-label={props.label}
+      data-density={props.density}
       {...others}
     >
       {/* Keyed by position: a box must survive its own character changing,
           or Backspace would dispose the focused input. */}
-      <Index each={chars()}>
+      <For each={chars()} keyed={false}>
         {(char, i) => (
           <input
             ref={(el) => boxes.set(i, el)}
             class="so-pin-input__box"
-            type={local.mask ? "password" : "text"}
-            inputMode={local.type === "alphanumeric" ? "text" : "numeric"}
+            type={props.mask ? "password" : "text"}
+            inputmode={props.type === "alphanumeric" ? "text" : "numeric"}
             autocomplete="one-time-code"
-            maxLength={1}
+            maxlength={1}
             value={char()}
-            disabled={local.disabled}
+            disabled={props.disabled}
             aria-label={itemLabel(i)}
             onInput={handleInput(i)}
             onKeyDown={(e) => handleKeyDown(i, e)}
             onPaste={(e) => handlePaste(i, e)}
             onFocus={(e) => e.currentTarget.select()}
             // Safari collapses the focus-time selection on mouseup, after which
-            // maxLength blocks typing over a filled box.
+            // maxlength blocks typing over a filled box.
             onMouseUp={(e) => e.preventDefault()}
           />
         )}
-      </Index>
+      </For>
     </div>
   );
 }

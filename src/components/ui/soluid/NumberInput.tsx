@@ -1,4 +1,4 @@
-import { Show, splitProps } from "solid-js";
+import { omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { InteractiveProps } from "./core/types";
 import { cls } from "./core/utils";
@@ -8,7 +8,7 @@ import { useFormField } from "./FormFieldContext";
 /** Native input attributes minus the ones this component owns. */
 type NumberAttributes = Omit<
   JSX.InputHTMLAttributes<HTMLInputElement>,
-  "value" | "onInput" | "onBlur" | "type" | "size" | "class" | "min" | "max" | "step"
+  "value" | "onInput" | "onBlur" | "type" | "size" | "class" | "min" | "max" | "step" | "disabled"
 >;
 
 interface NumberControlProps extends InteractiveProps, NumberAttributes {
@@ -45,7 +45,8 @@ function precisionOf(...values: number[]): number | undefined {
 }
 
 function NumberControl(props: NumberControlProps) {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     "value",
     "onInput",
     "min",
@@ -56,34 +57,31 @@ function NumberControl(props: NumberControlProps) {
     "density",
     "id",
     "disabled",
-    "readOnly",
     "readonly",
     "onBlur",
     "decrementLabel",
     "incrementLabel",
-  ]);
+  );
 
   const ctx = useFormField();
 
-  const stepValue = () => local.step ?? 1;
-  // Both spellings are valid input attributes.
-  const readOnly = () => local.readOnly || local.readonly;
+  const stepValue = () => props.step ?? 1;
 
   function clamp(val: number): number {
     let result = val;
-    if (local.min != null && result < local.min) result = local.min;
-    if (local.max != null && result > local.max) result = local.max;
+    if (props.min != null && result < props.min) result = props.min;
+    if (props.max != null && result > props.max) result = props.max;
     return result;
   }
 
   function nudge(direction: 1 | -1): void {
-    const current = local.value ?? 0;
+    const current = props.value ?? 0;
     const next = current + direction * stepValue();
     // A step like 0.1 has no exact binary form, so repeated nudges drift
     // (0.2 + 0.1 = 0.30000000000000004). Rounding back to the decimals the
     // step and the value carry keeps the number the one on screen.
     const places = precisionOf(stepValue(), current);
-    local.onInput?.(clamp(places === undefined ? next : Number(next.toFixed(places))));
+    props.onInput?.(clamp(places === undefined ? next : Number(next.toFixed(places))));
   }
 
   // Pass the raw parsed value through while typing. Clamping mid-input
@@ -92,7 +90,7 @@ function NumberControl(props: NumberControlProps) {
   const handleInput: JSX.InputEventHandlerUnion<HTMLInputElement, InputEvent> = (e) => {
     const parsed = parseFloat(e.currentTarget.value);
     if (!Number.isNaN(parsed)) {
-      local.onInput?.(parsed);
+      props.onInput?.(parsed);
     }
   };
 
@@ -100,42 +98,42 @@ function NumberControl(props: NumberControlProps) {
     const parsed = parseFloat(e.currentTarget.value);
     if (!Number.isNaN(parsed)) {
       const clamped = clamp(parsed);
-      if (clamped !== parsed) local.onInput?.(clamped);
+      if (clamped !== parsed) props.onInput?.(clamped);
     }
     // The box may be empty or hold a value the parent rejected; repaint from
     // the model so what is shown is what is stored. Uncontrolled, the box is
     // the model.
-    if (local.value != null) e.currentTarget.value = String(local.value);
-    local.onBlur?.(e);
+    if (props.value != null) e.currentTarget.value = String(props.value);
+    props.onBlur?.(e);
   };
 
   return (
     <div
-      class={cls("so-number-input", `so-number-input--${local.size ?? "md"}`, local.class)}
-      data-density={local.density}
+      class={cls("so-number-input", `so-number-input--${props.size ?? "md"}`, props.class)}
+      data-density={props.density}
     >
       <button
         type="button"
         class="so-number-input__button so-number-input__button--decrement"
-        disabled={local.disabled || readOnly()}
-        tabIndex={-1}
-        aria-label={local.decrementLabel ?? "Decrement"}
+        disabled={props.disabled || props.readonly}
+        tabindex={-1}
+        aria-label={props.decrementLabel ?? "Decrement"}
         onClick={() => nudge(-1)}
       >
         -
       </button>
       <input
         {...others}
-        id={ctx?.id ?? local.id}
+        id={ctx?.id ?? props.id}
         class="so-number-input__input"
         type="number"
-        value={local.value ?? ""}
-        min={local.min}
-        max={local.max}
-        step={local.step}
-        disabled={local.disabled}
-        readOnly={readOnly()}
-        aria-invalid={ctx?.hasError || undefined}
+        value={props.value ?? ""}
+        min={props.min}
+        max={props.max}
+        step={props.step}
+        disabled={props.disabled}
+        readonly={props.readonly}
+        aria-invalid={ctx?.hasError ? "true" : undefined}
         aria-describedby={ctx?.hasError ? ctx.errorId : ctx?.hintId}
         onInput={handleInput}
         onBlur={handleBlur}
@@ -143,9 +141,9 @@ function NumberControl(props: NumberControlProps) {
       <button
         type="button"
         class="so-number-input__button so-number-input__button--increment"
-        disabled={local.disabled || readOnly()}
-        tabIndex={-1}
-        aria-label={local.incrementLabel ?? "Increment"}
+        disabled={props.disabled || props.readonly}
+        tabindex={-1}
+        aria-label={props.incrementLabel ?? "Increment"}
         onClick={() => nudge(1)}
       >
         +
@@ -155,24 +153,24 @@ function NumberControl(props: NumberControlProps) {
 }
 
 export function NumberInput(props: NumberInputProps) {
-  const [field, control] = splitProps(props, ["label", "error", "hint", "required", "class", "density"]);
+  const control = omit(props, "label", "error", "hint", "required", "class", "density");
 
   return (
     <Show
-      when={field.label}
-      fallback={<NumberControl {...control} required={field.required} class={field.class} density={field.density} />}
+      when={props.label}
+      fallback={<NumberControl {...control} required={props.required} class={props.class} density={props.density} />}
     >
       {(label) => (
         <FormField
           label={label()}
-          id={control.id}
-          error={field.error}
-          hint={field.hint}
-          required={field.required}
-          class={field.class}
-          density={field.density}
+          id={control.id || undefined}
+          error={props.error}
+          hint={props.hint}
+          required={props.required || undefined}
+          class={props.class}
+          density={props.density}
         >
-          <NumberControl {...control} required={field.required} />
+          <NumberControl {...control} required={props.required} />
         </FormField>
       )}
     </Show>

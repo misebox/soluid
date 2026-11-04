@@ -1,4 +1,4 @@
-import { children, Show, splitProps } from "solid-js";
+import { children, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { CommonProps } from "./core/types";
 import { cls } from "./core/utils";
@@ -18,23 +18,23 @@ export interface RadioButtonProps extends CommonProps, RadioAttributes {
 }
 
 export function RadioButton(props: RadioButtonProps) {
-  const [local, others] = splitProps(props, ["class", "density", "value", "label", "disabled", "children"]);
+  const others = omit(props, "class", "density", "value", "label", "disabled", "children");
 
   const group = useRadioGroup();
 
-  const isChecked = () => group?.value() === local.value;
+  const isChecked = () => group?.value() === props.value;
 
   const handleChange: JSX.ChangeEventHandlerUnion<HTMLInputElement, Event> = () => {
-    group?.onChange(local.value);
+    group?.onChange(props.value);
   };
 
-  // Resolved once: reading `local.children` twice would create it twice.
-  const content = children(() => local.children);
+  // Resolved once: reading `props.children` twice would create it twice.
+  const content = children(() => props.children);
 
   return (
     <label
-      class={cls("so-radio-button", local.disabled && "so-radio-button--disabled", local.class)}
-      data-density={local.density}
+      class={cls("so-radio-button", props.disabled && "so-radio-button--disabled", props.class)}
+      data-density={props.density}
     >
       <input
         {...others}
@@ -42,16 +42,16 @@ export function RadioButton(props: RadioButtonProps) {
         class="so-radio-button__input"
         // The group owns the name so the browser treats the buttons as one set.
         name={group?.name ?? others.name}
-        value={local.value}
+        value={props.value}
         checked={isChecked()}
-        disabled={local.disabled}
+        disabled={props.disabled}
         onChange={handleChange}
       />
       <span class="so-radio-button__indicator" aria-hidden="true">
         <span class="so-radio-button__dot" />
       </span>
-      <Show when={local.label || content()}>
-        <span class="so-radio-button__label">{content() ?? local.label}</span>
+      <Show when={props.label || content()}>
+        <span class="so-radio-button__label">{content() ?? props.label}</span>
       </Show>
     </label>
   );

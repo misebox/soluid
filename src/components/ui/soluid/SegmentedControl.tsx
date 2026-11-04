@@ -1,4 +1,4 @@
-import { createMemo, For, splitProps } from "solid-js";
+import { createMemo, For, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { CommonProps, SmallSize } from "./core/types";
 import { cls } from "./core/utils";
@@ -34,43 +34,34 @@ export interface SegmentedControlProps<T extends string = string> extends Common
 export function SegmentedControl<T extends string = string>(
   props: SegmentedControlProps<T> & SegmentedControlAttributes,
 ) {
-  const [local, others] = splitProps(props, [
-    "class",
-    "density",
-    "value",
-    "onChange",
-    "options",
-    "size",
-    "label",
-    "fullWidth",
-  ]);
+  const others = omit(props, "class", "density", "value", "onChange", "options", "size", "label", "fullWidth");
 
   // Memos: every segment reads these, so a plain accessor would re-filter the
   // whole list once per segment.
-  const selectable = createMemo(() => local.options.filter((option) => !option.disabled));
+  const selectable = createMemo(() => props.options.filter((option) => !option.disabled));
   /**
    * Exactly one tab stop: the selection, else the first enabled segment. By
    * position, so a derived options array still matches and two options sharing
    * a value do not both claim it.
    */
   const tabStopIndex = createMemo(() => {
-    const selected = local.options.findIndex((option) => option.value === local.value && !option.disabled);
-    return selected !== -1 ? selected : local.options.findIndex((option) => !option.disabled);
+    const selected = props.options.findIndex((option) => option.value === props.value && !option.disabled);
+    return selected !== -1 ? selected : props.options.findIndex((option) => !option.disabled);
   });
 
   let root: HTMLDivElement | undefined;
 
   // Roving tabindex: the stop moves to the chosen segment, so focus must too.
   function choose(option: SegmentedControlOption<T>): void {
-    local.onChange(option.value);
-    const index = local.options.indexOf(option);
+    props.onChange(option.value);
+    const index = props.options.indexOf(option);
     root?.querySelectorAll<HTMLButtonElement>('[role="radio"]')[index]?.focus();
   }
 
   function moveSelection(offset: number): void {
     const options = selectable();
     if (options.length === 0) return;
-    const current = options.findIndex((option) => option.value === local.value);
+    const current = options.findIndex((option) => option.value === props.value);
     const option = options[(current + offset + options.length) % options.length];
     if (option) choose(option);
   }
@@ -99,26 +90,26 @@ export function SegmentedControl<T extends string = string>(
       ref={root}
       class={cls(
         "so-segmented",
-        `so-segmented--${local.size ?? "md"}`,
-        local.fullWidth && "so-segmented--full",
-        local.class,
+        `so-segmented--${props.size ?? "md"}`,
+        props.fullWidth && "so-segmented--full",
+        props.class,
       )}
       role="radiogroup"
-      aria-label={local.label}
-      data-density={local.density}
+      aria-label={props.label}
+      data-density={props.density}
       onKeyDown={handleKeyDown}
       {...others}
     >
-      <For each={local.options}>
+      <For each={props.options}>
         {(option, i) => (
           <button
             type="button"
-            class={cls("so-segmented__item", local.value === option.value && "so-segmented__item--active")}
+            class={cls("so-segmented__item", props.value === option.value && "so-segmented__item--active")}
             role="radio"
-            aria-checked={local.value === option.value}
+            aria-checked={props.value === option.value ? "true" : "false"}
             disabled={option.disabled}
-            tabIndex={i() === tabStopIndex() ? 0 : -1}
-            onClick={() => local.onChange(option.value)}
+            tabindex={i() === tabStopIndex() ? 0 : -1}
+            onClick={() => props.onChange(option.value)}
           >
             {option.label}
           </button>

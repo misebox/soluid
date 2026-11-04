@@ -1,4 +1,4 @@
-import { Show, splitProps } from "solid-js";
+import { omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { InteractiveProps } from "./core/types";
 import { cls, mergeStyle } from "./core/utils";
@@ -8,7 +8,7 @@ import { useFormField } from "./FormFieldContext";
 /** Native range attributes minus the ones this component owns. */
 type RangeAttributes = Omit<
   JSX.InputHTMLAttributes<HTMLInputElement>,
-  "value" | "onInput" | "type" | "size" | "class" | "min" | "max" | "step"
+  "value" | "onInput" | "type" | "size" | "class" | "min" | "max" | "step" | "disabled"
 >;
 
 export interface SliderInputProps extends InteractiveProps, RangeAttributes {
@@ -30,7 +30,8 @@ export interface SliderProps extends SliderInputProps {
 }
 
 export function SliderInput(props: SliderInputProps) {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     "value",
     "onInput",
     "min",
@@ -43,17 +44,17 @@ export function SliderInput(props: SliderInputProps) {
     "showValue",
     "formatValue",
     "style",
-  ]);
+  );
 
   const ctx = useFormField();
 
   // parseFloat("") is a normal way to end up with NaN here, and NaN would reach
   // the DOM as min="NaN" and a NaN% track.
   const finite = (value: number, fallback: number) => (Number.isFinite(value) ? value : fallback);
-  const min = () => finite(local.min ?? 0, 0);
-  const max = () => finite(local.max ?? 100, 100);
-  const current = () => finite(local.value ?? min(), min());
-  const display = () => local.formatValue?.(current()) ?? String(current());
+  const min = () => finite(props.min ?? 0, 0);
+  const max = () => finite(props.max ?? 100, 100);
+  const current = () => finite(props.value ?? min(), min());
+  const display = () => props.formatValue?.(current()) ?? String(current());
 
   /** Position of the filled portion, used to paint the track. */
   const progress = () => {
@@ -63,39 +64,39 @@ export function SliderInput(props: SliderInputProps) {
 
   const handleInput: JSX.InputEventHandlerUnion<HTMLInputElement, InputEvent> = (e) => {
     const input = e.currentTarget;
-    local.onInput?.(input.valueAsNumber);
+    props.onInput?.(input.valueAsNumber);
     // Updates made in an event handler are batched, so the model has only
     // settled a microtask later. A parent that keeps the old value would
     // otherwise leave the thumb where the drag ended while the filled track
     // and the readout still show the value it kept.
     queueMicrotask(() => {
       // Uncontrolled: there is no model to disagree with.
-      if (local.value == null) return;
+      if (props.value == null) return;
       const settled = String(current());
       if (input.value !== settled) input.value = settled;
     });
   };
 
   return (
-    <div class={cls("so-slider", `so-slider--${local.size ?? "md"}`, local.class)} data-density={local.density}>
+    <div class={cls("so-slider", `so-slider--${props.size ?? "md"}`, props.class)} data-density={props.density}>
       {/* A range input clamps and snaps `value` against the bounds it has when the
           value lands, so `min`, `max` and `step` must be set before it. */}
       <input
         {...others}
-        id={ctx?.id ?? local.id}
+        id={ctx?.id ?? props.id}
         class="so-slider__input"
         type="range"
         min={min()}
         max={max()}
-        step={local.step}
+        step={props.step}
         value={current()}
-        style={mergeStyle({ "--so-slider-progress": `${progress()}%` }, local.style)}
-        aria-valuetext={local.formatValue ? display() : undefined}
-        aria-invalid={ctx?.hasError || undefined}
+        style={mergeStyle({ "--so-slider-progress": `${progress()}%` }, props.style || undefined)}
+        aria-valuetext={props.formatValue ? display() : undefined}
+        aria-invalid={ctx?.hasError ? "true" : undefined}
         aria-describedby={ctx?.hasError ? ctx.errorId : ctx?.hintId}
         onInput={handleInput}
       />
-      <Show when={local.showValue}>
+      <Show when={props.showValue}>
         <output class="so-slider__value">{display()}</output>
       </Show>
     </div>
@@ -103,24 +104,24 @@ export function SliderInput(props: SliderInputProps) {
 }
 
 export function Slider(props: SliderProps) {
-  const [field, input] = splitProps(props, ["label", "error", "hint", "required", "class", "density"]);
+  const input = omit(props, "label", "error", "hint", "required", "class", "density");
 
   return (
     <Show
-      when={field.label}
-      fallback={<SliderInput {...input} required={field.required} class={field.class} density={field.density} />}
+      when={props.label}
+      fallback={<SliderInput {...input} required={props.required} class={props.class} density={props.density} />}
     >
       {(label) => (
         <FormField
           label={label()}
-          id={input.id}
-          error={field.error}
-          hint={field.hint}
-          required={field.required}
-          class={field.class}
-          density={field.density}
+          id={input.id || undefined}
+          error={props.error}
+          hint={props.hint}
+          required={props.required || undefined}
+          class={props.class}
+          density={props.density}
         >
-          <SliderInput {...input} required={field.required} />
+          <SliderInput {...input} required={props.required} />
         </FormField>
       )}
     </Show>

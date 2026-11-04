@@ -1,4 +1,4 @@
-import { children, createUniqueId, Show, splitProps } from "solid-js";
+import { children, createUniqueId, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { createToggle } from "./core/createToggle";
 import type { CommonProps, SmallSize } from "./core/types";
@@ -22,7 +22,8 @@ export interface SwitchProps extends CommonProps, SwitchAttributes {
 }
 
 export function Switch(props: SwitchProps) {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     "class",
     "density",
     "checked",
@@ -35,21 +36,21 @@ export function Switch(props: SwitchProps) {
     "children",
     "name",
     "value",
-  ]);
+  );
 
   const id = createUniqueId();
   const errorId = `so-sw-error-${id}`;
   const hintId = `so-sw-hint-${id}`;
 
   const toggle = createToggle({
-    pressed: () => local.checked,
+    pressed: () => props.checked,
     onPressedChange(pressed) {
-      local.onChange?.(pressed);
+      props.onChange?.(pressed);
     },
   });
 
   const handleClick = () => {
-    if (!local.disabled) {
+    if (!props.disabled) {
       toggle.toggle();
     }
   };
@@ -57,62 +58,62 @@ export function Switch(props: SwitchProps) {
   const handleKeyDown: JSX.EventHandlerUnion<HTMLButtonElement, KeyboardEvent> = (e) => {
     if (e.key === " " || e.key === "Enter") {
       e.preventDefault();
-      if (!local.disabled) {
+      if (!props.disabled) {
         toggle.toggle();
       }
     }
   };
 
   const describedBy = () => {
-    if (local.error) return errorId;
-    if (local.hint) return hintId;
+    if (props.error) return errorId;
+    if (props.hint) return hintId;
     return undefined;
   };
 
-  // Resolved once: reading `local.children` twice would create it twice.
-  const content = children(() => local.children);
+  // Resolved once: reading `props.children` twice would create it twice.
+  const content = children(() => props.children);
 
   return (
-    <div class={cls("so-switch-wrapper", local.error && "so-switch-wrapper--error")} data-density={local.density}>
+    <div class={cls("so-switch-wrapper", props.error && "so-switch-wrapper--error")} data-density={props.density}>
       <label
         class={cls(
           "so-switch",
-          `so-switch--${local.size ?? "md"}`,
-          local.disabled && "so-switch--disabled",
-          local.class,
+          `so-switch--${props.size ?? "md"}`,
+          props.disabled && "so-switch--disabled",
+          props.class,
         )}
       >
         {/* The track is a button, so the form needs a field of its own; like a
             checkbox it only submits while on. */}
-        <Show when={local.name && toggle.pressed()}>
-          <input type="hidden" name={local.name} value={local.value == null ? "on" : String(local.value)} />
+        <Show when={props.name && toggle.pressed()}>
+          <input type="hidden" name={props.name} value={props.value == null ? "on" : String(props.value)} />
         </Show>
         <button
           {...others}
           type="button"
           role="switch"
           class="so-switch__track"
-          aria-checked={toggle.pressed()}
-          aria-invalid={local.error ? true : undefined}
+          aria-checked={toggle.pressed() ? "true" : "false"}
+          aria-invalid={props.error ? "true" : undefined}
           aria-describedby={describedBy()}
-          disabled={local.disabled}
+          disabled={props.disabled}
           onClick={handleClick}
           onKeyDown={handleKeyDown}
         >
           <span class="so-switch__thumb" />
         </button>
-        <Show when={local.label || content()}>
-          <span class="so-switch__label">{content() ?? local.label}</span>
+        <Show when={props.label || content()}>
+          <span class="so-switch__label">{content() ?? props.label}</span>
         </Show>
       </label>
-      <Show when={local.error}>
+      <Show when={props.error}>
         <p class="so-switch__error" id={errorId} role="alert">
-          {local.error}
+          {props.error}
         </p>
       </Show>
-      <Show when={!local.error && local.hint}>
+      <Show when={!props.error && props.hint}>
         <p class="so-switch__hint" id={hintId}>
-          {local.hint}
+          {props.hint}
         </p>
       </Show>
     </div>

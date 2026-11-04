@@ -1,4 +1,4 @@
-import { Show, splitProps } from "solid-js";
+import { omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { InteractiveProps } from "./core/types";
 import { cls } from "./core/utils";
@@ -6,7 +6,10 @@ import { FormField } from "./FormField";
 import { useFormField } from "./FormFieldContext";
 
 /** Native input attributes minus the ones this component owns. */
-type InputAttributes = Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "value" | "onInput" | "type" | "size" | "class">;
+type InputAttributes = Omit<
+  JSX.InputHTMLAttributes<HTMLInputElement>,
+  "value" | "onInput" | "type" | "size" | "class" | "disabled"
+>;
 
 export type TextFieldType = "text" | "email" | "password" | "url" | "tel" | "search" | "number" | "date";
 
@@ -23,12 +26,12 @@ export interface TextFieldProps extends TextFieldInputProps {
 }
 
 export function TextFieldInput(props: TextFieldInputProps) {
-  const [local, others] = splitProps(props, ["value", "onInput", "type", "size", "class", "density", "id"]);
+  const others = omit(props, "value", "onInput", "type", "size", "class", "density", "id");
 
   const ctx = useFormField();
 
   const handleInput: JSX.InputEventHandlerUnion<HTMLInputElement, InputEvent> = (e) => {
-    local.onInput?.(e.currentTarget.value);
+    props.onInput?.(e.currentTarget.value);
   };
 
   return (
@@ -36,12 +39,12 @@ export function TextFieldInput(props: TextFieldInputProps) {
       {...others}
       // Inside a FormField the id belongs to the field so <label for> matches;
       // standalone, the caller's id applies.
-      id={ctx?.id ?? local.id}
-      class={cls("so-text-field__input", `so-text-field__input--${local.size ?? "md"}`, local.class)}
-      type={local.type ?? "text"}
-      value={local.value ?? ""}
-      data-density={local.density}
-      aria-invalid={ctx?.hasError || undefined}
+      id={ctx?.id ?? props.id}
+      class={cls("so-text-field__input", `so-text-field__input--${props.size ?? "md"}`, props.class)}
+      type={props.type ?? "text"}
+      value={props.value ?? ""}
+      data-density={props.density}
+      aria-invalid={ctx?.hasError ? "true" : undefined}
       aria-describedby={ctx?.hasError ? ctx.errorId : ctx?.hintId}
       onInput={handleInput}
     />
@@ -49,24 +52,24 @@ export function TextFieldInput(props: TextFieldInputProps) {
 }
 
 export function TextField(props: TextFieldProps) {
-  const [field, input] = splitProps(props, ["label", "error", "hint", "required", "class", "density"]);
+  const input = omit(props, "label", "error", "hint", "required", "class", "density");
 
   return (
     <Show
-      when={field.label}
-      fallback={<TextFieldInput {...input} required={field.required} class={field.class} density={field.density} />}
+      when={props.label}
+      fallback={<TextFieldInput {...input} required={props.required} class={props.class} density={props.density} />}
     >
       {(label) => (
         <FormField
           label={label()}
-          id={input.id}
-          error={field.error}
-          hint={field.hint}
-          required={field.required}
-          class={field.class}
-          density={field.density}
+          id={input.id || undefined}
+          error={props.error}
+          hint={props.hint}
+          required={props.required || undefined}
+          class={props.class}
+          density={props.density}
         >
-          <TextFieldInput {...input} required={field.required} />
+          <TextFieldInput {...input} required={props.required} />
         </FormField>
       )}
     </Show>
