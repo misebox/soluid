@@ -425,7 +425,7 @@ const solidRules: Rule[] = [
   {
     id: "solid/forward-rest-props",
     level: "error",
-    summary: "splitProps rest is captured and spread onto the root element",
+    summary: "omit rest is captured and spread onto the root element",
     check: ({ components }) => {
       const findings: Finding[] = [];
       for (const source of components) {
@@ -433,29 +433,18 @@ const solidRules: Rule[] = [
           if (!ts.isVariableDeclaration(node)) return;
           const init = node.initializer;
           if (!init || !ts.isCallExpression(init)) return;
-          if (init.expression.getText() !== "splitProps") return;
-          if (!ts.isArrayBindingPattern(node.name)) return;
+          if (init.expression.getText() !== "omit") return;
+          if (!ts.isIdentifier(node.name)) return;
 
-          const rest = node.name.elements[1];
-          const restName = rest && ts.isBindingElement(rest) ? rest.name.getText() : undefined;
+          const restName = node.name.text;
 
-          if (!restName) {
-            findings.push({
-              rule: "solid/forward-rest-props",
-              level: "error",
-              file: relative(source.file),
-              line: lineOf(source.ast, node.getStart()),
-              message: "splitProps rest is discarded — callers cannot pass id, name, aria-* or event handlers through",
-            });
-            return;
-          }
           if (restName.startsWith("_")) {
             findings.push({
               rule: "solid/forward-rest-props",
               level: "error",
               file: relative(source.file),
               line: lineOf(source.ast, node.getStart()),
-              message: `splitProps rest "${restName}" is deliberately unused — extra props are silently dropped`,
+              message: `omit rest "${restName}" is deliberately unused — extra props are silently dropped`,
             });
             return;
           }
@@ -465,7 +454,7 @@ const solidRules: Rule[] = [
               level: "error",
               file: relative(source.file),
               line: lineOf(source.ast, node.getStart()),
-              message: `splitProps rest "${restName}" is never spread onto an element`,
+              message: `omit rest "${restName}" is never spread onto an element`,
             });
           }
         });
@@ -633,13 +622,13 @@ const a11yRules: Rule[] = [
           for (const node of findJsxTags(source, tag)) {
             const attrs = attributeNames(node);
             if (!attrs.has("onClick")) continue;
-            if (attrs.has("role") && attrs.has("tabIndex")) continue;
+            if (attrs.has("role") && attrs.has("tabindex")) continue;
             findings.push({
               rule: "a11y/interactive-div",
               level: "warn",
               file: relative(source.file),
               line: lineOf(source.ast, node.getStart()),
-              message: `<${tag} onClick> without both role and tabIndex is unreachable by keyboard`,
+              message: `<${tag} onClick> without both role and tabindex is unreachable by keyboard`,
             });
           }
         }
