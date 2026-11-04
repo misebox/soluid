@@ -315,7 +315,7 @@ function packagesImportedBy(archive: Map<string, string>, writing: string[]): st
     for (const match of (archive.get(file) ?? "").matchAll(/from\s+["']([^."'][^"']*)["']/g)) {
       const specifier = match[1];
       if (specifier === undefined) continue;
-      if (specifier === "solid-js" || specifier.startsWith("solid-js/")) continue;
+      if (specifier === "solid-js" || specifier.startsWith("solid-js/") || specifier === "@solidjs/web") continue;
       const parts = specifier.split("/");
       packages.add(specifier.startsWith("@") ? parts.slice(0, 2).join("/") : (parts[0] ?? specifier));
     }
