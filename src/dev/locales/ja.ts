@@ -513,6 +513,8 @@ export const ja: Record<string, string> = {
   "SelectInputProps.onChange": "選択が変更されたときのコールバック",
   "SelectInputProps.options": "選択可能なオプションの配列",
   "SelectInputProps.placeholder": "未選択時に表示されるプレースホルダー選択肢",
+  "SelectInputProps.id": "要素の id。FormField の内側ではフィールドの id が使われる",
+  "SelectInputProps.required": "必須項目として扱う",
   "TextFieldInputProps.value": "現在のテキスト値",
   "TextFieldInputProps.onInput": "入力のたびに呼ばれるコールバック",
   "TextFieldInputProps.type": "入力タイプ: text, email, password, url, tel, search, number, date",
@@ -684,6 +686,7 @@ export const ja: Record<string, string> = {
   // ToastContainerProps
   "ToastContainerProps.position": "トーストの表示位置",
   "ToastContainerProps.dismissLabel": "各トーストの閉じるボタンのアクセシブルラベル",
+  "ToastContainerProps.class": "コンテナに追加する CSS クラス",
 
   // TimePickerControlProps
   "TimePickerControlProps.value": "選択中の時刻 (24時間制の HH:MM)",

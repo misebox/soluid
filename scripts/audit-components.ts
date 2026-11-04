@@ -492,7 +492,7 @@ const solidRules: Rule[] = [
   {
     id: "solid/effect-listener-cleanup",
     level: "error",
-    summary: "Listeners registered inside createEffect are removed by onCleanup in the same effect",
+    summary: "Listeners registered inside createEffect are removed by the cleanup the same effect returns",
     check: ({ components }) => {
       const findings: Finding[] = [];
       for (const source of components) {
@@ -501,14 +501,14 @@ const solidRules: Rule[] = [
           if (node.expression.getText() !== "createEffect") return;
           const body = node.getText();
           if (!body.includes("addEventListener")) return;
-          if (body.includes("onCleanup")) return;
+          if (body.includes("removeEventListener") || body.includes("onCleanup")) return;
           findings.push({
             rule: "solid/effect-listener-cleanup",
             level: "error",
             file: relative(source.file),
             line: lineOf(source.ast, node.getStart()),
             message:
-              "createEffect registers a listener without an onCleanup inside the effect — re-runs leak the previous listener",
+              "createEffect registers a listener without removing it in the effect's cleanup — re-runs leak the previous listener",
           });
         });
       }

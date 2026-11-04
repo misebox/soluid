@@ -514,6 +514,8 @@ export const en: Record<string, string> = {
   "SelectInputProps.onChange": "Callback when the selection changes",
   "SelectInputProps.options": "Array of selectable options",
   "SelectInputProps.placeholder": "Placeholder option shown when nothing is selected",
+  "SelectInputProps.id": "Element id; inside a FormField the field's id is used instead",
+  "SelectInputProps.required": "Mark the field as required",
   "TextFieldInputProps.value": "Current text value",
   "TextFieldInputProps.onInput": "Callback on every keystroke",
   "TextFieldInputProps.type":
@@ -686,6 +688,7 @@ export const en: Record<string, string> = {
   // ToastContainerProps
   "ToastContainerProps.position": "Toast position on screen",
   "ToastContainerProps.dismissLabel": "Accessible label for each toast's dismiss button",
+  "ToastContainerProps.class": "Additional CSS class for the container",
 
   // TimePickerControlProps
   "TimePickerControlProps.value": "Selected time as HH:MM on a 24-hour clock",
