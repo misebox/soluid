@@ -1,5 +1,5 @@
 import { autoUpdate, computePosition, flip, offset, shift } from "@floating-ui/dom";
-import { createEffect, createSignal, createUniqueId, For, onCleanup, Show, splitProps } from "solid-js";
+import { createEffect, createSignal, createUniqueId, For, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Portal } from "@solidjs/web";
 import { claimEscape, getFocusableElements, isInsideNewerLayer, takeEscape } from "./core/createFocusTrap";
@@ -27,7 +27,7 @@ const HEX = /^#[0-9a-fA-F]{6}$/;
 /** Native button attributes minus the ones this component owns. */
 type TriggerAttributes = Omit<
   JSX.ButtonHTMLAttributes<HTMLButtonElement>,
-  "onChange" | "onClick" | "type" | "class" | "size" | "value"
+  "onChange" | "onClick" | "type" | "class" | "size" | "value" | "disabled"
 >;
 
 /** Colours are `#rrggbb`, the form `<input type="color">` accepts. */
@@ -57,7 +57,8 @@ export interface ColorPickerProps extends ColorPickerControlProps {
 }
 
 export function ColorPickerControl(props: ColorPickerControlProps) {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     "value",
     "onChange",
     "swatches",
@@ -72,7 +73,7 @@ export function ColorPickerControl(props: ColorPickerControlProps) {
     "swatchLabel",
     "customLabel",
     "hexLabel",
-  ]);
+  );
 
   const ctx = useFormField();
   const panelId = `so-color-picker-${createUniqueId()}`;
@@ -82,10 +83,10 @@ export function ColorPickerControl(props: ColorPickerControlProps) {
   const [draft, setDraft] = createSignal<string | null>(null);
 
   let triggerRef: HTMLButtonElement | undefined;
-  const [panelRef, setPanelRef] = createSignal<HTMLDivElement | undefined>(undefined);
+  const [panelRef, setPanelRef] = createSignal<HTMLDivElement | undefined>(undefined, { ownedWrite: true });
 
-  const color = () => local.value ?? "#000000";
-  const swatches = () => local.swatches ?? DEFAULT_SWATCHES;
+  const color = () => props.value ?? "#000000";
+  const swatches = () => props.swatches ?? DEFAULT_SWATCHES;
 
   function close(): void {
     setOpen(false);
@@ -94,7 +95,7 @@ export function ColorPickerControl(props: ColorPickerControlProps) {
   }
 
   function commit(next: string): void {
-    local.onChange?.(next);
+    props.onChange?.(next);
   }
 
   function handleHexInput(text: string): void {
@@ -125,11 +126,13 @@ export function ColorPickerControl(props: ColorPickerControlProps) {
     (getFocusableElements(panel)[0] ?? panel).focus();
   }
 
-  createEffect(() => {
-    const panel = panelRef();
-    if (!open() || !triggerRef || !panel) return;
-    onCleanup(autoUpdate(triggerRef, panel, updatePosition));
-  });
+  createEffect(
+    () => [open(), panelRef()] as const,
+    ([isOpen, panel]) => {
+      if (!isOpen || !triggerRef || !panel) return;
+      return autoUpdate(triggerRef, panel, updatePosition);
+    },
+  );
 
   function handleKeyDown(e: KeyboardEvent): void {
     if (e.key === "Escape") {
@@ -166,43 +169,50 @@ export function ColorPickerControl(props: ColorPickerControlProps) {
     setDraft(null);
   }
 
-  createEffect(() => {
-    if (!open()) return;
-    document.addEventListener("pointerdown", handleClickOutside);
-    document.addEventListener("keydown", handleKeyDown);
-    onCleanup(claimEscape(panelId, panelRef(), triggerRef));
-    onCleanup(() => {
-      document.removeEventListener("pointerdown", handleClickOutside);
-      document.removeEventListener("keydown", handleKeyDown);
-    });
-  });
+  createEffect(
+    () => [open(), panelRef()] as const,
+    ([isOpen, panel]) => {
+      if (!isOpen) return;
+      document.addEventListener("pointerdown", handleClickOutside);
+      document.addEventListener("keydown", handleKeyDown);
+      const releaseEscape = claimEscape(panelId, panel, triggerRef);
+      return () => {
+        releaseEscape();
+        document.removeEventListener("pointerdown", handleClickOutside);
+        document.removeEventListener("keydown", handleKeyDown);
+      };
+    },
+  );
 
   // Disabled while open: drop the panel, or it keeps taking picks.
-  createEffect(() => {
-    if (!local.disabled) return;
-    setOpen(false);
-    setDraft(null);
-  });
+  createEffect(
+    () => props.disabled,
+    (disabled) => {
+      if (!disabled) return;
+      setOpen(false);
+      setDraft(null);
+    },
+  );
 
   return (
     <div
-      class={cls("so-color-picker", `so-color-picker--${local.size ?? "md"}`, local.class)}
-      data-density={local.density}
+      class={cls("so-color-picker", `so-color-picker--${props.size ?? "md"}`, props.class)}
+      data-density={props.density}
     >
       {/* The trigger is a button, so the form needs its own field to submit; a
           text input rather than hidden so `required` takes part in validation. */}
-      <Show when={local.name}>
+      <Show when={props.name}>
         {(name) => (
           <VisuallyHidden>
             <input
               type="text"
-              tabIndex={-1}
+              tabindex={-1}
               aria-hidden="true"
               name={name()}
-              value={local.value ?? ""}
-              required={local.required}
-              disabled={local.disabled}
-              onInput={(e) => (e.currentTarget.value = local.value ?? "")}
+              value={props.value ?? ""}
+              required={props.required}
+              disabled={props.disabled}
+              onInput={(e) => (e.currentTarget.value = props.value ?? "")}
             />
           </VisuallyHidden>
         )}
@@ -211,17 +221,17 @@ export function ColorPickerControl(props: ColorPickerControlProps) {
         {...others}
         ref={triggerRef}
         type="button"
-        id={ctx?.id ?? local.id}
+        id={ctx?.id ?? props.id}
         class="so-color-picker__trigger"
         // A combobox like the TimePicker trigger: a plain button may carry neither
         // aria-required nor an active descendant.
         role="combobox"
-        disabled={local.disabled}
-        aria-required={local.required || undefined}
+        disabled={props.disabled}
+        aria-required={props.required ? "true" : undefined}
         aria-haspopup="dialog"
-        aria-expanded={open()}
+        aria-expanded={open() ? "true" : "false"}
         aria-controls={open() ? panelId : undefined}
-        aria-invalid={ctx?.hasError || undefined}
+        aria-invalid={ctx?.hasError ? "true" : undefined}
         aria-describedby={ctx?.hasError ? ctx.errorId : ctx?.hintId}
         onClick={() => setOpen(!open())}
       >
@@ -236,8 +246,8 @@ export function ColorPickerControl(props: ColorPickerControlProps) {
             id={panelId}
             class="so-color-picker__panel"
             role="dialog"
-            tabIndex={-1}
-            aria-label={local.panelLabel ?? "Choose a colour"}
+            tabindex={-1}
+            aria-label={props.panelLabel ?? "Choose a colour"}
           >
             <div class="so-color-picker__swatches">
               <For each={swatches()}>
@@ -249,8 +259,8 @@ export function ColorPickerControl(props: ColorPickerControlProps) {
                       swatch?.toLowerCase() === color().toLowerCase() && "so-color-picker__swatch--selected",
                     )}
                     style={{ "background-color": swatch }}
-                    aria-label={local.swatchLabel?.(swatch) ?? swatch}
-                    aria-pressed={swatch?.toLowerCase() === color().toLowerCase()}
+                    aria-label={props.swatchLabel?.(swatch) ?? swatch}
+                    aria-pressed={swatch?.toLowerCase() === color().toLowerCase() ? "true" : "false"}
                     onClick={() => {
                       commit(swatch?.toLowerCase());
                       close();
@@ -261,7 +271,7 @@ export function ColorPickerControl(props: ColorPickerControlProps) {
             </div>
 
             <label class="so-color-picker__field">
-              <span class="so-color-picker__field-label">{local.customLabel ?? "Custom"}</span>
+              <span class="so-color-picker__field-label">{props.customLabel ?? "Custom"}</span>
               <input
                 class="so-color-picker__native"
                 type="color"
@@ -271,13 +281,13 @@ export function ColorPickerControl(props: ColorPickerControlProps) {
             </label>
 
             <label class="so-color-picker__field">
-              <span class="so-color-picker__field-label">{local.hexLabel ?? "Hex"}</span>
+              <span class="so-color-picker__field-label">{props.hexLabel ?? "Hex"}</span>
               <input
                 class="so-color-picker__hex-input"
                 type="text"
-                inputMode="text"
+                inputmode="text"
                 spellcheck={false}
-                maxLength={7}
+                maxlength={7}
                 value={draft() ?? color()}
                 onInput={(e) => handleHexInput(e.currentTarget.value)}
                 onBlur={() => setDraft(null)}
@@ -291,26 +301,26 @@ export function ColorPickerControl(props: ColorPickerControlProps) {
 }
 
 export function ColorPicker(props: ColorPickerProps) {
-  const [field, control] = splitProps(props, ["label", "error", "hint", "required", "class", "density"]);
+  const control = omit(props, "label", "error", "hint", "required", "class", "density");
 
   return (
     <Show
-      when={field.label}
+      when={props.label}
       fallback={
-        <ColorPickerControl {...control} required={field.required} class={field.class} density={field.density} />
+        <ColorPickerControl {...control} required={props.required} class={props.class} density={props.density} />
       }
     >
       {(label) => (
         <FormField
           label={label()}
           id={control.id}
-          error={field.error}
-          hint={field.hint}
-          required={field.required}
-          class={field.class}
-          density={field.density}
+          error={props.error}
+          hint={props.hint}
+          required={props.required}
+          class={props.class}
+          density={props.density}
         >
-          <ColorPickerControl {...control} required={field.required} />
+          <ColorPickerControl {...control} required={props.required} />
         </FormField>
       )}
     </Show>

@@ -1,5 +1,5 @@
 import { autoUpdate, computePosition, flip, offset, shift, size } from "@floating-ui/dom";
-import { createEffect, createMemo, createSignal, createUniqueId, For, onCleanup, Show, splitProps } from "solid-js";
+import { createEffect, createMemo, createSignal, createUniqueId, For, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Portal } from "@solidjs/web";
 import { claimEscape, isInsideNewerLayer, takeEscape } from "./core/createFocusTrap";
@@ -12,7 +12,7 @@ import { VisuallyHidden } from "./VisuallyHidden";
 /** Native button attributes minus the ones this component owns. */
 type TriggerAttributes = Omit<
   JSX.ButtonHTMLAttributes<HTMLButtonElement>,
-  "onChange" | "onClick" | "onKeyDown" | "type" | "class" | "size" | "value"
+  "onChange" | "onClick" | "onKeyDown" | "type" | "class" | "size" | "value" | "disabled"
 >;
 
 /** Times are `HH:MM` on a 24-hour clock, matching `<input type="time">`. */
@@ -51,7 +51,8 @@ function toTime(minutes: number): string {
 }
 
 export function TimePickerControl(props: TimePickerControlProps) {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     "value",
     "onChange",
     "step",
@@ -67,7 +68,7 @@ export function TimePickerControl(props: TimePickerControlProps) {
     "name",
     "format",
     "listLabel",
-  ]);
+  );
 
   const ctx = useFormField();
   const baseId = createUniqueId();
@@ -78,36 +79,42 @@ export function TimePickerControl(props: TimePickerControlProps) {
   const [active, setActive] = createSignal(0);
 
   let triggerRef: HTMLButtonElement | undefined;
-  const [listRef, setListRef] = createSignal<HTMLUListElement | undefined>(undefined);
+  const [listRef, setListRef] = createSignal<HTMLUListElement | undefined>(undefined, { ownedWrite: true });
 
   const options = createMemo(() => {
-    const requested = local.step ?? 30;
+    const requested = props.step ?? 30;
     // A fractional step would build times like "00:1.5" and commit them as HH:MM.
     const step = Number.isFinite(requested) ? Math.max(1, Math.trunc(requested)) : 30;
-    const from = toMinutes(local.min ?? "00:00");
-    const to = toMinutes(local.max ?? "23:59");
+    const from = toMinutes(props.min ?? "00:00");
+    const to = toMinutes(props.max ?? "23:59");
     const times: string[] = [];
     for (let minutes = from; minutes <= to; minutes += step) times.push(toTime(minutes));
     return times;
   });
 
-  const display = () => (local.value ? (local.format?.(local.value) ?? local.value) : "");
+  const display = () => (props.value ? (props.format?.(props.value) ?? props.value) : "");
   // min, max and step can leave no time to offer; then there is no list.
   const hasList = () => open() && options().length > 0;
 
   // step/min/max can change while the list is open; keep the highlight on a row that exists.
-  createEffect(() => {
-    if (active() >= options().length) setActive(Math.max(0, options().length - 1));
-  });
+  createEffect(
+    () => [active(), options().length] as const,
+    ([index, length]) => {
+      if (index >= length) setActive(Math.max(0, length - 1));
+    },
+  );
 
   // Disabled while the list is open: drop it, or it keeps taking picks.
-  createEffect(() => {
-    if (local.disabled) setOpen(false);
-  });
+  createEffect(
+    () => props.disabled,
+    (disabled) => {
+      if (disabled) setOpen(false);
+    },
+  );
 
   function openList(): void {
-    if (local.disabled) return;
-    const index = options().indexOf(local.value ?? "");
+    if (props.disabled) return;
+    const index = options().indexOf(props.value ?? "");
     setActive(index >= 0 ? index : 0);
     setOpen(true);
   }
@@ -120,7 +127,7 @@ export function TimePickerControl(props: TimePickerControlProps) {
   function commit(index: number): void {
     const time = options()[index];
     if (!time) return;
-    local.onChange?.(time);
+    props.onChange?.(time);
     close();
   }
 
@@ -181,28 +188,32 @@ export function TimePickerControl(props: TimePickerControlProps) {
     });
   }
 
-  createEffect(() => {
-    const list = listRef();
-    if (!open() || !triggerRef || !list) return;
-    onCleanup(autoUpdate(triggerRef, list, updatePosition));
-  });
+  createEffect(
+    () => [open(), listRef()] as const,
+    ([isOpen, list]) => {
+      if (!isOpen || !triggerRef || !list) return;
+      return autoUpdate(triggerRef, list, updatePosition);
+    },
+  );
 
   // Keep the highlighted time in view as the arrow keys walk the list. Scrolls
   // the list itself rather than calling scrollIntoView, which also scrolls the
   // page while floating-ui has yet to position the list.
-  createEffect(() => {
-    if (!open()) return;
-    const index = active();
-    queueMicrotask(() => {
-      const list = listRef();
-      const option = document.getElementById(optionId(index));
-      if (!list || !option) return;
-      const top = option.offsetTop;
-      const bottom = top + option.offsetHeight;
-      if (top < list.scrollTop) list.scrollTop = top;
-      else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
-    });
-  });
+  createEffect(
+    () => [open(), active()] as const,
+    ([isOpen, index]) => {
+      if (!isOpen) return;
+      queueMicrotask(() => {
+        const list = listRef();
+        const option = document.getElementById(optionId(index));
+        if (!list || !option) return;
+        const top = option.offsetTop;
+        const bottom = top + option.offsetHeight;
+        if (top < list.scrollTop) list.scrollTop = top;
+        else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+      });
+    },
+  );
 
   function handleClickOutside(e: MouseEvent): void {
     const target = e.target as Node;
@@ -212,32 +223,38 @@ export function TimePickerControl(props: TimePickerControlProps) {
     setOpen(false);
   }
 
-  createEffect(() => {
-    if (!open()) return;
-    document.addEventListener("pointerdown", handleClickOutside);
-    onCleanup(claimEscape(listId, listRef(), triggerRef));
-    onCleanup(() => document.removeEventListener("pointerdown", handleClickOutside));
-  });
+  createEffect(
+    () => [open(), listRef()] as const,
+    ([isOpen, list]) => {
+      if (!isOpen) return;
+      document.addEventListener("pointerdown", handleClickOutside);
+      const releaseEscape = claimEscape(listId, list, triggerRef);
+      return () => {
+        releaseEscape();
+        document.removeEventListener("pointerdown", handleClickOutside);
+      };
+    },
+  );
 
   return (
     <div
-      class={cls("so-time-picker", `so-time-picker--${local.size ?? "md"}`, local.class)}
-      data-density={local.density}
+      class={cls("so-time-picker", `so-time-picker--${props.size ?? "md"}`, props.class)}
+      data-density={props.density}
     >
       {/* The trigger is a button, so the form needs its own field to submit; a
           text input rather than hidden so `required` takes part in validation. */}
-      <Show when={local.name}>
+      <Show when={props.name}>
         {(name) => (
           <VisuallyHidden>
             <input
               type="text"
-              tabIndex={-1}
+              tabindex={-1}
               aria-hidden="true"
               name={name()}
-              value={local.value ?? ""}
-              required={local.required}
-              disabled={local.disabled}
-              onInput={(e) => (e.currentTarget.value = local.value ?? "")}
+              value={props.value ?? ""}
+              required={props.required}
+              disabled={props.disabled}
+              onInput={(e) => (e.currentTarget.value = props.value ?? "")}
             />
           </VisuallyHidden>
         )}
@@ -246,22 +263,22 @@ export function TimePickerControl(props: TimePickerControlProps) {
         {...others}
         ref={triggerRef}
         type="button"
-        id={ctx?.id ?? local.id}
+        id={ctx?.id ?? props.id}
         class="so-time-picker__trigger"
         // aria-activedescendant is only valid on a combobox, not a plain button.
         role="combobox"
-        disabled={local.disabled}
-        aria-required={local.required || undefined}
+        disabled={props.disabled}
+        aria-required={props.required ? "true" : undefined}
         aria-haspopup="listbox"
-        aria-expanded={hasList()}
+        aria-expanded={hasList() ? "true" : "false"}
         aria-controls={hasList() ? listId : undefined}
         aria-activedescendant={hasList() ? optionId(active()) : undefined}
-        aria-invalid={ctx?.hasError || undefined}
+        aria-invalid={ctx?.hasError ? "true" : undefined}
         aria-describedby={ctx?.hasError ? ctx.errorId : ctx?.hintId}
         onClick={() => (open() ? close() : openList())}
         onKeyDown={handleKeyDown}
       >
-        <Show when={display()} fallback={<span class="so-time-picker__placeholder">{local.placeholder}</span>}>
+        <Show when={display()} fallback={<span class="so-time-picker__placeholder">{props.placeholder}</span>}>
           {(text) => <span class="so-time-picker__value">{text()}</span>}
         </Show>
         <svg
@@ -285,9 +302,9 @@ export function TimePickerControl(props: TimePickerControlProps) {
             ref={setListRef}
             id={listId}
             class="so-time-picker__list"
-            data-density={local.density}
+            data-density={props.density}
             role="listbox"
-            aria-label={local.listLabel}
+            aria-label={props.listLabel}
           >
             <For each={options()}>
               {(time, i) => (
@@ -295,14 +312,14 @@ export function TimePickerControl(props: TimePickerControlProps) {
                   id={optionId(i())}
                   class={cls("so-time-picker__option", i() === active() && "so-time-picker__option--active")}
                   role="option"
-                  aria-selected={time === local.value}
+                  aria-selected={time === props.value ? "true" : "false"}
                   // mousedown is prevented so the trigger keeps focus; the pick
                   // itself waits for click, so a touch scroll does not commit.
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => commit(i())}
                   onMouseEnter={() => setActive(i())}
                 >
-                  {local.format?.(time) ?? time}
+                  {props.format?.(time) ?? time}
                 </li>
               )}
             </For>
@@ -314,26 +331,26 @@ export function TimePickerControl(props: TimePickerControlProps) {
 }
 
 export function TimePicker(props: TimePickerProps) {
-  const [field, control] = splitProps(props, ["label", "error", "hint", "required", "class", "density"]);
+  const control = omit(props, "label", "error", "hint", "required", "class", "density");
 
   return (
     <Show
-      when={field.label}
+      when={props.label}
       fallback={
-        <TimePickerControl {...control} required={field.required} class={field.class} density={field.density} />
+        <TimePickerControl {...control} required={props.required} class={props.class} density={props.density} />
       }
     >
       {(label) => (
         <FormField
           label={label()}
           id={control.id}
-          error={field.error}
-          hint={field.hint}
-          required={field.required}
-          class={field.class}
-          density={field.density}
+          error={props.error}
+          hint={props.hint}
+          required={props.required}
+          class={props.class}
+          density={props.density}
         >
-          <TimePickerControl {...control} required={field.required} />
+          <TimePickerControl {...control} required={props.required} />
         </FormField>
       )}
     </Show>

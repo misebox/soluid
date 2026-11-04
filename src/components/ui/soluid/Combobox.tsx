@@ -1,5 +1,5 @@
 import { autoUpdate, computePosition, flip, offset, shift, size } from "@floating-ui/dom";
-import { createEffect, createMemo, createSignal, createUniqueId, For, onCleanup, Show, splitProps } from "solid-js";
+import { createEffect, createMemo, createSignal, createUniqueId, For, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Portal } from "@solidjs/web";
 import { claimEscape, isInsideNewerLayer, takeEscape } from "./core/createFocusTrap";
@@ -18,7 +18,17 @@ export interface ComboboxOption<T extends string = string> {
 /** Native input attributes minus the ones this component owns. */
 type InputAttributes = Omit<
   JSX.InputHTMLAttributes<HTMLInputElement>,
-  "value" | "onChange" | "onInput" | "onClick" | "onKeyDown" | "type" | "class" | "size" | "role" | "autocomplete"
+  | "value"
+  | "onChange"
+  | "onInput"
+  | "onClick"
+  | "onKeyDown"
+  | "type"
+  | "class"
+  | "size"
+  | "role"
+  | "autocomplete"
+  | "disabled"
 >;
 
 export interface ComboboxControlProps<T extends string = string> extends InteractiveProps, InputAttributes {
@@ -47,7 +57,8 @@ function defaultFilter<T extends string>(option: ComboboxOption<T>, query: strin
 }
 
 export function ComboboxControl<T extends string = string>(props: ComboboxControlProps<T>) {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     "value",
     "name",
     "onChange",
@@ -60,7 +71,7 @@ export function ComboboxControl<T extends string = string>(props: ComboboxContro
     "emptyLabel",
     "filter",
     "disabled",
-  ]);
+  );
 
   const ctx = useFormField();
   const baseId = createUniqueId();
@@ -72,18 +83,18 @@ export function ComboboxControl<T extends string = string>(props: ComboboxContro
   const [active, setActive] = createSignal(0);
 
   let inputRef: HTMLInputElement | undefined;
-  const [listRef, setListRef] = createSignal<HTMLUListElement | undefined>(undefined);
+  const [listRef, setListRef] = createSignal<HTMLUListElement | undefined>(undefined, { ownedWrite: true });
 
-  const selected = () => local.options.find((option) => option.value === local.value);
+  const selected = () => props.options.find((option) => option.value === props.value);
 
   /** While closed the input mirrors the selection; while open it is the query. */
   const inputValue = () => (open() ? query() : (selected()?.label ?? ""));
 
   const matches = createMemo(() => {
     const q = query();
-    if (!open() || q === "") return local.options;
-    const match = local.filter ?? defaultFilter;
-    return local.options.filter((option) => match(option, q));
+    if (!open() || q === "") return props.options;
+    const match = props.filter ?? defaultFilter;
+    return props.options.filter((option) => match(option, q));
   });
 
   const enabled = () => matches().filter((option) => !option.disabled);
@@ -95,7 +106,7 @@ export function ComboboxControl<T extends string = string>(props: ComboboxContro
     );
 
   function openList(): void {
-    if (local.disabled) return;
+    if (props.disabled) return;
     setQuery("");
     setActive(firstEnabled());
     setOpen(true);
@@ -103,14 +114,20 @@ export function ComboboxControl<T extends string = string>(props: ComboboxContro
 
   // Options can be replaced while the list is open (async loading); the
   // highlight must still land on a row that exists.
-  createEffect(() => {
-    if (matches().length > 0 && active() >= matches().length) setActive(firstEnabled());
-  });
+  createEffect(
+    () => [matches().length, active()] as const,
+    ([length, index]) => {
+      if (length > 0 && index >= length) setActive(firstEnabled());
+    },
+  );
 
   // Disabled while the list is open: drop it, or it keeps taking picks.
-  createEffect(() => {
-    if (local.disabled) closeList();
-  });
+  createEffect(
+    () => props.disabled,
+    (disabled) => {
+      if (disabled) closeList();
+    },
+  );
 
   function closeList(): void {
     setOpen(false);
@@ -119,7 +136,7 @@ export function ComboboxControl<T extends string = string>(props: ComboboxContro
 
   function commit(option: ComboboxOption<T> | undefined): void {
     if (!option || option.disabled) return;
-    local.onChange?.(option.value);
+    props.onChange?.(option.value);
     closeList();
     inputRef?.focus();
   }
@@ -185,11 +202,13 @@ export function ComboboxControl<T extends string = string>(props: ComboboxContro
     });
   }
 
-  createEffect(() => {
-    const list = listRef();
-    if (!open() || !inputRef || !list) return;
-    onCleanup(autoUpdate(inputRef, list, updatePosition));
-  });
+  createEffect(
+    () => [open(), listRef()] as const,
+    ([isOpen, list]) => {
+      if (!isOpen || !inputRef || !list) return;
+      return autoUpdate(inputRef, list, updatePosition);
+    },
+  );
 
   function handleClickOutside(e: MouseEvent): void {
     const target = e.target as Node;
@@ -199,33 +218,39 @@ export function ComboboxControl<T extends string = string>(props: ComboboxContro
     closeList();
   }
 
-  createEffect(() => {
-    if (!open()) return;
-    document.addEventListener("pointerdown", handleClickOutside);
-    onCleanup(claimEscape(listId, listRef(), inputRef));
-    onCleanup(() => document.removeEventListener("pointerdown", handleClickOutside));
-  });
+  createEffect(
+    () => [open(), listRef()] as const,
+    ([isOpen, list]) => {
+      if (!isOpen) return;
+      document.addEventListener("pointerdown", handleClickOutside);
+      const releaseEscape = claimEscape(listId, list, inputRef);
+      return () => {
+        releaseEscape();
+        document.removeEventListener("pointerdown", handleClickOutside);
+      };
+    },
+  );
 
   return (
-    <div class={cls("so-combobox", `so-combobox--${local.size ?? "md"}`, local.class)} data-density={local.density}>
+    <div class={cls("so-combobox", `so-combobox--${props.size ?? "md"}`, props.class)} data-density={props.density}>
       {/* The visible input carries the label, so the form needs a field with the value. */}
-      <Show when={local.name}>{(name) => <input type="hidden" name={name()} value={local.value ?? ""} />}</Show>
+      <Show when={props.name}>{(name) => <input type="hidden" name={name()} value={props.value ?? ""} />}</Show>
       <input
         {...others}
         ref={inputRef}
-        id={ctx?.id ?? local.id}
+        id={ctx?.id ?? props.id}
         class="so-combobox__input"
         type="text"
         role="combobox"
         autocomplete="off"
         value={inputValue()}
-        placeholder={local.placeholder}
-        disabled={local.disabled}
-        aria-expanded={hasList()}
+        placeholder={props.placeholder}
+        disabled={props.disabled}
+        aria-expanded={hasList() ? "true" : "false"}
         aria-controls={hasList() ? listId : undefined}
         aria-activedescendant={hasList() ? optionId(active()) : undefined}
         aria-autocomplete="list"
-        aria-invalid={ctx?.hasError || undefined}
+        aria-invalid={ctx?.hasError ? "true" : undefined}
         aria-describedby={ctx?.hasError ? ctx.errorId : ctx?.hintId}
         onInput={(e) => {
           setQuery(e.currentTarget.value);
@@ -255,7 +280,7 @@ export function ComboboxControl<T extends string = string>(props: ComboboxContro
             ref={setListRef}
             id={listId}
             class="so-combobox__list"
-            data-density={local.density}
+            data-density={props.density}
             // An empty listbox is invalid ARIA; the live region announces that state instead.
             role={matches().length > 0 ? "listbox" : "presentation"}
           >
@@ -263,7 +288,7 @@ export function ComboboxControl<T extends string = string>(props: ComboboxContro
               when={matches().length > 0}
               fallback={
                 <li class="so-combobox__empty" role="presentation">
-                  {local.emptyLabel ?? "No results"}
+                  {props.emptyLabel ?? "No results"}
                 </li>
               }
             >
@@ -277,8 +302,8 @@ export function ComboboxControl<T extends string = string>(props: ComboboxContro
                       option.disabled && "so-combobox__option--disabled",
                     )}
                     role="option"
-                    aria-selected={option.value === local.value}
-                    aria-disabled={option.disabled || undefined}
+                    aria-selected={option.value === props.value ? "true" : "false"}
+                    aria-disabled={option.disabled ? "true" : undefined}
                     // mousedown is prevented so the input keeps focus; the pick
                     // itself waits for click, so a touch scroll does not commit.
                     onMouseDown={(e) => e.preventDefault()}
@@ -294,31 +319,31 @@ export function ComboboxControl<T extends string = string>(props: ComboboxContro
         </Portal>
       </Show>
       <Show when={open() && enabled().length === 0}>
-        <VisuallyHidden aria-live="polite">{local.emptyLabel ?? "No results"}</VisuallyHidden>
+        <VisuallyHidden aria-live="polite">{props.emptyLabel ?? "No results"}</VisuallyHidden>
       </Show>
     </div>
   );
 }
 
 export function Combobox<T extends string = string>(props: ComboboxProps<T>) {
-  const [field, control] = splitProps(props, ["label", "error", "hint", "required", "class", "density"]);
+  const control = omit(props, "label", "error", "hint", "required", "class", "density");
 
   return (
     <Show
-      when={field.label}
-      fallback={<ComboboxControl {...control} required={field.required} class={field.class} density={field.density} />}
+      when={props.label}
+      fallback={<ComboboxControl {...control} required={props.required} class={props.class} density={props.density} />}
     >
       {(label) => (
         <FormField
           label={label()}
           id={control.id}
-          error={field.error}
-          hint={field.hint}
-          required={field.required}
-          class={field.class}
-          density={field.density}
+          error={props.error}
+          hint={props.hint}
+          required={props.required}
+          class={props.class}
+          density={props.density}
         >
-          <ComboboxControl {...control} required={field.required} />
+          <ComboboxControl {...control} required={props.required} />
         </FormField>
       )}
     </Show>

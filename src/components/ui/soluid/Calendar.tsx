@@ -1,4 +1,4 @@
-import { createComputed, createMemo, createSignal, For, on, onCleanup, splitProps } from "solid-js";
+import { createEffect, createMemo, createSignal, For, omit, onSettled, untrack } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { CommonProps, WeekStart } from "./core/types";
 import { cls } from "./core/utils";
@@ -56,7 +56,8 @@ function addMonths(month: string, delta: number): string {
 }
 
 export function Calendar(props: CalendarProps & Omit<JSX.HTMLAttributes<HTMLDivElement>, "onChange">) {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     "class",
     "density",
     "value",
@@ -70,7 +71,7 @@ export function Calendar(props: CalendarProps & Omit<JSX.HTMLAttributes<HTMLDivE
     "label",
     "previousLabel",
     "nextLabel",
-  ]);
+  );
 
   // Uncontrolled fallback: open on the selected month, else the current one.
   // `||` rather than `??` because an empty string is how a form says "no date
@@ -79,28 +80,28 @@ export function Calendar(props: CalendarProps & Omit<JSX.HTMLAttributes<HTMLDivE
   // still yesterday in UTC.
   const now = new Date();
   const today = toISO(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
-  const [ownMonth, setOwnMonth] = createSignal(local.value?.slice(0, 7) || today.slice(0, 7));
+  const [ownMonth, setOwnMonth] = createSignal(untrack(() => props.value?.slice(0, 7) || today.slice(0, 7)));
   // A month Intl cannot parse would reach `format` as an invalid date and throw,
   // taking the whole render tree with it.
   const month = () => {
-    const candidate = local.month || ownMonth();
+    const candidate = props.month || ownMonth();
     return /^\d{4}-\d{2}/.test(candidate) ? candidate.slice(0, 7) : today.slice(0, 7);
   };
 
-  const weekStart = () => local.weekStartsOn ?? 0;
+  const weekStart = () => props.weekStartsOn ?? 0;
   // Without a `locale` prop the page's own language wins, so a calendar in a
   // `<html lang="en">` page does not follow the browser into Japanese, and
   // follows the page when an app switches `lang` at runtime.
   // Intl throws on a tag it cannot parse, and "en_US" is what several backends
   // emit; an unusable tag falls back to the browser's own.
   const [pageLang, setPageLang] = createSignal(typeof document === "undefined" ? "" : document.documentElement.lang);
-  if (typeof document !== "undefined") {
+  onSettled(() => {
     const watcher = new MutationObserver(() => setPageLang(document.documentElement.lang));
     watcher.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
-    onCleanup(() => watcher.disconnect());
-  }
+    return () => watcher.disconnect();
+  });
   const locale = createMemo(() => {
-    const tag = local.locale ?? pageLang();
+    const tag = props.locale ?? pageLang();
     if (!tag) return undefined;
     try {
       new Intl.DateTimeFormat(tag);
@@ -139,29 +140,27 @@ export function Calendar(props: CalendarProps & Omit<JSX.HTMLAttributes<HTMLDivE
   });
 
   const isOutside = (utc: number) => toISO(utc).slice(0, 7) !== month();
-  const isDisabled = (iso: string) => (local.min != null && iso < local.min) || (local.max != null && iso > local.max);
+  const isDisabled = (iso: string) => (props.min != null && iso < props.min) || (props.max != null && iso > props.max);
 
   function goToMonth(next: string): void {
-    if (local.month == null) setOwnMonth(next);
-    local.onMonthChange?.(next);
+    if (props.month == null) setOwnMonth(next);
+    props.onMonthChange?.(next);
   }
 
   // A value that arrives after mount, or is picked from an adjacent month's
   // trailing days, would otherwise stay out of view.
-  createComputed(
-    on(
-      () => local.value,
-      (value) => {
-        const target = value?.slice(0, 7);
-        if (target && target !== month()) goToMonth(target);
-      },
-      { defer: true },
-    ),
+  createEffect(
+    () => props.value,
+    (value) => {
+      const target = value?.slice(0, 7);
+      if (target && target !== month()) goToMonth(target);
+    },
+    { defer: true },
   );
 
   function select(iso: string): void {
     if (isDisabled(iso)) return;
-    local.onChange?.(iso);
+    props.onChange?.(iso);
   }
 
   // The last focused day keeps the tab stop, so Shift+Tab returns to it.
@@ -217,18 +216,18 @@ export function Calendar(props: CalendarProps & Omit<JSX.HTMLAttributes<HTMLDivE
     const reachable = (iso: string) => iso.slice(0, 7) === month() && !isDisabled(iso);
     const current = focused();
     if (current && reachable(current)) return current;
-    if (local.value && reachable(local.value)) return local.value;
+    if (props.value && reachable(props.value)) return props.value;
     if (reachable(today)) return today;
     return weeks().flat().map(toISO).find(reachable) ?? `${month()}-01`;
   });
 
   return (
-    <div class={cls("so-calendar", local.class)} data-density={local.density} {...others}>
+    <div class={cls("so-calendar", props.class)} data-density={props.density} {...others}>
       <div class="so-calendar__header">
         <button
           type="button"
           class="so-calendar__nav"
-          aria-label={local.previousLabel ?? "Previous month"}
+          aria-label={props.previousLabel ?? "Previous month"}
           onClick={() => goToMonth(addMonths(month(), -1))}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -241,7 +240,7 @@ export function Calendar(props: CalendarProps & Omit<JSX.HTMLAttributes<HTMLDivE
         <button
           type="button"
           class="so-calendar__nav"
-          aria-label={local.nextLabel ?? "Next month"}
+          aria-label={props.nextLabel ?? "Next month"}
           onClick={() => goToMonth(addMonths(month(), 1))}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -250,7 +249,7 @@ export function Calendar(props: CalendarProps & Omit<JSX.HTMLAttributes<HTMLDivE
         </button>
       </div>
 
-      <div class="so-calendar__grid" role="grid" aria-label={local.label}>
+      <div class="so-calendar__grid" role="grid" aria-label={props.label}>
         <div class="so-calendar__weekdays" role="row">
           <For each={weekdays()}>
             {(name) => (
@@ -276,13 +275,13 @@ export function Calendar(props: CalendarProps & Omit<JSX.HTMLAttributes<HTMLDivE
                           "so-calendar__day",
                           isOutside(utc) && "so-calendar__day--outside",
                           iso === today && "so-calendar__day--today",
-                          iso === local.value && "so-calendar__day--selected",
+                          iso === props.value && "so-calendar__day--selected",
                         )}
                         role="gridcell"
-                        aria-selected={iso === local.value}
+                        aria-selected={iso === props.value ? "true" : "false"}
                         aria-current={iso === today ? "date" : undefined}
                         disabled={isDisabled(iso)}
-                        tabIndex={iso === tabStop() ? 0 : -1}
+                        tabindex={iso === tabStop() ? 0 : -1}
                         onClick={() => select(iso)}
                         onKeyDown={(e) => handleKeyDown(iso, e)}
                       >

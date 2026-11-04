@@ -1,5 +1,5 @@
 import { autoUpdate, computePosition, flip, offset, shift } from "@floating-ui/dom";
-import { createEffect, createSignal, createUniqueId, onCleanup, Show, splitProps } from "solid-js";
+import { createEffect, createSignal, createUniqueId, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Portal } from "@solidjs/web";
 import { Calendar } from "./Calendar";
@@ -13,7 +13,7 @@ import { VisuallyHidden } from "./VisuallyHidden";
 /** Native button attributes minus the ones this component owns. */
 type TriggerAttributes = Omit<
   JSX.ButtonHTMLAttributes<HTMLButtonElement>,
-  "onChange" | "onClick" | "type" | "class" | "size" | "value"
+  "onChange" | "onClick" | "type" | "class" | "size" | "value" | "disabled"
 >;
 
 export interface DatePickerControlProps extends InteractiveProps, TriggerAttributes {
@@ -41,7 +41,8 @@ export interface DatePickerProps extends DatePickerControlProps {
 }
 
 export function DatePickerControl(props: DatePickerControlProps) {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     "value",
     "onChange",
     "min",
@@ -58,16 +59,16 @@ export function DatePickerControl(props: DatePickerControlProps) {
     "openLabel",
     "name",
     "required",
-  ]);
+  );
 
   const ctx = useFormField();
   const panelId = `so-date-picker-${createUniqueId()}`;
 
   const [open, setOpen] = createSignal(false);
   let triggerRef: HTMLButtonElement | undefined;
-  const [panelRef, setPanelRef] = createSignal<HTMLDivElement | undefined>(undefined);
+  const [panelRef, setPanelRef] = createSignal<HTMLDivElement | undefined>(undefined, { ownedWrite: true });
 
-  const display = () => (local.value ? (local.format?.(local.value) ?? local.value) : "");
+  const display = () => (props.value ? (props.format?.(props.value) ?? props.value) : "");
 
   function close(): void {
     setOpen(false);
@@ -95,11 +96,13 @@ export function DatePickerControl(props: DatePickerControlProps) {
     });
   }
 
-  createEffect(() => {
-    const panel = panelRef();
-    if (!open() || !triggerRef || !panel) return;
-    onCleanup(autoUpdate(triggerRef, panel, updatePosition));
-  });
+  createEffect(
+    () => [open(), panelRef()] as const,
+    ([isOpen, panel]) => {
+      if (!isOpen || !triggerRef || !panel) return;
+      return autoUpdate(triggerRef, panel, updatePosition);
+    },
+  );
 
   function handleKeyDown(e: KeyboardEvent): void {
     if (e.key === "Escape") {
@@ -128,42 +131,49 @@ export function DatePickerControl(props: DatePickerControlProps) {
     setOpen(false);
   }
 
-  createEffect(() => {
-    if (!open()) return;
-    document.addEventListener("pointerdown", handleClickOutside);
-    document.addEventListener("keydown", handleKeyDown);
-    onCleanup(claimEscape(panelId, panelRef(), triggerRef));
-    onCleanup(() => {
-      document.removeEventListener("pointerdown", handleClickOutside);
-      document.removeEventListener("keydown", handleKeyDown);
-    });
-  });
+  createEffect(
+    () => [open(), panelRef()] as const,
+    ([isOpen, panel]) => {
+      if (!isOpen) return;
+      document.addEventListener("pointerdown", handleClickOutside);
+      document.addEventListener("keydown", handleKeyDown);
+      const releaseEscape = claimEscape(panelId, panel, triggerRef);
+      return () => {
+        releaseEscape();
+        document.removeEventListener("pointerdown", handleClickOutside);
+        document.removeEventListener("keydown", handleKeyDown);
+      };
+    },
+  );
 
   // Disabled while open: drop the panel, or it keeps taking picks.
-  createEffect(() => {
-    if (local.disabled) setOpen(false);
-  });
+  createEffect(
+    () => props.disabled,
+    (disabled) => {
+      if (disabled) setOpen(false);
+    },
+  );
 
   return (
     <div
-      class={cls("so-date-picker", `so-date-picker--${local.size ?? "md"}`, local.class)}
-      data-density={local.density}
+      class={cls("so-date-picker", `so-date-picker--${props.size ?? "md"}`, props.class)}
+      data-density={props.density}
     >
       {/* The trigger is a button, so the form needs its own field to submit. Not
           type="hidden": hidden inputs are barred from constraint validation, so
           `required` would never fire. */}
-      <Show when={local.name}>
+      <Show when={props.name}>
         {(name) => (
           <VisuallyHidden>
             <input
               type="text"
-              tabIndex={-1}
+              tabindex={-1}
               aria-hidden="true"
               name={name()}
-              value={local.value ?? ""}
-              required={local.required}
-              disabled={local.disabled}
-              onInput={(e) => (e.currentTarget.value = local.value ?? "")}
+              value={props.value ?? ""}
+              required={props.required}
+              disabled={props.disabled}
+              onInput={(e) => (e.currentTarget.value = props.value ?? "")}
             />
           </VisuallyHidden>
         )}
@@ -172,21 +182,21 @@ export function DatePickerControl(props: DatePickerControlProps) {
         {...others}
         ref={triggerRef}
         type="button"
-        id={ctx?.id ?? local.id}
+        id={ctx?.id ?? props.id}
         class="so-date-picker__trigger"
         // A combobox like the TimePicker trigger: a plain button may carry neither
         // aria-required nor an active descendant.
         role="combobox"
-        disabled={local.disabled}
-        aria-required={local.required || undefined}
+        disabled={props.disabled}
+        aria-required={props.required ? "true" : undefined}
         aria-haspopup="dialog"
-        aria-expanded={open()}
+        aria-expanded={open() ? "true" : "false"}
         aria-controls={open() ? panelId : undefined}
-        aria-invalid={ctx?.hasError || undefined}
+        aria-invalid={ctx?.hasError ? "true" : undefined}
         aria-describedby={ctx?.hasError ? ctx.errorId : ctx?.hintId}
         onClick={() => setOpen(!open())}
       >
-        <Show when={display()} fallback={<span class="so-date-picker__placeholder">{local.placeholder}</span>}>
+        <Show when={display()} fallback={<span class="so-date-picker__placeholder">{props.placeholder}</span>}>
           {(text) => <span class="so-date-picker__value">{text()}</span>}
         </Show>
         <svg
@@ -210,19 +220,19 @@ export function DatePickerControl(props: DatePickerControlProps) {
             ref={setPanelRef}
             id={panelId}
             class="so-date-picker__panel"
-            data-density={local.density}
+            data-density={props.density}
             role="dialog"
-            aria-label={local.openLabel ?? "Choose a date"}
+            aria-label={props.openLabel ?? "Choose a date"}
           >
             <Calendar
-              value={local.value}
-              min={local.min}
-              max={local.max}
-              weekStartsOn={local.weekStartsOn}
-              locale={local.locale}
-              label={local.openLabel ?? "Choose a date"}
+              value={props.value}
+              min={props.min}
+              max={props.max}
+              weekStartsOn={props.weekStartsOn}
+              locale={props.locale}
+              label={props.openLabel ?? "Choose a date"}
               onChange={(next) => {
-                local.onChange?.(next);
+                props.onChange?.(next);
                 close();
               }}
             />
@@ -234,26 +244,26 @@ export function DatePickerControl(props: DatePickerControlProps) {
 }
 
 export function DatePicker(props: DatePickerProps) {
-  const [field, control] = splitProps(props, ["label", "error", "hint", "required", "class", "density"]);
+  const control = omit(props, "label", "error", "hint", "required", "class", "density");
 
   return (
     <Show
-      when={field.label}
+      when={props.label}
       fallback={
-        <DatePickerControl {...control} required={field.required} class={field.class} density={field.density} />
+        <DatePickerControl {...control} required={props.required} class={props.class} density={props.density} />
       }
     >
       {(label) => (
         <FormField
           label={label()}
           id={control.id}
-          error={field.error}
-          hint={field.hint}
-          required={field.required}
-          class={field.class}
-          density={field.density}
+          error={props.error}
+          hint={props.hint}
+          required={props.required}
+          class={props.class}
+          density={props.density}
         >
-          <DatePickerControl {...control} required={field.required} />
+          <DatePickerControl {...control} required={props.required} />
         </FormField>
       )}
     </Show>

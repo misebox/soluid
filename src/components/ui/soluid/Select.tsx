@@ -1,4 +1,4 @@
-import { For, Show, splitProps } from "solid-js";
+import { For, Show, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { InteractiveProps } from "./core/types";
 import { cls } from "./core/utils";
@@ -8,7 +8,7 @@ import { useFormField } from "./FormFieldContext";
 /** Native select attributes minus the ones this component owns. */
 type SelectAttributes = Omit<
   JSX.SelectHTMLAttributes<HTMLSelectElement>,
-  "value" | "onChange" | "size" | "class" | "children"
+  "value" | "onChange" | "size" | "class" | "children" | "disabled"
 >;
 
 export interface SelectOption<T extends string = string> {
@@ -22,6 +22,8 @@ export interface SelectInputProps<T extends string = string> extends Interactive
   onChange?: ((value: T) => void) | undefined;
   options: SelectOption<T>[];
   placeholder?: string | undefined;
+  required?: boolean | undefined;
+  id?: string | undefined;
 }
 
 export interface SelectProps<T extends string = string> extends SelectInputProps<T> {
@@ -31,46 +33,37 @@ export interface SelectProps<T extends string = string> extends SelectInputProps
 }
 
 export function SelectInput<T extends string = string>(props: SelectInputProps<T>) {
-  const [local, others] = splitProps(props, [
-    "value",
-    "onChange",
-    "options",
-    "placeholder",
-    "size",
-    "class",
-    "density",
-    "id",
-  ]);
+  const others = omit(props, "value", "onChange", "options", "placeholder", "size", "class", "density", "id");
 
   const ctx = useFormField();
 
   const handleChange: JSX.ChangeEventHandlerUnion<HTMLSelectElement, Event> = (e) => {
-    local.onChange?.(e.currentTarget.value as T);
+    props.onChange?.(e.currentTarget.value as T);
   };
 
   return (
-    <div class={cls("so-select__wrapper", local.class)} data-density={local.density}>
+    <div class={cls("so-select__wrapper", props.class)} data-density={props.density}>
       <select
         {...others}
-        id={ctx?.id ?? local.id}
-        class={cls("so-select__input", `so-select__input--${local.size ?? "md"}`)}
-        aria-invalid={ctx?.hasError || undefined}
+        id={ctx?.id ?? props.id}
+        class={cls("so-select__input", `so-select__input--${props.size ?? "md"}`)}
+        aria-invalid={ctx?.hasError ? "true" : undefined}
         aria-describedby={ctx?.hasError ? ctx.errorId : ctx?.hintId}
         onChange={handleChange}
       >
         {/* `value` on <select> is applied before the options exist, so the browser
             falls back to the first option; selecting per option also survives
             the option list being replaced. */}
-        <Show when={local.placeholder}>
+        <Show when={props.placeholder}>
           {(placeholder) => (
-            <option value="" disabled selected={!local.value}>
+            <option value="" disabled selected={!props.value}>
               {placeholder()}
             </option>
           )}
         </Show>
-        <For each={local.options}>
+        <For each={props.options}>
           {(option) => (
-            <option value={option.value} disabled={option.disabled} selected={option.value === local.value}>
+            <option value={option.value} disabled={option.disabled} selected={option.value === props.value}>
               {option.label}
             </option>
           )}
@@ -93,24 +86,24 @@ export function SelectInput<T extends string = string>(props: SelectInputProps<T
 }
 
 export function Select<T extends string = string>(props: SelectProps<T>) {
-  const [field, input] = splitProps(props, ["label", "error", "hint", "required", "class", "density"]);
+  const input = omit(props, "label", "error", "hint", "required", "class", "density");
 
   return (
     <Show
-      when={field.label}
-      fallback={<SelectInput {...input} required={field.required} class={field.class} density={field.density} />}
+      when={props.label}
+      fallback={<SelectInput {...input} required={props.required} class={props.class} density={props.density} />}
     >
       {(label) => (
         <FormField
           label={label()}
           id={input.id}
-          error={field.error}
-          hint={field.hint}
-          required={field.required}
-          class={field.class}
-          density={field.density}
+          error={props.error}
+          hint={props.hint}
+          required={props.required}
+          class={props.class}
+          density={props.density}
         >
-          <SelectInput {...input} required={field.required} />
+          <SelectInput {...input} required={props.required} />
         </FormField>
       )}
     </Show>
