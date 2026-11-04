@@ -1,5 +1,5 @@
 import { useLocation } from "@solidjs/router";
-import { createEffect, createMemo, createSignal, For, onCleanup, onMount, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import { Badge } from "../../components/ui/soluid/Badge";
 import { Card, CardBody, CardHeader } from "../../components/ui/soluid/Card";
 import { Popover } from "../../components/ui/soluid/Popover";
@@ -156,9 +156,7 @@ export function ComponentsPage() {
   const filteredNames = createMemo(() => filtered().flatMap((c) => c.components));
 
   /* IntersectionObserver for active sidebar link */
-  let observers: IntersectionObserver[] = [];
-
-  onMount(() => {
+  onSettled(() => {
     const obs = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -169,16 +167,13 @@ export function ComponentsPage() {
       },
       { rootMargin: "-80px 0px -60% 0px", threshold: 0 },
     );
-    observers.push(obs);
 
     for (const name of ALL_NAMES) {
       const el = document.getElementById(`component-${name}`);
       if (el) obs.observe(el);
     }
-  });
 
-  onCleanup(() => {
-    for (const obs of observers) obs.disconnect();
+    return () => obs.disconnect();
   });
 
   const scrollTo = (id: string) => {
@@ -188,11 +183,13 @@ export function ComponentsPage() {
   // Arriving from another page, the router sets the hash through the history
   // API, which does not scroll on its own.
   const location = useLocation();
-  createEffect(() => {
-    const id = location.hash.slice(1);
-    if (!id) return;
-    queueMicrotask(() => document.getElementById(id)?.scrollIntoView({ block: "start" }));
-  });
+  createEffect(
+    () => location.hash.slice(1),
+    (id) => {
+      if (!id) return;
+      queueMicrotask(() => document.getElementById(id)?.scrollIntoView({ block: "start" }));
+    },
+  );
 
   return (
     <div class="components-page">

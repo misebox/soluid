@@ -1,9 +1,9 @@
-import { A } from "@solidjs/router";
 import { createEffect, createSignal, type ParentProps } from "solid-js";
 import type { Density } from "../components/ui/soluid/core/types";
 import { IconButton } from "../components/ui/soluid/IconButton";
 import { SegmentedControl } from "../components/ui/soluid/SegmentedControl";
 import { Spacer } from "../components/ui/soluid/Spacer";
+import { href } from "./base";
 import { type Lang, lang, setLang } from "./lang";
 import { t } from "./locales";
 
@@ -24,11 +24,14 @@ export function Layout(props: ParentProps) {
   const [density, setDensity] = createSignal<Density>("normal");
   const [theme, setTheme] = createSignal<"light" | "dark">("light");
 
-  createEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme());
-    document.documentElement.setAttribute("data-density", density());
-    document.documentElement.setAttribute("lang", lang());
-  });
+  createEffect(
+    () => ({ theme: theme(), density: density(), lang: lang() }),
+    (page) => {
+      document.documentElement.setAttribute("data-theme", page.theme);
+      document.documentElement.setAttribute("data-density", page.density);
+      document.documentElement.setAttribute("lang", page.lang);
+    },
+  );
 
   return (
     <div class="site">
@@ -38,22 +41,22 @@ export function Layout(props: ParentProps) {
         {t(lang(), "ui.skipToContent")}
       </a>
       <header class="site-header">
-        <A href="/" class="site-logo">
+        <a href={href("/")} class="site-logo">
           soluid
-        </A>
+        </a>
         <nav class="site-nav" aria-label={t(lang(), "nav.primary")}>
-          <A href="/getting-started" class="site-nav-link" activeClass="active">
+          <a href={href("/getting-started")} class="site-nav-link">
             {t(lang(), "nav.gettingStarted")}
-          </A>
-          <A href="/components" class="site-nav-link" activeClass="active">
+          </a>
+          <a href={href("/components")} class="site-nav-link">
             {t(lang(), "nav.components")}
-          </A>
-          <A href="/samples" class="site-nav-link" activeClass="active">
+          </a>
+          <a href={href("/samples")} class="site-nav-link">
             {t(lang(), "nav.samples")}
-          </A>
-          <A href="/changelog" class="site-nav-link" activeClass="active">
+          </a>
+          <a href={href("/changelog")} class="site-nav-link">
             {t(lang(), "nav.changelog")}
-          </A>
+          </a>
         </nav>
         <Spacer />
         <div class="site-controls">

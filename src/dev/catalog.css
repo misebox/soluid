@@ -85,7 +85,7 @@
   background: var(--so-bg);
 }
 
-.site-nav-link.active {
+.site-nav-link[data-active] {
   color: var(--so-primary);
   background: var(--so-primary-subtle);
 }

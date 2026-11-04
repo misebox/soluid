@@ -1,7 +1,7 @@
-import { A } from "@solidjs/router";
 import { createSignal, For, Show } from "solid-js";
 import { Dialog, DialogBody, DialogHeader } from "../../components/ui/soluid/Dialog";
 import { IconButton } from "../../components/ui/soluid/IconButton";
+import { href } from "../base";
 import { componentsVersion } from "../componentsVersion";
 import { lang } from "../lang";
 import { t } from "../locales";
@@ -177,22 +177,22 @@ export function TopPage() {
         <h2>{t(lang(), "top.componentsHeading")}</h2>
         <div class="top-feature-grid">
           {categories.map((cat) => (
-            <A class="top-category-card" href={`/components#category-${cat.slug}`}>
+            <a class="top-category-card" href={href(`/components#category-${cat.slug}`)}>
               <h3>{t(lang(), cat.labelKey)}</h3>
               <p>{cat.components}</p>
-            </A>
+            </a>
           ))}
         </div>
         <div class="top-links">
-          <A href="/getting-started" class="top-link">
+          <a href={href("/getting-started")} class="top-link">
             {t(lang(), "nav.gettingStarted")}
-          </A>
-          <A href="/components" class="top-link">
+          </a>
+          <a href={href("/components")} class="top-link">
             {t(lang(), "nav.browseComponents")}
-          </A>
-          <A href="/samples" class="top-link">
+          </a>
+          <a href={href("/samples")} class="top-link">
             {t(lang(), "nav.samples")}
-          </A>
+          </a>
           <a href="https://github.com/misebox/soluid" target="_blank" rel="noopener noreferrer" class="top-link">
             GitHub
           </a>

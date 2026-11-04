@@ -22,7 +22,7 @@ function drain(): void {
 }
 
 // A timer callback that writes state is followed by a microtask in a browser.
-const timers: Record<string, (...args: number[]) => unknown> = vi;
+const timers = vi as unknown as Record<string, ((...args: number[]) => unknown) | undefined>;
 for (const method of ["advanceTimersByTime", "runOnlyPendingTimers", "runAllTimers"]) {
   const original = timers[method];
   if (!original) continue;

@@ -1,4 +1,5 @@
-import { Route, Router } from "@solidjs/router";
+import { createRouter } from "@solidjs/router";
+import { BASE } from "./base";
 import { Layout } from "./Layout";
 import { ChangelogPage } from "./pages/ChangelogPage";
 import { ComponentsPage } from "./pages/ComponentsPage";
@@ -8,14 +9,17 @@ import { TopPage } from "./pages/TopPage";
 import "../soluid-all.css";
 import "./catalog.css";
 
+const Router = createRouter({
+  base: BASE,
+  routes: [
+    { path: "/", component: TopPage },
+    { path: "/getting-started", component: GettingStartedPage },
+    { path: "/components", component: ComponentsPage },
+    { path: "/samples", component: SamplesPage },
+    { path: "/changelog", component: ChangelogPage },
+  ],
+});
+
 export function App() {
-  return (
-    <Router base="/soluid" root={Layout}>
-      <Route path="/" component={TopPage} />
-      <Route path="/getting-started" component={GettingStartedPage} />
-      <Route path="/components" component={ComponentsPage} />
-      <Route path="/samples" component={SamplesPage} />
-      <Route path="/changelog" component={ChangelogPage} />
-    </Router>
-  );
+  return <Router>{(props) => <Layout>{props.children}</Layout>}</Router>;
 }
