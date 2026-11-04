@@ -1,4 +1,4 @@
-import { For, Show, splitProps } from "solid-js";
+import { For, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { CommonProps, Orientation } from "./core/types";
 import { cls } from "./core/utils";
@@ -21,30 +21,22 @@ export interface StepsProps extends CommonProps {
 }
 
 export function Steps(props: StepsProps & JSX.HTMLAttributes<HTMLElement>) {
-  const [local, others] = splitProps(props, [
-    "class",
-    "density",
-    "steps",
-    "current",
-    "orientation",
-    "label",
-    "completedLabel",
-  ]);
+  const others = omit(props, "class", "density", "steps", "current", "orientation", "label", "completedLabel");
 
   const stateOf = (index: number) => {
-    if (index < local.current) return "complete";
-    return index === local.current ? "current" : "upcoming";
+    if (index < props.current) return "complete";
+    return index === props.current ? "current" : "upcoming";
   };
 
   return (
     <nav
-      class={cls("so-steps", `so-steps--${local.orientation ?? "horizontal"}`, local.class)}
-      aria-label={local.label}
-      data-density={local.density}
+      class={cls("so-steps", `so-steps--${props.orientation ?? "horizontal"}`, props.class)}
+      aria-label={props.label}
+      data-density={props.density}
       {...others}
     >
       <ol class="so-steps__list">
-        <For each={local.steps}>
+        <For each={props.steps}>
           {(step, i) => (
             <li
               class={cls("so-steps__item", `so-steps__item--${stateOf(i())}`)}
@@ -70,7 +62,7 @@ export function Steps(props: StepsProps & JSX.HTMLAttributes<HTMLElement>) {
                   {step.label}
                   {/* The marker is decorative, so completion is stated in text. */}
                   <Show when={stateOf(i()) === "complete"}>
-                    <VisuallyHidden>{` (${local.completedLabel ?? "completed"})`}</VisuallyHidden>
+                    <VisuallyHidden>{` (${props.completedLabel ?? "completed"})`}</VisuallyHidden>
                   </Show>
                 </span>
                 <Show when={step.description}>

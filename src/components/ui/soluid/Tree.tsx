@@ -1,4 +1,4 @@
-import { createMemo, createUniqueId, For, Show, splitProps } from "solid-js";
+import { createMemo, createUniqueId, For, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { CommonProps } from "./core/types";
 import { cls } from "./core/utils";
@@ -44,7 +44,8 @@ function flatten(nodes: TreeNode[], expanded: string[]): FlatTree {
 // onSelect is omitted because TreeProps redefines it: the DOM select event
 // handler would otherwise be intersected with the node-id callback.
 export function Tree(props: TreeProps & Omit<JSX.HTMLAttributes<HTMLUListElement>, "onSelect">) {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     "class",
     "density",
     "nodes",
@@ -53,31 +54,31 @@ export function Tree(props: TreeProps & Omit<JSX.HTMLAttributes<HTMLUListElement
     "selected",
     "onSelect",
     "label",
-  ]);
+  );
 
   // Rows are the caller's node objects, so <For> keeps a row's DOM, and the
   // focus in it, when the rows around it appear or disappear.
-  const flat = createMemo(() => flatten(local.nodes, local.expanded));
+  const flat = createMemo(() => flatten(props.nodes, props.expanded));
   /** Only the rows currently on screen take part in arrow-key navigation. */
   const visible = () => flat().rows;
   const levelOf = (node: TreeNode) => flat().levels.get(node) ?? 1;
 
   const idPrefix = `so-tree-${createUniqueId()}-`;
 
-  const isExpanded = (node: TreeNode) => local.expanded.includes(node.id);
+  const isExpanded = (node: TreeNode) => props.expanded.includes(node.id);
   const isBranch = (node: TreeNode) => (node.children?.length ?? 0) > 0;
 
   /** First enabled row, so the tree always has exactly one tab stop. */
   const tabStop = createMemo(() => {
     const rows = visible();
-    const chosen = rows.find((node) => node.id === local.selected && !node.disabled);
+    const chosen = rows.find((node) => node.id === props.selected && !node.disabled);
     return (chosen ?? rows.find((node) => !node.disabled))?.id;
   });
 
   function setExpanded(id: string, open: boolean): void {
-    const current = local.expanded;
+    const current = props.expanded;
     if (open === current.includes(id)) return;
-    local.onExpandedChange(open ? [...current, id] : current.filter((it) => it !== id));
+    props.onExpandedChange(open ? [...current, id] : current.filter((it) => it !== id));
   }
 
   /** Focuses the nearest enabled row from `index`, walking by `step`. */
@@ -139,15 +140,15 @@ export function Tree(props: TreeProps & Omit<JSX.HTMLAttributes<HTMLUListElement
   function activate(node: TreeNode): void {
     if (node.disabled) return;
     if (isBranch(node)) setExpanded(node.id, !isExpanded(node));
-    local.onSelect?.(node.id);
+    props.onSelect?.(node.id);
   }
 
   return (
     <ul
-      class={cls("so-tree", local.class)}
+      class={cls("so-tree", props.class)}
       role="tree"
-      aria-label={local.label}
-      data-density={local.density}
+      aria-label={props.label}
+      data-density={props.density}
       {...others}
     >
       <For each={visible()}>
@@ -160,17 +161,17 @@ export function Tree(props: TreeProps & Omit<JSX.HTMLAttributes<HTMLUListElement
               role="treeitem"
               id={rowId(node.id)}
               aria-level={levelOf(node)}
-              aria-expanded={isBranch(node) ? isExpanded(node) : undefined}
-              aria-selected={local.selected === node.id}
-              aria-disabled={node.disabled || undefined}
+              aria-expanded={isBranch(node) ? (isExpanded(node) ? "true" : "false") : undefined}
+              aria-selected={props.selected === node.id ? "true" : "false"}
+              aria-disabled={node.disabled ? "true" : undefined}
               class={cls(
                 "so-tree__row",
-                local.selected === node.id && "so-tree__row--selected",
+                props.selected === node.id && "so-tree__row--selected",
                 node.disabled && "so-tree__row--disabled",
               )}
               style={{ "padding-inline-start": `calc(var(--so-space-2) * ${levelOf(node)})` }}
               disabled={node.disabled}
-              tabIndex={tabStop() === node.id ? 0 : -1}
+              tabindex={tabStop() === node.id ? 0 : -1}
               onClick={() => activate(node)}
               onKeyDown={(e) => handleKeyDown(node, e)}
             >

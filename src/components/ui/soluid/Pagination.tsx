@@ -1,4 +1,4 @@
-import { For, Show, splitProps } from "solid-js";
+import { For, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { CommonProps, SmallSize } from "./core/types";
 import { cls } from "./core/utils";
@@ -62,7 +62,8 @@ function buildPageList(current: number, total: number, maxVisible: number): (num
 
 // onChange is omitted because PaginationProps redefines it with the page number.
 export function Pagination(props: PaginationProps & Omit<JSX.HTMLAttributes<HTMLElement>, "onChange" | "aria-label">) {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     "class",
     "density",
     "page",
@@ -75,35 +76,35 @@ export function Pagination(props: PaginationProps & Omit<JSX.HTMLAttributes<HTML
     "previousLabel",
     "nextLabel",
     "pageLabel",
-  ]);
+  );
 
   // A total that is still NaN would render a page button labelled "NaN".
-  const total = () => (Number.isFinite(local.totalPages) ? Math.max(0, Math.trunc(local.totalPages)) : 0);
-  const pageList = () => buildPageList(local.page, total(), local.maxVisible ?? 5);
-  const pageLabel = (page: number) => local.pageLabel?.(page) ?? `Page ${page}`;
+  const total = () => (Number.isFinite(props.totalPages) ? Math.max(0, Math.trunc(props.totalPages)) : 0);
+  const pageList = () => buildPageList(props.page, total(), props.maxVisible ?? 5);
+  const pageLabel = (page: number) => props.pageLabel?.(page) ?? `Page ${page}`;
 
   return (
     <nav
-      class={cls("so-pagination", `so-pagination--${local.size ?? "md"}`, local.class)}
-      aria-label={local.label ?? "Pagination"}
-      data-density={local.density}
+      class={cls("so-pagination", `so-pagination--${props.size ?? "md"}`, props.class)}
+      aria-label={props.label ?? "Pagination"}
+      data-density={props.density}
       {...others}
     >
       <button
         type="button"
         class="so-pagination__button"
-        disabled={local.page <= 1}
-        onClick={() => local.onChange(local.page - 1)}
-        aria-label={local.previousLabel ?? "Previous page"}
+        disabled={props.page <= 1}
+        onClick={() => props.onChange(props.page - 1)}
+        aria-label={props.previousLabel ?? "Previous page"}
       >
-        {local.previousLabel ?? "Prev"}
+        {props.previousLabel ?? "Prev"}
       </button>
 
       <Show
-        when={local.showPages}
+        when={props.showPages}
         fallback={
           <span class="so-pagination__info">
-            {local.page} / {total()}
+            {props.page} / {total()}
           </span>
         }
       >
@@ -119,10 +120,10 @@ export function Pagination(props: PaginationProps & Omit<JSX.HTMLAttributes<HTML
             >
               <button
                 type="button"
-                class={cls("so-pagination__page", local.page === item && "so-pagination__page--active")}
+                class={cls("so-pagination__page", props.page === item && "so-pagination__page--active")}
                 aria-label={pageLabel(item as number)}
-                aria-current={local.page === item ? "page" : undefined}
-                onClick={() => local.onChange(item as number)}
+                aria-current={props.page === item ? "page" : undefined}
+                onClick={() => props.onChange(item as number)}
               >
                 {item}
               </button>
@@ -134,11 +135,11 @@ export function Pagination(props: PaginationProps & Omit<JSX.HTMLAttributes<HTML
       <button
         type="button"
         class="so-pagination__button"
-        disabled={local.page >= total()}
-        onClick={() => local.onChange(local.page + 1)}
-        aria-label={local.nextLabel ?? "Next page"}
+        disabled={props.page >= total()}
+        onClick={() => props.onChange(props.page + 1)}
+        aria-label={props.nextLabel ?? "Next page"}
       >
-        {local.nextLabel ?? "Next"}
+        {props.nextLabel ?? "Next"}
       </button>
     </nav>
   );

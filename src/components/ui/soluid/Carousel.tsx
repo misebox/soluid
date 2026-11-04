@@ -1,4 +1,4 @@
-import { children, createEffect, createMemo, For, onCleanup, onMount, Show, splitProps } from "solid-js";
+import { children, createEffect, createMemo, For, omit, onCleanup, onSettled, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { CommonProps } from "./core/types";
 import { cls, prefersReducedMotion } from "./core/utils";
@@ -22,7 +22,8 @@ export interface CarouselProps extends CommonProps {
 
 // onKeyDown is omitted because the arrow keys are the component's own.
 export function Carousel(props: CarouselProps & Omit<JSX.HTMLAttributes<HTMLDivElement>, "children" | "onKeyDown">) {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     "class",
     "density",
     "index",
@@ -34,16 +35,16 @@ export function Carousel(props: CarouselProps & Omit<JSX.HTMLAttributes<HTMLDivE
     "nextLabel",
     "dotLabel",
     "children",
-  ]);
+  );
 
-  const slides = children(() => local.children);
+  const slides = children(() => props.children);
   const count = createMemo(() => slides.toArray().length);
 
   let viewport: HTMLDivElement | undefined;
 
   // A fractional or NaN index matches no slide, which would leave every slide
   // inert and both arrows reporting NaN.
-  const index = () => (Number.isFinite(local.index) ? Math.round(local.index) : 0);
+  const index = () => (Number.isFinite(props.index) ? Math.round(props.index) : 0);
 
   const atStart = () => index() <= 0;
   const atEnd = () => index() >= count() - 1;
@@ -52,13 +53,13 @@ export function Carousel(props: CarouselProps & Omit<JSX.HTMLAttributes<HTMLDivE
     const total = count();
     if (total === 0) return;
     const next = index() + delta;
-    if (local.loop) {
-      local.onIndexChange((next + total) % total);
+    if (props.loop) {
+      props.onIndexChange((next + total) % total);
       return;
     }
     // Clamped rather than dropped, so an index past the end can still come back.
     const clamped = Math.min(Math.max(next, 0), total - 1);
-    if (clamped !== index()) local.onIndexChange(clamped);
+    if (clamped !== index()) props.onIndexChange(clamped);
   }
 
   function handleKeyDown(e: KeyboardEvent): void {
@@ -92,37 +93,40 @@ export function Carousel(props: CarouselProps & Omit<JSX.HTMLAttributes<HTMLDivE
   }
   onCleanup(() => clearTimeout(syncTimer));
 
-  onMount(() => {
+  onSettled(() => {
     if (!viewport) return;
     const element = viewport;
 
     const observer = new ResizeObserver(() => scrollToIndex(index()));
     observer.observe(element);
-    onCleanup(() => observer.disconnect());
 
     const onScroll = () => {
       if (syncing || element.clientWidth === 0) return;
       const nearest = Math.round(element.scrollLeft / element.clientWidth);
-      if (nearest !== index()) local.onIndexChange(nearest);
+      if (nearest !== index()) props.onIndexChange(nearest);
     };
     element.addEventListener("scroll", onScroll, { passive: true });
-    onCleanup(() => element.removeEventListener("scroll", onScroll));
+
+    return () => {
+      observer.disconnect();
+      element.removeEventListener("scroll", onScroll);
+    };
   });
 
-  // Reading index inside the effect is what makes a controlled change scroll.
-  createEffect(() => scrollToIndex(index()));
+  // Reading index in the compute phase is what makes a controlled change scroll.
+  createEffect(index, scrollToIndex);
 
   return (
     <div
-      class={cls("so-carousel", local.class)}
+      class={cls("so-carousel", props.class)}
       role="region"
       aria-roledescription="carousel"
-      aria-label={local.label}
-      data-density={local.density}
+      aria-label={props.label}
+      data-density={props.density}
       onKeyDown={handleKeyDown}
       {...others}
     >
-      <div class="so-carousel__viewport" ref={viewport} tabIndex={0}>
+      <div class="so-carousel__viewport" ref={viewport} tabindex={0}>
         <For each={slides.toArray()}>
           {(slide, i) => (
             <div
@@ -130,9 +134,9 @@ export function Carousel(props: CarouselProps & Omit<JSX.HTMLAttributes<HTMLDivE
               role="group"
               aria-roledescription="slide"
               // Off-screen slides are hidden from readers and, with inert, from Tab too.
-              aria-hidden={i() !== index()}
+              aria-hidden={i() !== index() ? "true" : "false"}
               inert={i() !== index()}
-              aria-label={local.dotLabel?.(i() + 1, count()) ?? `${i() + 1} / ${count()}`}
+              aria-label={props.dotLabel?.(i() + 1, count()) ?? `${i() + 1} / ${count()}`}
             >
               {slide}
             </div>
@@ -143,8 +147,8 @@ export function Carousel(props: CarouselProps & Omit<JSX.HTMLAttributes<HTMLDivE
       <button
         type="button"
         class="so-carousel__nav so-carousel__nav--prev"
-        aria-label={local.previousLabel ?? "Previous slide"}
-        disabled={!local.loop && atStart()}
+        aria-label={props.previousLabel ?? "Previous slide"}
+        disabled={!props.loop && atStart()}
         onClick={() => go(-1)}
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -154,8 +158,8 @@ export function Carousel(props: CarouselProps & Omit<JSX.HTMLAttributes<HTMLDivE
       <button
         type="button"
         class="so-carousel__nav so-carousel__nav--next"
-        aria-label={local.nextLabel ?? "Next slide"}
-        disabled={!local.loop && atEnd()}
+        aria-label={props.nextLabel ?? "Next slide"}
+        disabled={!props.loop && atEnd()}
         onClick={() => go(1)}
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -163,16 +167,16 @@ export function Carousel(props: CarouselProps & Omit<JSX.HTMLAttributes<HTMLDivE
         </svg>
       </button>
 
-      <Show when={!local.hideDots}>
+      <Show when={!props.hideDots}>
         <div class="so-carousel__dots">
           <For each={Array.from({ length: count() }, (_, i) => i)}>
             {(i) => (
               <button
                 type="button"
                 class={cls("so-carousel__dot", i === index() && "so-carousel__dot--active")}
-                aria-label={local.dotLabel?.(i + 1, count()) ?? `${i + 1} / ${count()}`}
-                aria-current={i === index()}
-                onClick={() => local.onIndexChange(i)}
+                aria-label={props.dotLabel?.(i + 1, count()) ?? `${i + 1} / ${count()}`}
+                aria-current={i === index() ? "true" : "false"}
+                onClick={() => props.onIndexChange(i)}
               />
             )}
           </For>
