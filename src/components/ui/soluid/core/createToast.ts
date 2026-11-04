@@ -1,4 +1,4 @@
-import { createStore, getOwner, onCleanup } from "solid-js";
+import { createStore, getOwner, onCleanup, runWithOwner } from "solid-js";
 import type { FeedbackVariant } from "./types";
 
 const EXIT_DURATION = 150;
@@ -45,7 +45,12 @@ let toastCounter = 0;
 
 export function createToast(options: ToastOptions = {}): ToastReturn {
   const defaultDuration = options.defaultDuration ?? 5000;
-  const [toasts, setToasts] = createStore<Toast[]>([]);
+  const [toasts, writeToasts] = createStore<Toast[]>([]);
+  // `add` and `dismiss` can be called from any owner, such as an effect or a
+  // component body, and a store write inside an owned scope throws.
+  const setToasts = (update: (list: Toast[]) => void): void => {
+    runWithOwner(null, () => writeToasts(update));
+  };
   // Plain timers: a scheduled primitive registers its clear on whatever owner
   // `add` runs under, so a toast added from an effect would lose its
   // auto-dismiss when that effect re-ran or unmounted.
