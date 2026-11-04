@@ -1,5 +1,5 @@
 import { children, createEffect, createMemo, For, onCleanup, onMount, Show, splitProps } from "solid-js";
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { CommonProps } from "./core/types";
 import { cls, prefersReducedMotion } from "./core/utils";
 

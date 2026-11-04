@@ -1,5 +1,5 @@
 import { splitProps } from "solid-js";
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { ButtonVariant, VariantProps } from "./core/types";
 import { cls } from "./core/utils";
 

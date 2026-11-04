@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { createSignal } from "solid-js";
-import { render } from "solid-js/web";
+import { render } from "@solidjs/web";
 import { afterEach, expect, it } from "vitest";
 import { Calendar } from "../components/ui/soluid/Calendar";
 import { nth } from "./support";

@@ -1,10 +1,10 @@
 import { autoUpdate, computePosition, flip, offset, shift } from "@floating-ui/dom";
 import { createEffect, createSignal, createUniqueId, For, onCleanup, Show, splitProps } from "solid-js";
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { Portal } from "@solidjs/web";
 import { claimEscape, getFocusableElements, isInsideNewerLayer, takeEscape } from "./core/createFocusTrap";
 import type { InteractiveProps } from "./core/types";
 import { cls } from "./core/utils";
-import { Portal } from "solid-js/web";
 import { FormField } from "./FormField";
 import { useFormField } from "./FormFieldContext";
 import { VisuallyHidden } from "./VisuallyHidden";

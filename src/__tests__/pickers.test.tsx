@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { createSignal } from "solid-js";
-import type { JSX } from "solid-js";
-import { render } from "solid-js/web";
+import type { JSX } from "@solidjs/web";
+import { render } from "@solidjs/web";
 import { afterEach, expect, it, vi } from "vitest";
 import { Calendar } from "../components/ui/soluid/Calendar";
 import { ColorPickerControl } from "../components/ui/soluid/ColorPicker";

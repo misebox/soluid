@@ -1,5 +1,5 @@
 import { children, createUniqueId, Show, splitProps } from "solid-js";
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { createToggle } from "./core/createToggle";
 import type { CommonProps, SmallSize } from "./core/types";
 import { cls } from "./core/utils";

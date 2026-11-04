@@ -8,8 +8,9 @@ import {
   splitProps,
   useContext,
 } from "solid-js";
-import type { Accessor, JSX } from "solid-js";
-import { isServer } from "solid-js/web";
+import type { Accessor } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { isServer } from "@solidjs/web";
 import type { CommonProps } from "./core/types";
 import { cls } from "./core/utils";
 

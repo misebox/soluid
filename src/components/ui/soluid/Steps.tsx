@@ -1,5 +1,5 @@
 import { For, Show, splitProps } from "solid-js";
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { CommonProps, Orientation } from "./core/types";
 import { cls } from "./core/utils";
 import { VisuallyHidden } from "./VisuallyHidden";

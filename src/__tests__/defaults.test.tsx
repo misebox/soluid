@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { readFileSync } from "node:fs";
-import type { JSX } from "solid-js";
-import { render } from "solid-js/web";
+import type { JSX } from "@solidjs/web";
+import { render } from "@solidjs/web";
 import { afterEach, expect, it } from "vitest";
 import { PinInput } from "../components/ui/soluid/PinInput";
 import { Rating } from "../components/ui/soluid/Rating";

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { createRoot, createSignal } from "solid-js";
-import type { JSX } from "solid-js";
-import { render } from "solid-js/web";
+import type { JSX } from "@solidjs/web";
+import { render } from "@solidjs/web";
 import { afterEach, expect, it, vi } from "vitest";
 import { CommandPalette } from "../components/ui/soluid/CommandPalette";
 import { ContextMenu } from "../components/ui/soluid/ContextMenu";

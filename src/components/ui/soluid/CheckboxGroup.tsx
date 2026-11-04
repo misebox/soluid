@@ -1,5 +1,5 @@
 import { createUniqueId, Show, splitProps } from "solid-js";
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { CheckboxGroupContext } from "./CheckboxGroupContext";
 import type { CheckboxGroupContextValue } from "./CheckboxGroupContext";
 import type { CommonProps } from "./core/types";

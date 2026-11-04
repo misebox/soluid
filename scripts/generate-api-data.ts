@@ -163,7 +163,7 @@ function main() {
     module: ts.ModuleKind.ESNext,
     moduleResolution: ts.ModuleResolutionKind.Bundler,
     jsx: ts.JsxEmit.Preserve,
-    jsxImportSource: "solid-js",
+    jsxImportSource: "@solidjs/web",
     strict: true,
     skipLibCheck: true,
   });

@@ -1,5 +1,5 @@
 import { splitProps } from "solid-js";
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { CommonProps, SmallSize } from "./core/types";
 import { cls } from "./core/utils";
 

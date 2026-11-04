@@ -1,5 +1,5 @@
 import { Show, splitProps } from "solid-js";
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { InteractiveProps } from "./core/types";
 import { cls, mergeStyle } from "./core/utils";
 import { FormField } from "./FormField";

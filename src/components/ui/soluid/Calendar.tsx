@@ -1,5 +1,5 @@
 import { createComputed, createMemo, createSignal, For, on, onCleanup, splitProps } from "solid-js";
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { CommonProps, WeekStart } from "./core/types";
 import { cls } from "./core/utils";
 

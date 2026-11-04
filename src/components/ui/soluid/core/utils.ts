@@ -1,4 +1,4 @@
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 /** Join class names, filtering out falsy values */
 export function cls(...classes: (string | false | null | undefined)[]): string {

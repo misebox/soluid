@@ -1,5 +1,5 @@
 import { splitProps } from "solid-js";
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 export interface VisuallyHiddenProps extends Omit<JSX.HTMLAttributes<HTMLSpanElement>, "class"> {
   children: JSX.Element;

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import axe from "axe-core";
-import type { JSX } from "solid-js";
-import { render } from "solid-js/web";
+import type { JSX } from "@solidjs/web";
+import { render } from "@solidjs/web";
 import { afterEach, expect, it } from "vitest";
 import { ColorPicker } from "../components/ui/soluid/ColorPicker";
 import { Combobox } from "../components/ui/soluid/Combobox";

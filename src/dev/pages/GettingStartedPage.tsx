@@ -1,5 +1,5 @@
 import { createSignal } from "solid-js";
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { Card, CardBody, CardHeader } from "../../components/ui/soluid/Card";
 import { HStack } from "../../components/ui/soluid/HStack";
 import { RadioButton } from "../../components/ui/soluid/RadioButton";

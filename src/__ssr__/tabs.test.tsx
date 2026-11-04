@@ -1,5 +1,5 @@
-import { renderToString } from "solid-js/web";
-import { isServer } from "solid-js/web";
+import { renderToString } from "@solidjs/web";
+import { isServer } from "@solidjs/web";
 import { expect, it } from "vitest";
 import { Tab, TabList, Tabs } from "../components/ui/soluid/Tabs";
 

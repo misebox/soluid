@@ -1,6 +1,6 @@
 import { For, Show, splitProps } from "solid-js";
-import type { JSX } from "solid-js";
-import { Portal } from "solid-js/web";
+import type { JSX } from "@solidjs/web";
+import { Portal } from "@solidjs/web";
 import { createToast } from "./core/createToast";
 import type { ToastInput, ToastReturn } from "./core/createToast";
 import { cls } from "./core/utils";
