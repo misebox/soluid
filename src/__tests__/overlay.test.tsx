@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { afterEach, describe, expect, it } from "vitest";
@@ -86,6 +86,7 @@ describe("page scroll", () => {
     setOpen(true);
     await settle();
     setOpen(false);
+    flush();
     finishClosingAnimation();
     await settle();
 
@@ -103,12 +104,14 @@ describe("page scroll", () => {
     setInner(true);
     await settle();
     setInner(false);
+    flush();
     finishClosingAnimation();
     await settle();
 
     expect(document.documentElement.style.overflow).toBe("hidden");
 
     setOuter(false);
+    flush();
     finishClosingAnimation();
     await settle();
 

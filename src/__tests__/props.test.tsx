@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { afterEach, expect, it, vi } from "vitest";
@@ -174,6 +174,7 @@ it("Rating keeps a tab stop when max shrinks below the value", () => {
   const root = mount(() => <Rating value={5} max={max()} onChange={() => {}} />);
 
   setMax(3);
+  flush();
 
   expect(root.querySelector('[role="radio"][tabindex="0"]')).not.toBeNull();
 });
@@ -217,18 +218,21 @@ it("Tooltip keeps focus on the trigger when its content is cleared", () => {
   button.focus();
 
   setContent(undefined);
+  flush();
 
   expect(button.getAttribute("aria-describedby")).toBeNull();
   expect(document.activeElement).toBe(button);
 });
 
 it("Tag keeps its remove button when onRemove changes identity", () => {
-  const [onRemove, setOnRemove] = createSignal<() => void>(() => {});
+  const [onRemove, setOnRemove] = createSignal<() => void>(() => () => {});
   mount(() => <Tag onRemove={onRemove()}>t</Tag>);
+  flush();
   const button = q<HTMLButtonElement>(".so-tag__remove");
   button.focus();
 
   setOnRemove(() => () => {});
+  flush();
 
   expect(document.activeElement).toBe(button);
 });

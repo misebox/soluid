@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { render } from "@solidjs/web";
 import { afterEach, expect, it } from "vitest";
 import { Calendar } from "../components/ui/soluid/Calendar";
@@ -58,6 +58,7 @@ it("moves to the month of a value that arrives after mount", () => {
   const root = mount(() => <Calendar label="cal" value={value()} />);
 
   setValue("2026-03-15");
+  flush();
 
   expect(root.querySelector('[data-so-day="2026-03-15"]')?.getAttribute("aria-selected")).toBe("true");
 });

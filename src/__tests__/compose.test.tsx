@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { afterEach, expect, it } from "vitest";
@@ -155,6 +155,7 @@ it("returns focus to the menu trigger after a dialog opened from a menu item clo
   expect(document.activeElement?.textContent).toBe("ok");
 
   setDialogOpen(false);
+  flush();
   finishClosingAnimation();
   await settle();
 

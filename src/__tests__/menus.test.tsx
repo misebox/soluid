@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createRoot, createSignal } from "solid-js";
+import { createRoot, createSignal, flush } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { afterEach, expect, it, vi } from "vitest";
@@ -272,6 +272,7 @@ it("toast auto-dismiss survives disposal of the owner that added it", () => {
     store.add({ message: "saved" });
     return dispose;
   });
+  flush();
   expect(store.toasts.length).toBe(1);
 
   dispose();
@@ -589,6 +590,7 @@ it("a toast dismissed just before disposal does not touch the store afterwards",
     dispose();
     return created;
   });
+  flush();
   const before = store.toasts.length;
   expect(before).toBe(1);
 
@@ -603,6 +605,7 @@ it("a toast action runs its handler and dismisses the toast", () => {
   mount(() => <ToastContainer />);
 
   useToast().add({ message: "Deleted", duration: 0, action: { label: "Undo", onClick } });
+  flush();
   q<HTMLButtonElement>(".so-toast__action").click();
 
   expect(onClick).toHaveBeenCalledTimes(1);
@@ -615,6 +618,7 @@ it("a toast holds its countdown until every pause is undone, then restarts it", 
   vi.useFakeTimers();
   const store = createRoot(() => createToast({ defaultDuration: 1000 }));
   const id = store.add({ message: "saved" });
+  flush();
 
   store.pause(id);
   store.pause(id);
@@ -634,6 +638,7 @@ it("a toast in the container is held while the pointer is over it", () => {
   vi.useFakeTimers();
   mount(() => <ToastContainer />);
   useToast().add({ message: "Saved", duration: 1000 });
+  flush();
   const toast = q(".so-toast");
 
   toast.dispatchEvent(new MouseEvent("mouseenter"));

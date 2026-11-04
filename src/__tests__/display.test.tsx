@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { afterEach, expect, it } from "vitest";
@@ -58,6 +58,7 @@ it("Avatar tries again when src changes after a load error", () => {
   expect(root.querySelector("img")).toBeNull();
 
   setSrc("https://example.com/valid.png");
+  flush();
 
   expect(root.querySelector("img")).not.toBeNull();
 });

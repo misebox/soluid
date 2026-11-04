@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { afterEach, expect, it } from "vitest";
@@ -61,6 +61,7 @@ it("follows a later value change", () => {
   const select = mount(() => <SelectInput options={letters} value={value()} />);
 
   setValue("c");
+  flush();
 
   expect(select.value).toBe("c");
 });
@@ -70,6 +71,7 @@ it("keeps the value selected when the options arrive later", () => {
   const select = mount(() => <SelectInput options={options()} value="c" />);
 
   setOptions(letters);
+  flush();
 
   expect(select.value).toBe("c");
 });

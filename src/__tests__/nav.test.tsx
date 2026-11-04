@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { afterEach, expect, it, vi } from "vitest";
@@ -235,9 +235,10 @@ it("Carousel keeps off-screen slides out of the Tab order", () => {
       {slides(3)}
     </Carousel>
   ));
-  // jsdom has no `inert` IDL property, so the value Solid assigned is read back directly.
-  const inert = Array.from(root.querySelectorAll<HTMLElement & { inert?: boolean }>(".so-carousel__slide")).map(
-    (el) => el.inert === true,
+  flush();
+  // jsdom has no `inert` IDL property, so Solid 2 writes the attribute.
+  const inert = Array.from(root.querySelectorAll<HTMLElement>(".so-carousel__slide")).map((el) =>
+    el.hasAttribute("inert"),
   );
 
   expect(inert).toEqual([true, false, true]);

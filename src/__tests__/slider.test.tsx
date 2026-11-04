@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { afterEach, expect, it } from "vitest";
@@ -35,6 +35,7 @@ it("keeps the value when the bounds change with it", () => {
   const input = mount(() => <Slider label="s" value={state().value} min={0} max={state().max} />);
 
   setState({ value: 500, max: 1000 });
+  flush();
 
   expect(input.value).toBe("500");
 });
