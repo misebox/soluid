@@ -153,7 +153,7 @@ export function Calendar(props: CalendarProps & Omit<JSX.HTMLAttributes<HTMLDivE
     () => props.value,
     (value) => {
       const target = value?.slice(0, 7);
-      if (target && target !== month()) goToMonth(target);
+      if (target && target !== untrack(month)) goToMonth(target);
     },
     { defer: true },
   );

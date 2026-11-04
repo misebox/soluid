@@ -1,4 +1,4 @@
-import { createEffect, createSignal, onCleanup } from "solid-js";
+import { createEffect, createSignal, onCleanup, untrack } from "solid-js";
 import type { Accessor } from "solid-js";
 import { createFocusTrap } from "./createFocusTrap";
 import { createScrollLock } from "./createScrollLock";
@@ -29,7 +29,7 @@ export function createOverlay(options: CreateOverlayOptions): OverlayReturn {
       clearTimeout(closingTimer);
       setClosing(false);
       setMounted(true);
-    } else if (mounted()) {
+    } else if (untrack(mounted)) {
       setClosing(true);
       closingTimer = setTimeout(() => {
         if (closing()) {

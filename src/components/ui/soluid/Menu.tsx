@@ -1,6 +1,6 @@
 import { autoUpdate, computePosition, flip, offset, shift } from "@floating-ui/dom";
 import type { Placement } from "@floating-ui/dom";
-import { createEffect, createSignal, createUniqueId, omit, onCleanup, Show } from "solid-js";
+import { createEffect, createSignal, createUniqueId, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Portal } from "@solidjs/web";
 import { claimEscape, isInsideNewerLayer, takeEscape } from "./core/createFocusTrap";
@@ -56,9 +56,8 @@ export function Menu(props: MenuProps & JSX.HTMLAttributes<HTMLSpanElement>) {
   // Set from a ref callback, which runs while the component is rendering.
   const [panelRef, setPanelRef] = createSignal<HTMLDivElement | undefined>(undefined, { ownedWrite: true });
 
-  function updatePosition() {
-    const panel = panelRef();
-    if (!triggerRef || !panel) return;
+  function updatePosition(panel: HTMLDivElement) {
+    if (!triggerRef) return;
 
     computePosition(triggerRef, panel, {
       placement: props.placement ?? "bottom-start",
@@ -78,7 +77,25 @@ export function Menu(props: MenuProps & JSX.HTMLAttributes<HTMLSpanElement>) {
     (panel) => {
       if (!triggerRef || !panel) return;
       requestAnimationFrame(focusFirstItem);
-      return autoUpdate(triggerRef, panel, updatePosition);
+      const stop = autoUpdate(triggerRef, panel, () => updatePosition(panel));
+      // The panel is already out of the document when this cleans up, so
+      // whether focus was inside is tracked while it is still there.
+      let focusInside = panel.contains(document.activeElement);
+      const handleFocusIn = () => (focusInside = true);
+      const handleFocusOut = (e: FocusEvent) => {
+        if (e.relatedTarget instanceof Node) focusInside = panel.contains(e.relatedTarget);
+      };
+      panel.addEventListener("focusin", handleFocusIn);
+      panel.addEventListener("focusout", handleFocusOut);
+      return () => {
+        stop();
+        panel.removeEventListener("focusin", handleFocusIn);
+        panel.removeEventListener("focusout", handleFocusOut);
+        // Closed while focus was inside (an item was picked): hand focus
+        // back to the trigger instead of dropping it on <body>.
+        const active = document.activeElement;
+        if (focusInside && (active === document.body || panel.contains(active))) triggerRef?.focus();
+      };
     },
   );
 
@@ -178,18 +195,7 @@ export function Menu(props: MenuProps & JSX.HTMLAttributes<HTMLSpanElement>) {
       </button>
       <Show when={props.open}>
         <Portal>
-          <div
-            ref={(el) => {
-              setPanelRef(el);
-              // Closed while focus was inside (an item was picked): hand focus
-              // back to the trigger instead of dropping it on <body>.
-              onCleanup(() => el.contains(document.activeElement) && triggerRef?.focus());
-            }}
-            id={menuId}
-            class="so-menu"
-            role="menu"
-            data-density={props.density}
-          >
+          <div ref={setPanelRef} id={menuId} class="so-menu" role="menu" data-density={props.density}>
             {props.children}
           </div>
         </Portal>
