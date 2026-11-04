@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, createUniqueId, For, Show, splitProps } from "solid-js";
+import { createEffect, createMemo, createSignal, createUniqueId, For, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Portal } from "@solidjs/web";
 import { createOverlay } from "./core/createOverlay";
@@ -38,7 +38,8 @@ function defaultFilter(command: Command, query: string): boolean {
 }
 
 export function CommandPalette(props: CommandPaletteProps & Omit<JSX.HTMLAttributes<HTMLDivElement>, "onSelect">) {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     "class",
     "density",
     "open",
@@ -49,7 +50,7 @@ export function CommandPalette(props: CommandPaletteProps & Omit<JSX.HTMLAttribu
     "emptyLabel",
     "label",
     "filter",
-  ]);
+  );
 
   const baseId = createUniqueId();
   const listId = `so-command-list-${baseId}`;
@@ -61,9 +62,9 @@ export function CommandPalette(props: CommandPaletteProps & Omit<JSX.HTMLAttribu
 
   const matches = createMemo(() => {
     const q = query().trim();
-    if (q === "") return local.commands;
-    const match = local.filter ?? defaultFilter;
-    return local.commands.filter((command) => match(command, q));
+    if (q === "") return props.commands;
+    const match = props.filter ?? defaultFilter;
+    return props.commands.filter((command) => match(command, q));
   });
 
   /** Flat list with group headings folded in, so indices stay simple. */
@@ -87,9 +88,12 @@ export function CommandPalette(props: CommandPaletteProps & Omit<JSX.HTMLAttribu
   const hasList = createMemo(() => selectable().length > 0);
 
   // Commands can change while the palette is open; keep the highlight on a row that exists.
-  createEffect(() => {
-    if (matches().length > 0 && active() >= matches().length) setActive(0);
-  });
+  createEffect(
+    () => matches().length > 0 && active() >= matches().length,
+    (outOfRange) => {
+      if (outOfRange) setActive(0);
+    },
+  );
 
   function move(offset: number): void {
     const list = matches();
@@ -105,9 +109,9 @@ export function CommandPalette(props: CommandPaletteProps & Omit<JSX.HTMLAttribu
   function run(command: Command | undefined): void {
     // The list stays on screen through the closing animation; a second press
     // there must not run the command again.
-    if (!local.open || !command || command.disabled) return;
-    local.onSelect(command);
-    local.onOpenChange(false);
+    if (!props.open || !command || command.disabled) return;
+    props.onSelect(command);
+    props.onOpenChange(false);
   }
 
   function handleKeyDown(e: KeyboardEvent): void {
@@ -134,33 +138,38 @@ export function CommandPalette(props: CommandPaletteProps & Omit<JSX.HTMLAttribu
   // Escape, the focus trap and restoring focus on close all come from the
   // same primitive Dialog uses.
   const overlay = createOverlay({
-    isOpen: () => local.open,
-    onClose: () => local.onOpenChange(false),
+    isOpen: () => props.open,
+    onClose: () => props.onOpenChange(false),
   });
 
   // Every opening starts from a clean query with the field focused.
-  createEffect(() => {
-    if (!local.open) return;
-    setQuery("");
-    setActive(0);
-    queueMicrotask(() => inputRef?.focus());
-  });
+  createEffect(
+    () => props.open,
+    (open) => {
+      if (!open) return;
+      setQuery("");
+      setActive(0);
+      queueMicrotask(() => inputRef?.focus());
+    },
+  );
 
   // Keep the highlighted command in view as the arrow keys walk the list.
-  createEffect(() => {
-    if (!local.open) return;
-    const index = active();
-    queueMicrotask(() => document.getElementById(optionId(index))?.scrollIntoView({ block: "nearest" }));
-  });
+  createEffect(
+    () => ({ open: props.open, index: active() }),
+    ({ open, index }) => {
+      if (!open) return;
+      queueMicrotask(() => document.getElementById(optionId(index))?.scrollIntoView({ block: "nearest" }));
+    },
+  );
 
   return (
     <Show when={overlay.mounted()}>
       <Portal>
         <div
-          class={cls("so-command-backdrop", overlay.closing() && "so-command-backdrop--closing", local.class)}
-          data-density={local.density}
-          on:mousedown={overlay.handleBackdropMouseDown}
-          on:click={overlay.handleBackdropClick}
+          class={cls("so-command-backdrop", overlay.closing() && "so-command-backdrop--closing", props.class)}
+          data-density={props.density}
+          onMouseDown={overlay.handleBackdropMouseDown}
+          onClick={overlay.handleBackdropClick}
           onAnimationEnd={overlay.handleAnimationEnd}
           {...others}
         >
@@ -169,7 +178,7 @@ export function CommandPalette(props: CommandPaletteProps & Omit<JSX.HTMLAttribu
             class="so-command"
             role="dialog"
             aria-modal="true"
-            aria-label={local.label ?? "Search commands"}
+            aria-label={props.label ?? "Search commands"}
           >
             <div class="so-command__search">
               <svg
@@ -190,11 +199,11 @@ export function CommandPalette(props: CommandPaletteProps & Omit<JSX.HTMLAttribu
                 class="so-command__input"
                 type="text"
                 role="combobox"
-                aria-label={local.label ?? "Search commands"}
+                aria-label={props.label ?? "Search commands"}
                 autocomplete="off"
-                placeholder={local.placeholder}
+                placeholder={props.placeholder}
                 value={query()}
-                aria-expanded={hasList()}
+                aria-expanded={hasList() ? "true" : "false"}
                 aria-controls={hasList() ? listId : undefined}
                 aria-activedescendant={hasList() ? optionId(active()) : undefined}
                 aria-autocomplete="list"
@@ -206,8 +215,8 @@ export function CommandPalette(props: CommandPaletteProps & Omit<JSX.HTMLAttribu
               />
             </div>
 
-            <Show when={hasList()} fallback={<p class="so-command__empty">{local.emptyLabel ?? "No results"}</p>}>
-              <ul id={listId} class="so-command__list" role="listbox" aria-label={local.label}>
+            <Show when={hasList()} fallback={<p class="so-command__empty">{props.emptyLabel ?? "No results"}</p>}>
+              <ul id={listId} class="so-command__list" role="listbox" aria-label={props.label}>
                 <For each={rows()}>
                   {(row) => (
                     <Show
@@ -227,8 +236,8 @@ export function CommandPalette(props: CommandPaletteProps & Omit<JSX.HTMLAttribu
                             item().command.disabled && "so-command__option--disabled",
                           )}
                           role="option"
-                          aria-selected={item().index === active()}
-                          aria-disabled={item().command.disabled || undefined}
+                          aria-selected={item().index === active() ? "true" : "false"}
+                          aria-disabled={item().command.disabled ? "true" : undefined}
                           // mousedown is prevented so the input keeps focus; the pick itself
                           // waits for click, so a touch scroll does not run the command.
                           onMouseDown={(e) => e.preventDefault()}

@@ -1,5 +1,4 @@
-import { getOwner, onCleanup } from "solid-js";
-import { createStore, produce } from "solid-js/store";
+import { createStore, getOwner, onCleanup } from "solid-js";
 import type { FeedbackVariant } from "./types";
 
 const EXIT_DURATION = 150;
@@ -54,14 +53,12 @@ export function createToast(options: ToastOptions = {}): ToastReturn {
   const removals = new Set<ReturnType<typeof setTimeout>>();
 
   function remove(id: string): void {
-    setToasts(
-      produce((list) => {
-        const idx = list.findIndex((t) => t.id === id);
-        if (idx !== -1) {
-          list.splice(idx, 1);
-        }
-      }),
-    );
+    setToasts((list) => {
+      const idx = list.findIndex((t) => t.id === id);
+      if (idx !== -1) {
+        list.splice(idx, 1);
+      }
+    });
   }
 
   function countdown(id: string, duration: number): void {
@@ -105,14 +102,12 @@ export function createToast(options: ToastOptions = {}): ToastReturn {
     holds.delete(id);
 
     // Mark as dismissing for exit animation
-    setToasts(
-      produce((list) => {
-        const toast = list.find((t) => t.id === id);
-        if (toast) {
-          toast.dismissing = true;
-        }
-      }),
-    );
+    setToasts((list) => {
+      const toast = list.find((t) => t.id === id);
+      if (toast) {
+        toast.dismissing = true;
+      }
+    });
 
     // Remove after exit animation
     const removal = setTimeout(() => {
@@ -146,11 +141,9 @@ export function createToast(options: ToastOptions = {}): ToastReturn {
       action: input.action,
     };
 
-    setToasts(
-      produce((list) => {
-        list.push(toast);
-      }),
-    );
+    setToasts((list) => {
+      list.push(toast);
+    });
 
     if (duration > 0) countdown(id, duration);
 

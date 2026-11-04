@@ -1,4 +1,4 @@
-import { createEffect, createUniqueId, onCleanup } from "solid-js";
+import { createEffect, createUniqueId } from "solid-js";
 import type { Accessor } from "solid-js";
 import { isServer } from "@solidjs/web";
 
@@ -125,29 +125,31 @@ export function createFocusTrap(options: FocusTrapOptions): void {
   // The container only exists once the overlay has rendered, which is a tick
   // after `isActive` turns true — so both are tracked, and focus moves as soon
   // as there is somewhere to put it.
-  createEffect(() => {
-    const container = options.container();
-    if (!options.isActive() || !container) return;
+  createEffect(
+    () => (options.isActive() ? options.container() : undefined),
+    (container) => {
+      if (!container) return;
 
-    const active = document.activeElement;
-    const restoreTo = active instanceof HTMLElement && !container.contains(active) ? active : undefined;
+      const active = document.activeElement;
+      const restoreTo = active instanceof HTMLElement && !container.contains(active) ? active : undefined;
 
-    openTraps.push(id);
-    const releaseEscape = claimEscape(id, container, container);
-    onCleanup(() => {
-      const index = openTraps.lastIndexOf(id);
-      const wasOnTop = index === openTraps.length - 1;
-      if (index !== -1) openTraps.splice(index, 1);
-      releaseEscape();
-      // Hand focus back to whatever opened the overlay, as long as it is still
-      // on the page. This runs when the overlay closes, not when the component
-      // holding it is finally disposed of. An overlay closing underneath
-      // another one leaves focus where it is, inside the one still open.
-      if (wasOnTop && restoreTo?.isConnected) restoreTo.focus();
-    });
+      openTraps.push(id);
+      const releaseEscape = claimEscape(id, container, container);
+      if (!container.contains(document.activeElement)) focusFirst(container);
 
-    if (!container.contains(document.activeElement)) focusFirst(container);
-  });
+      return () => {
+        const index = openTraps.lastIndexOf(id);
+        const wasOnTop = index === openTraps.length - 1;
+        if (index !== -1) openTraps.splice(index, 1);
+        releaseEscape();
+        // Hand focus back to whatever opened the overlay, as long as it is still
+        // on the page. This runs when the overlay closes, not when the component
+        // holding it is finally disposed of. An overlay closing underneath
+        // another one leaves focus where it is, inside the one still open.
+        if (wasOnTop && restoreTo?.isConnected) restoreTo.focus();
+      };
+    },
+  );
 
   function handleKeyDown(e: KeyboardEvent): void {
     if (!options.isActive()) return;
@@ -199,9 +201,9 @@ export function createFocusTrap(options: FocusTrapOptions): void {
   // Only while the overlay is open: a page holding one closed Dialog per table
   // row would otherwise route every keystroke through a handler per row. The
   // effect also keeps `document` off the server, where there is nothing to hear.
-  createEffect(() => {
-    if (isServer || !options.isActive()) return;
+  createEffect(options.isActive, (active) => {
+    if (isServer || !active) return;
     document.addEventListener("keydown", handleKeyDown);
-    onCleanup(() => document.removeEventListener("keydown", handleKeyDown));
+    return () => document.removeEventListener("keydown", handleKeyDown);
   });
 }

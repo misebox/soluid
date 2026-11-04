@@ -1,5 +1,5 @@
 import { autoUpdate, computePosition, flip, offset, shift } from "@floating-ui/dom";
-import { children, createEffect, createSignal, createUniqueId, onCleanup, Show, splitProps } from "solid-js";
+import { children, createEffect, createSignal, createUniqueId, omit, onCleanup, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Portal } from "@solidjs/web";
 import type { CommonProps } from "./core/types";
@@ -18,22 +18,24 @@ export interface TooltipProps extends CommonProps {
 const HIDE_DELAY_MS = 100;
 
 export function Tooltip(props: TooltipProps & JSX.HTMLAttributes<HTMLSpanElement>) {
-  const [local, others] = splitProps(props, ["content", "placement", "class", "density", "children"]);
+  const others = omit(props, "content", "placement", "class", "density", "children");
 
   const tooltipId = `so-tooltip-${createUniqueId()}`;
-  const trigger = children(() => local.children);
+  const trigger = children(() => props.children);
 
   // Point aria-describedby at the resolved trigger element rather than at a
   // wrapper span: only the trigger takes focus, so only it can announce the
   // description to a screen reader.
-  createEffect(() => {
-    const describedBy = local.content ? tooltipId : undefined;
-    for (const node of trigger.toArray()) {
-      if (!(node instanceof HTMLElement)) continue;
-      if (describedBy) node.setAttribute("aria-describedby", describedBy);
-      else node.removeAttribute("aria-describedby");
-    }
-  });
+  createEffect(
+    () => ({ describedBy: props.content ? tooltipId : undefined, nodes: trigger.toArray() }),
+    ({ describedBy, nodes }) => {
+      for (const node of nodes) {
+        if (!(node instanceof HTMLElement)) continue;
+        if (describedBy) node.setAttribute("aria-describedby", describedBy);
+        else node.removeAttribute("aria-describedby");
+      }
+    },
+  );
 
   // The wrapper stays put whether or not there is content: swapping the trigger
   // between two parents would blur it.
@@ -73,18 +75,19 @@ export function Tooltip(props: TooltipProps & JSX.HTMLAttributes<HTMLSpanElement
   onCleanup(() => clearTimeout(hideTimer));
 
   let wrapperRef: HTMLSpanElement | undefined;
-  const [tipRef, setTipRef] = createSignal<HTMLSpanElement | undefined>(undefined);
+  // Set from a ref callback, which runs while the component is rendering.
+  const [tipRef, setTipRef] = createSignal<HTMLSpanElement | undefined>(undefined, { ownedWrite: true });
 
   // The tip lives at the end of the document, so no scrolling ancestor of the
   // trigger can clip it. Only a tip that is on screen is kept anchored.
-  createEffect(() => {
-    const tip = tipRef();
-    const anchor = wrapperRef;
-    if (!tip || !anchor || !local.content || !visible()) return;
-    onCleanup(
-      autoUpdate(anchor, tip, () => {
+  createEffect(
+    () => ({ tip: tipRef(), content: props.content, shown: visible(), placement: props.placement }),
+    ({ tip, content, shown, placement }) => {
+      const anchor = wrapperRef;
+      if (!tip || !anchor || !content || !shown) return;
+      const stopUpdate = autoUpdate(anchor, tip, () => {
         computePosition(anchor, tip, {
-          placement: local.placement ?? "top",
+          placement: placement ?? "top",
           strategy: "fixed",
           middleware: [offset(6), flip(), shift({ padding: 8 })],
         }).then(({ x, y }) => {
@@ -94,15 +97,18 @@ export function Tooltip(props: TooltipProps & JSX.HTMLAttributes<HTMLSpanElement
           // Until this runs the tip sits at the document origin, hidden by the CSS.
           tip.dataset.soPlaced = "";
         });
-      }),
-    );
-    onCleanup(() => delete tip.dataset.soPlaced);
-  });
+      });
+      return () => {
+        stopUpdate();
+        delete tip.dataset.soPlaced;
+      };
+    },
+  );
 
   return (
     <span
       ref={wrapperRef}
-      class={cls("so-tooltip-wrapper", local.class)}
+      class={cls("so-tooltip-wrapper", props.class)}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocusIn={() => setFocused(true)}
@@ -115,18 +121,18 @@ export function Tooltip(props: TooltipProps & JSX.HTMLAttributes<HTMLSpanElement
       {...others}
     >
       {trigger()}
-      <Show when={local.content}>
+      <Show when={props.content}>
         <Portal>
           <span
             ref={setTipRef}
             id={tooltipId}
             class={cls("so-tooltip", visible() && "so-tooltip--shown")}
             role="tooltip"
-            data-density={local.density}
+            data-density={props.density}
             onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
           >
-            {local.content}
+            {props.content}
           </span>
         </Portal>
       </Show>

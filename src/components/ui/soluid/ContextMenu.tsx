@@ -1,6 +1,6 @@
 import { autoUpdate, computePosition, flip, shift } from "@floating-ui/dom";
 import type { VirtualElement } from "@floating-ui/dom";
-import { createEffect, createSignal, createUniqueId, onCleanup, Show, splitProps } from "solid-js";
+import { createEffect, createSignal, createUniqueId, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Portal } from "@solidjs/web";
 import { claimEscape, isInsideNewerLayer, takeEscape } from "./core/createFocusTrap";
@@ -27,13 +27,14 @@ function pointAnchor(x: number, y: number): VirtualElement {
 
 // onContextMenu is omitted because opening the menu is the component's own.
 export function ContextMenu(props: ContextMenuProps & Omit<JSX.HTMLAttributes<HTMLDivElement>, "onContextMenu">) {
-  const [local, others] = splitProps(props, ["class", "density", "content", "label", "children"]);
+  const others = omit(props, "class", "density", "content", "label", "children");
 
   const menuId = `so-context-menu-${createUniqueId()}`;
 
   const [open, setOpen] = createSignal(false);
   const [anchor, setAnchor] = createSignal<VirtualElement | undefined>(undefined);
-  const [panelRef, setPanelRef] = createSignal<HTMLDivElement | undefined>(undefined);
+  // Set from a ref callback, which runs while the component is rendering.
+  const [panelRef, setPanelRef] = createSignal<HTMLDivElement | undefined>(undefined, { ownedWrite: true });
 
   let region: HTMLDivElement | undefined;
 
@@ -69,12 +70,13 @@ export function ContextMenu(props: ContextMenuProps & Omit<JSX.HTMLAttributes<HT
     });
   }
 
-  createEffect(() => {
-    const panel = panelRef();
-    const reference = anchor();
-    if (!open() || !panel || !reference) return;
-    onCleanup(autoUpdate(reference, panel, updatePosition));
-  });
+  createEffect(
+    () => ({ open: open(), panel: panelRef(), reference: anchor() }),
+    ({ open, panel, reference }) => {
+      if (!open || !panel || !reference) return;
+      return autoUpdate(reference, panel, updatePosition);
+    },
+  );
 
   function handleKeyDown(e: KeyboardEvent): void {
     const panel = panelRef();
@@ -120,33 +122,37 @@ export function ContextMenu(props: ContextMenuProps & Omit<JSX.HTMLAttributes<HT
     setOpen(false);
   }
 
-  createEffect(() => {
-    if (!open()) return;
-    document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    onCleanup(claimEscape(menuId, panelRef(), region));
-    onCleanup(() => {
-      document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    });
-  });
+  createEffect(
+    () => ({ open: open(), panel: panelRef() }),
+    ({ open, panel }) => {
+      if (!open) return;
+      document.addEventListener("pointerdown", handlePointerDown);
+      document.addEventListener("keydown", handleKeyDown);
+      const releaseEscape = claimEscape(menuId, panel, region);
+      return () => {
+        releaseEscape();
+        document.removeEventListener("pointerdown", handlePointerDown);
+        document.removeEventListener("keydown", handleKeyDown);
+      };
+    },
+  );
 
   return (
     <div
       ref={region}
-      class={cls("so-context-menu-region", local.class)}
+      class={cls("so-context-menu-region", props.class)}
       // Focusable so keyboard users can reach the same actions via the
       // context-menu key, which browsers dispatch as a contextmenu event.
-      tabIndex={0}
+      tabindex={0}
       aria-haspopup="menu"
       // No aria-expanded: it needs a role that supports it, and this region has
       // none. Opening moves focus into the menu, which announces it instead.
       aria-controls={open() ? menuId : undefined}
-      data-density={local.density}
+      data-density={props.density}
       onContextMenu={handleContextMenu}
       {...others}
     >
-      {local.children}
+      {props.children}
       <Show when={open()}>
         <Portal>
           <div
@@ -154,13 +160,13 @@ export function ContextMenu(props: ContextMenuProps & Omit<JSX.HTMLAttributes<HT
             id={menuId}
             class="so-context-menu"
             role="menu"
-            aria-label={local.label}
-            tabIndex={-1}
-            data-density={local.density}
+            aria-label={props.label}
+            tabindex={-1}
+            data-density={props.density}
             // A pick closes the menu; MenuItem has run onSelect by the time this bubbles up.
             onClick={(e) => e.target instanceof Element && e.target.closest(ITEM_SELECTOR) && close()}
           >
-            {local.content}
+            {props.content}
           </div>
         </Portal>
       </Show>

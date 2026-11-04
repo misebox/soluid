@@ -1,4 +1,4 @@
-import { For, Show, splitProps } from "solid-js";
+import { For, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Portal } from "@solidjs/web";
 import { createToast } from "./core/createToast";
@@ -12,6 +12,7 @@ export interface ToastContainerProps extends Omit<
   JSX.HTMLAttributes<HTMLDivElement>,
   "children" | "aria-live" | "aria-relevant"
 > {
+  class?: string | undefined;
   position?: ToastPosition | undefined;
   /** Accessible label for each toast's dismiss button (default: "Dismiss") */
   dismissLabel?: string | undefined;
@@ -36,14 +37,14 @@ export function useToast() {
 }
 
 export function ToastContainer(props: ToastContainerProps) {
-  const [local, others] = splitProps(props, ["position", "class", "dismissLabel"]);
+  const others = omit(props, "position", "class", "dismissLabel");
   const store = getGlobalToast();
 
   return (
     <Portal>
       <div
         {...others}
-        class={cls("so-toast-container", `so-toast-container--${local.position ?? "top-right"}`, local.class)}
+        class={cls("so-toast-container", `so-toast-container--${props.position ?? "top-right"}`, props.class)}
         aria-live="polite"
         aria-relevant="additions"
       >
@@ -80,7 +81,7 @@ export function ToastContainer(props: ToastContainerProps) {
                 type="button"
                 class="so-toast__dismiss"
                 onClick={() => store.dismiss(toast.id)}
-                aria-label={local.dismissLabel ?? "Dismiss"}
+                aria-label={props.dismissLabel ?? "Dismiss"}
               >
                 &times;
               </button>

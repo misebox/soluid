@@ -1,11 +1,11 @@
-import { createContext, createUniqueId, Show, splitProps, useContext } from "solid-js";
+import { createContext, createUniqueId, omit, Show, useContext } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Portal } from "@solidjs/web";
 import { createOverlay } from "./core/createOverlay";
 import type { CommonProps, Size } from "./core/types";
 import { cls } from "./core/utils";
 
-const DrawerContext = createContext<string>();
+const DrawerContext = createContext<string | null>(null);
 
 export type DrawerSide = "left" | "right";
 
@@ -37,76 +37,76 @@ export interface DrawerFooterProps {
 }
 
 export function Drawer(props: DrawerProps & DrawerAttributes) {
-  const [local, others] = splitProps(props, ["class", "density", "open", "onClose", "side", "size", "children"]);
+  const others = omit(props, "class", "density", "open", "onClose", "side", "size", "children");
 
   const titleId = `so-drawer-title-${createUniqueId()}`;
 
   const overlay = createOverlay({
-    isOpen: () => local.open,
-    onClose: () => local.onClose(),
+    isOpen: () => props.open,
+    onClose: () => props.onClose(),
   });
 
   return (
     <Show when={overlay.mounted()}>
       <Portal>
-        <DrawerContext.Provider value={titleId}>
+        <DrawerContext value={titleId}>
           <div
             class={cls("so-drawer-backdrop", overlay.closing() && "so-drawer-backdrop--closing")}
-            on:mousedown={overlay.handleBackdropMouseDown}
-            on:click={overlay.handleBackdropClick}
+            onMouseDown={overlay.handleBackdropMouseDown}
+            onClick={overlay.handleBackdropClick}
             onAnimationEnd={overlay.handleAnimationEnd}
           >
             <div
               ref={overlay.setContainerRef}
               class={cls(
                 "so-drawer",
-                `so-drawer--${local.side ?? "right"}`,
-                `so-drawer--${local.size ?? "md"}`,
+                `so-drawer--${props.side ?? "right"}`,
+                `so-drawer--${props.size ?? "md"}`,
                 overlay.closing() && "so-drawer--closing",
-                local.class,
+                props.class,
               )}
               role="dialog"
               aria-modal="true"
               aria-labelledby={titleId}
-              data-density={local.density}
+              data-density={props.density}
               {...others}
             >
-              {local.children}
+              {props.children}
             </div>
           </div>
-        </DrawerContext.Provider>
+        </DrawerContext>
       </Portal>
     </Show>
   );
 }
 
 export function DrawerHeader(props: DrawerHeaderProps & Omit<JSX.HTMLAttributes<HTMLDivElement>, "id">) {
-  const [local, others] = splitProps(props, ["class", "children"]);
+  const others = omit(props, "class", "children");
   const titleId = useContext(DrawerContext);
 
   return (
-    <div id={titleId} class={cls("so-drawer__header", local.class)} {...others}>
-      {local.children}
+    <div id={titleId ?? undefined} class={cls("so-drawer__header", props.class)} {...others}>
+      {props.children}
     </div>
   );
 }
 
 export function DrawerBody(props: DrawerBodyProps & JSX.HTMLAttributes<HTMLDivElement>) {
-  const [local, others] = splitProps(props, ["class", "children"]);
+  const others = omit(props, "class", "children");
 
   return (
-    <div class={cls("so-drawer__body", local.class)} {...others}>
-      {local.children}
+    <div class={cls("so-drawer__body", props.class)} {...others}>
+      {props.children}
     </div>
   );
 }
 
 export function DrawerFooter(props: DrawerFooterProps & JSX.HTMLAttributes<HTMLDivElement>) {
-  const [local, others] = splitProps(props, ["class", "children"]);
+  const others = omit(props, "class", "children");
 
   return (
-    <div class={cls("so-drawer__footer", local.class)} {...others}>
-      {local.children}
+    <div class={cls("so-drawer__footer", props.class)} {...others}>
+      {props.children}
     </div>
   );
 }

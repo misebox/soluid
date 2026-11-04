@@ -1,6 +1,6 @@
 import { autoUpdate, computePosition, flip, offset, shift } from "@floating-ui/dom";
 import type { Placement } from "@floating-ui/dom";
-import { createEffect, createSignal, createUniqueId, onCleanup, Show, splitProps } from "solid-js";
+import { createEffect, createSignal, createUniqueId, omit, onCleanup, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Portal } from "@solidjs/web";
 import { claimEscape, isInsideNewerLayer, takeEscape } from "./core/createFocusTrap";
@@ -32,13 +32,14 @@ export interface MenuSeparatorProps {
 // the rest are the item's own menuitem semantics.
 type MenuItemAttributes = Omit<
   JSX.HTMLAttributes<HTMLDivElement>,
-  "role" | "tabIndex" | "aria-disabled" | "onClick" | "onKeyDown" | "onSelect"
+  "role" | "tabindex" | "aria-disabled" | "onClick" | "onKeyDown" | "onSelect"
 >;
 
 const ITEM_SELECTOR = '[role="menuitem"]:not([aria-disabled="true"])';
 
 export function Menu(props: MenuProps & JSX.HTMLAttributes<HTMLSpanElement>) {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     "class",
     "density",
     "open",
@@ -47,19 +48,20 @@ export function Menu(props: MenuProps & JSX.HTMLAttributes<HTMLSpanElement>) {
     "trigger",
     "triggerLabel",
     "children",
-  ]);
+  );
 
   const menuId = `so-menu-${createUniqueId()}`;
 
   let triggerRef: HTMLButtonElement | undefined;
-  const [panelRef, setPanelRef] = createSignal<HTMLDivElement | undefined>(undefined);
+  // Set from a ref callback, which runs while the component is rendering.
+  const [panelRef, setPanelRef] = createSignal<HTMLDivElement | undefined>(undefined, { ownedWrite: true });
 
   function updatePosition() {
     const panel = panelRef();
     if (!triggerRef || !panel) return;
 
     computePosition(triggerRef, panel, {
-      placement: local.placement ?? "bottom-start",
+      placement: props.placement ?? "bottom-start",
       middleware: [offset(4), flip(), shift({ padding: 8 })],
     }).then(({ x, y }) => {
       panel.style.left = `${x}px`;
@@ -71,12 +73,14 @@ export function Menu(props: MenuProps & JSX.HTMLAttributes<HTMLSpanElement>) {
 
   // Keep the panel anchored for as long as it is open. A one-shot
   // computePosition would drift on scroll, resize or layout changes.
-  createEffect(() => {
-    const panel = panelRef();
-    if (!local.open || !triggerRef || !panel) return;
-    onCleanup(autoUpdate(triggerRef, panel, updatePosition));
-    requestAnimationFrame(focusFirstItem);
-  });
+  createEffect(
+    () => (props.open ? panelRef() : undefined),
+    (panel) => {
+      if (!triggerRef || !panel) return;
+      requestAnimationFrame(focusFirstItem);
+      return autoUpdate(triggerRef, panel, updatePosition);
+    },
+  );
 
   function focusFirstItem() {
     const panel = panelRef();
@@ -88,7 +92,7 @@ export function Menu(props: MenuProps & JSX.HTMLAttributes<HTMLSpanElement>) {
   function handleKeyDown(e: KeyboardEvent) {
     if (e.key === "Escape") {
       if (!takeEscape(menuId, e)) return;
-      local.onOpenChange(false);
+      props.onOpenChange(false);
       triggerRef?.focus();
       return;
     }
@@ -100,7 +104,7 @@ export function Menu(props: MenuProps & JSX.HTMLAttributes<HTMLSpanElement>) {
     // Only when the keyboard is in the menu; the listener is on the document.
     if (e.key === "Tab") {
       if (!panel.contains(document.activeElement)) return;
-      local.onOpenChange(false);
+      props.onOpenChange(false);
       triggerRef?.focus();
       return;
     }
@@ -134,41 +138,45 @@ export function Menu(props: MenuProps & JSX.HTMLAttributes<HTMLSpanElement>) {
     if (triggerRef?.contains(target)) return;
     if (panel?.contains(target)) return;
     if (isInsideNewerLayer(menuId, e)) return;
-    local.onOpenChange(false);
+    props.onOpenChange(false);
   }
 
   // Registering and unregistering inside the same effect ties the listeners to
   // the open state and disposes them with the component.
-  createEffect(() => {
-    if (!local.open) return;
-    document.addEventListener("pointerdown", handleClickOutside);
-    document.addEventListener("keydown", handleKeyDown);
-    onCleanup(claimEscape(menuId, panelRef(), triggerRef));
-    onCleanup(() => {
-      document.removeEventListener("pointerdown", handleClickOutside);
-      document.removeEventListener("keydown", handleKeyDown);
-    });
-  });
+  createEffect(
+    () => ({ open: props.open, panel: panelRef() }),
+    ({ open, panel }) => {
+      if (!open) return;
+      document.addEventListener("pointerdown", handleClickOutside);
+      document.addEventListener("keydown", handleKeyDown);
+      const releaseEscape = claimEscape(menuId, panel, triggerRef);
+      return () => {
+        releaseEscape();
+        document.removeEventListener("pointerdown", handleClickOutside);
+        document.removeEventListener("keydown", handleKeyDown);
+      };
+    },
+  );
 
   function handleTriggerClick() {
-    local.onOpenChange(!local.open);
+    props.onOpenChange(!props.open);
   }
 
   return (
-    <span class={cls("so-menu-anchor", local.class)} data-density={local.density} {...others}>
+    <span class={cls("so-menu-anchor", props.class)} data-density={props.density} {...others}>
       <button
         ref={triggerRef}
         type="button"
         class="so-menu-trigger"
-        aria-label={local.triggerLabel}
+        aria-label={props.triggerLabel}
         aria-haspopup="menu"
-        aria-expanded={local.open}
-        aria-controls={local.open ? menuId : undefined}
+        aria-expanded={props.open ? "true" : "false"}
+        aria-controls={props.open ? menuId : undefined}
         onClick={handleTriggerClick}
       >
-        {local.trigger}
+        {props.trigger}
       </button>
-      <Show when={local.open}>
+      <Show when={props.open}>
         <Portal>
           <div
             ref={(el) => {
@@ -180,9 +188,9 @@ export function Menu(props: MenuProps & JSX.HTMLAttributes<HTMLSpanElement>) {
             id={menuId}
             class="so-menu"
             role="menu"
-            data-density={local.density}
+            data-density={props.density}
           >
-            {local.children}
+            {props.children}
           </div>
         </Portal>
       </Show>
@@ -191,38 +199,38 @@ export function Menu(props: MenuProps & JSX.HTMLAttributes<HTMLSpanElement>) {
 }
 
 export function MenuItem(props: MenuItemProps & MenuItemAttributes) {
-  const [local, others] = splitProps(props, ["class", "disabled", "onSelect", "children"]);
+  const others = omit(props, "class", "disabled", "onSelect", "children");
 
   function handleClick() {
-    if (!local.disabled) {
-      local.onSelect?.();
+    if (!props.disabled) {
+      props.onSelect?.();
     }
   }
 
   function handleKeyDown(e: KeyboardEvent) {
-    if ((e.key === "Enter" || e.key === " ") && !local.disabled) {
+    if ((e.key === "Enter" || e.key === " ") && !props.disabled) {
       e.preventDefault();
-      local.onSelect?.();
+      props.onSelect?.();
     }
   }
 
   return (
     <div
-      class={cls("so-menu-item", local.disabled && "so-menu-item--disabled", local.class)}
+      class={cls("so-menu-item", props.disabled && "so-menu-item--disabled", props.class)}
       role="menuitem"
-      tabIndex={local.disabled ? -1 : 0}
-      aria-disabled={local.disabled || undefined}
+      tabindex={props.disabled ? -1 : 0}
+      aria-disabled={props.disabled ? "true" : undefined}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       {...others}
     >
-      {local.children}
+      {props.children}
     </div>
   );
 }
 
 export function MenuSeparator(props: MenuSeparatorProps & Omit<JSX.HTMLAttributes<HTMLDivElement>, "role">) {
-  const [local, others] = splitProps(props, ["class"]);
+  const others = omit(props, "class");
 
-  return <div class={cls("so-menu-separator", local.class)} role="separator" {...others} />;
+  return <div class={cls("so-menu-separator", props.class)} role="separator" {...others} />;
 }

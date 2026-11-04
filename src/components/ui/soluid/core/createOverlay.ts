@@ -1,4 +1,4 @@
-import { createEffect, createSignal, on, onCleanup } from "solid-js";
+import { createEffect, createSignal, onCleanup } from "solid-js";
 import type { Accessor } from "solid-js";
 import { createFocusTrap } from "./createFocusTrap";
 import { createScrollLock } from "./createScrollLock";
@@ -24,23 +24,21 @@ export function createOverlay(options: CreateOverlayOptions): OverlayReturn {
   let closingTimer: ReturnType<typeof setTimeout> | undefined;
   onCleanup(() => clearTimeout(closingTimer));
 
-  createEffect(
-    on(options.isOpen, (open) => {
-      if (open) {
-        clearTimeout(closingTimer);
-        setClosing(false);
-        setMounted(true);
-      } else if (mounted()) {
-        setClosing(true);
-        closingTimer = setTimeout(() => {
-          if (closing()) {
-            setMounted(false);
-            setClosing(false);
-          }
-        }, 200);
-      }
-    }),
-  );
+  createEffect(options.isOpen, (open) => {
+    if (open) {
+      clearTimeout(closingTimer);
+      setClosing(false);
+      setMounted(true);
+    } else if (mounted()) {
+      setClosing(true);
+      closingTimer = setTimeout(() => {
+        if (closing()) {
+          setMounted(false);
+          setClosing(false);
+        }
+      }, 200);
+    }
+  });
 
   function handleAnimationEnd() {
     clearTimeout(closingTimer);
@@ -50,7 +48,8 @@ export function createOverlay(options: CreateOverlayOptions): OverlayReturn {
     }
   }
 
-  const [containerRef, setContainerRef] = createSignal<HTMLElement | undefined>(undefined);
+  // Set from a ref callback, which runs while the component is rendering.
+  const [containerRef, setContainerRef] = createSignal<HTMLElement | undefined>(undefined, { ownedWrite: true });
 
   createFocusTrap({
     container: containerRef,

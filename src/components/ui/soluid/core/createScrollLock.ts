@@ -1,4 +1,4 @@
-import { createEffect, onCleanup } from "solid-js";
+import { createEffect } from "solid-js";
 import type { Accessor } from "solid-js";
 import { isServer } from "@solidjs/web";
 
@@ -89,8 +89,8 @@ export function acquireScrollLock(): () => void {
 export function createScrollLock(isActive: Accessor<boolean>): void {
   if (isServer) return;
 
-  createEffect(() => {
-    if (!isActive()) return;
-    onCleanup(acquireScrollLock());
+  createEffect(isActive, (active) => {
+    if (!active) return;
+    return acquireScrollLock();
   });
 }

@@ -1,6 +1,6 @@
 import { autoUpdate, computePosition, flip, offset, shift } from "@floating-ui/dom";
 import type { Placement } from "@floating-ui/dom";
-import { createEffect, createSignal, createUniqueId, onCleanup, Show, splitProps } from "solid-js";
+import { createEffect, createSignal, createUniqueId, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Portal } from "@solidjs/web";
 import { claimEscape, getFocusableElements, isInsideNewerLayer, takeEscape } from "./core/createFocusTrap";
@@ -18,28 +18,20 @@ export interface PopoverProps extends CommonProps {
 }
 
 export function Popover(props: PopoverProps & JSX.HTMLAttributes<HTMLSpanElement>) {
-  const [local, others] = splitProps(props, [
-    "class",
-    "density",
-    "open",
-    "onOpenChange",
-    "label",
-    "placement",
-    "content",
-    "children",
-  ]);
+  const others = omit(props, "class", "density", "open", "onOpenChange", "label", "placement", "content", "children");
 
   const panelId = `so-popover-${createUniqueId()}`;
 
   let triggerRef: HTMLButtonElement | undefined;
-  const [panelRef, setPanelRef] = createSignal<HTMLDivElement | undefined>(undefined);
+  // Set from a ref callback, which runs while the component is rendering.
+  const [panelRef, setPanelRef] = createSignal<HTMLDivElement | undefined>(undefined, { ownedWrite: true });
 
   function updatePosition() {
     const panel = panelRef();
     if (!triggerRef || !panel) return;
 
     computePosition(triggerRef, panel, {
-      placement: local.placement ?? "bottom-start",
+      placement: props.placement ?? "bottom-start",
       middleware: [offset(4), flip(), shift({ padding: 8 })],
     }).then(({ x, y }) => {
       panel.style.left = `${x}px`;
@@ -54,11 +46,13 @@ export function Popover(props: PopoverProps & JSX.HTMLAttributes<HTMLSpanElement
 
   // Keep the panel anchored for as long as it is open. A one-shot
   // computePosition would drift on scroll, resize or layout changes.
-  createEffect(() => {
-    const panel = panelRef();
-    if (!local.open || !triggerRef || !panel) return;
-    onCleanup(autoUpdate(triggerRef, panel, updatePosition));
-  });
+  createEffect(
+    () => (props.open ? panelRef() : undefined),
+    (panel) => {
+      if (!triggerRef || !panel) return;
+      return autoUpdate(triggerRef, panel, updatePosition);
+    },
+  );
 
   // The panel lives at the end of the document, outside the Tab order, so
   // focus is moved in by hand: the first control, else the panel itself.
@@ -67,7 +61,7 @@ export function Popover(props: PopoverProps & JSX.HTMLAttributes<HTMLSpanElement
   }
 
   function close(): void {
-    local.onOpenChange(false);
+    props.onOpenChange(false);
     triggerRef?.focus();
   }
 
@@ -105,51 +99,55 @@ export function Popover(props: PopoverProps & JSX.HTMLAttributes<HTMLSpanElement
     if (triggerRef?.contains(target)) return;
     if (panel?.contains(target)) return;
     if (isInsideNewerLayer(panelId, e)) return;
-    local.onOpenChange(false);
+    props.onOpenChange(false);
   }
 
   // Registering and unregistering inside the same effect ties the listeners to
   // the open state and disposes them with the component.
-  createEffect(() => {
-    if (!local.open) return;
-    document.addEventListener("pointerdown", handleClickOutside);
-    document.addEventListener("keydown", handleKeyDown);
-    onCleanup(claimEscape(panelId, panelRef(), triggerRef));
-    onCleanup(() => {
-      document.removeEventListener("pointerdown", handleClickOutside);
-      document.removeEventListener("keydown", handleKeyDown);
-    });
-  });
+  createEffect(
+    () => ({ open: props.open, panel: panelRef() }),
+    ({ open, panel }) => {
+      if (!open) return;
+      document.addEventListener("pointerdown", handleClickOutside);
+      document.addEventListener("keydown", handleKeyDown);
+      const releaseEscape = claimEscape(panelId, panel, triggerRef);
+      return () => {
+        releaseEscape();
+        document.removeEventListener("pointerdown", handleClickOutside);
+        document.removeEventListener("keydown", handleKeyDown);
+      };
+    },
+  );
 
   function handleTriggerClick() {
-    local.onOpenChange(!local.open);
+    props.onOpenChange(!props.open);
   }
 
   return (
-    <span class={cls("so-popover-anchor", local.class)} data-density={local.density} {...others}>
+    <span class={cls("so-popover-anchor", props.class)} data-density={props.density} {...others}>
       <button
         ref={triggerRef}
         type="button"
         class="so-popover-trigger"
-        aria-expanded={local.open}
+        aria-expanded={props.open ? "true" : "false"}
         aria-haspopup="dialog"
-        aria-controls={local.open ? panelId : undefined}
+        aria-controls={props.open ? panelId : undefined}
         onClick={handleTriggerClick}
       >
-        {local.children}
+        {props.children}
       </button>
-      <Show when={local.open}>
+      <Show when={props.open}>
         <Portal>
           <div
             ref={setPanelRef}
             id={panelId}
             class="so-popover"
             role="dialog"
-            aria-label={local.label}
-            tabIndex={-1}
-            data-density={local.density}
+            aria-label={props.label}
+            tabindex={-1}
+            data-density={props.density}
           >
-            {local.content}
+            {props.content}
           </div>
         </Portal>
       </Show>
