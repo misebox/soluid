@@ -48,6 +48,15 @@ bunx soluid list                # list available components
 
 `cssPath` receives all component CSS concatenated into a single file.
 
+## Solid versions
+
+| Components | Solid |
+| --- | --- |
+| 0.3.0 and later | 2.x (`solid-js` and `@solidjs/web`) |
+| 0.2.x | 1.x |
+
+`init` and `update` read the project's `solid-js` version and pick the latest release for it. `install` refuses a `componentsVersion` written for another Solid version.
+
 ## Setup
 
 Import CSS in your app entry point:

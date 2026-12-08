@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { add } from "../commands/add.js";
 import { install } from "../commands/install.js";
 import { update } from "../commands/update.js";
-import { CONFIG_FILENAME, fetchLatestComponentsVersion, loadConfig } from "../config.js";
+import { CONFIG_FILENAME, detectSolidMajor, fetchLatestComponentsVersion, loadConfig } from "../config.js";
 import { registry } from "../registry.js";
 
 vi.mock("../prompt.js", () => ({ prompt: async (_q: string, d: string) => d, confirm: async () => true }));
@@ -221,12 +221,88 @@ test("update keeps the old version in the config when the install is refused", a
 });
 
 test("update records the new version once the install went through", async () => {
-  stubArchiveFetch(await makeArchive(fixtureFor(["core", "Button"])), "1.2.3");
+  stubArchiveFetch(await makeArchive(fixtureFor(["core", "Button"])), "0.2.9");
   writeConfig(["Button"]);
 
   await update(proj, { interactive: false });
 
-  expect(loadConfig(proj)?.componentsVersion).toBe("1.2.3");
+  expect(loadConfig(proj)?.componentsVersion).toBe("0.2.9");
+});
+
+describe("Solid version lines", () => {
+  const RELEASES = [
+    { tag_name: "components-v0.2.15" },
+    { tag_name: "components-v0.3.1" },
+    { tag_name: "components-v0.3.0" },
+    { tag_name: "components-v0.2.14" },
+  ];
+
+  function stubReleases(archive: Buffer) {
+    vi.stubGlobal("fetch", async (url: string) =>
+      url.includes("api.github.com") ? new Response(JSON.stringify(RELEASES)) : new Response(new Uint8Array(archive)),
+    );
+  }
+
+  function useSolid(spec: string) {
+    fs.writeFileSync(path.join(proj, "package.json"), JSON.stringify({ dependencies: { "solid-js": spec } }));
+  }
+
+  test("the latest version is the highest one, not the newest release", async () => {
+    stubReleases(Buffer.alloc(0));
+
+    await expect(fetchLatestComponentsVersion()).resolves.toBe("0.3.1");
+    await expect(fetchLatestComponentsVersion(1)).resolves.toBe("0.2.15");
+    await expect(fetchLatestComponentsVersion(2)).resolves.toBe("0.3.1");
+    await expect(fetchLatestComponentsVersion(3)).rejects.toThrow("Solid 3");
+  });
+
+  test("update keeps a Solid 1 project on the Solid 1 line", async () => {
+    stubReleases(await makeArchive(fixtureFor(["core", "Button"])));
+    writeConfig(["Button"]);
+    useSolid("^1.9.0");
+
+    await update(proj, { interactive: false });
+
+    expect(loadConfig(proj)?.componentsVersion).toBe("0.2.15");
+  });
+
+  test("update moves a project that upgraded to Solid 2 onto the Solid 2 line", async () => {
+    stubReleases(await makeArchive(fixtureFor(["core", "Button"])));
+    writeConfig(["Button"]);
+    useSolid("2.0.0");
+
+    await update(proj, { interactive: false });
+
+    expect(loadConfig(proj)?.componentsVersion).toBe("0.3.1");
+  });
+
+  test("update without a detectable Solid stays on the configured line", async () => {
+    stubReleases(await makeArchive(fixtureFor(["core", "Button"])));
+    writeConfig(["Button"]);
+    useSolid("catalog:");
+
+    await update(proj, { interactive: false });
+
+    expect(loadConfig(proj)?.componentsVersion).toBe("0.2.15");
+  });
+
+  test("install refuses a release written for another Solid", async () => {
+    stubReleases(await makeArchive(fixtureFor(["core", "Button"])));
+    writeConfig(["Button"], { componentsVersion: "0.3.0" });
+    useSolid("^1.9.0");
+
+    expect(await exitCodeOf(() => install(proj, { interactive: false }))).toBe(1);
+    expect(errors.join("\n")).toContain("for Solid 2");
+    expect(fs.existsSync(path.join(proj, "src/ui/Button.tsx"))).toBe(false);
+  });
+
+  test("the installed solid-js wins over the declared range", () => {
+    useSolid("^1.9.0");
+    fs.mkdirSync(path.join(proj, "node_modules/solid-js"), { recursive: true });
+    fs.writeFileSync(path.join(proj, "node_modules/solid-js/package.json"), JSON.stringify({ version: "2.0.0" }));
+
+    expect(detectSolidMajor(proj)).toBe(2);
+  });
 });
 
 test("a non-interactive install keeps files that differ unless --force is passed", async () => {

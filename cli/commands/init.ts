@@ -3,6 +3,7 @@ import * as path from "node:path";
 import {
   CONFIG_FILENAME,
   DEFAULT_CSS_FILENAME,
+  detectSolidMajor,
   fetchVersionOrExit,
   findConfigPath,
   PROJECT_NAME,
@@ -35,8 +36,9 @@ export async function init(cwd: string, options: InitOptions = {}): Promise<void
     }
   }
 
-  console.log("Fetching latest components version...");
-  const componentsVersion = await fetchVersionOrExit();
+  const solidMajor = detectSolidMajor(cwd);
+  console.log(`Fetching latest components version${solidMajor === null ? "" : ` for Solid ${solidMajor}`}...`);
+  const componentsVersion = await fetchVersionOrExit(solidMajor);
 
   const componentDir = interactive ? await prompt("Component directory?", "src/components/ui") : "src/components/ui";
   const cssPath = interactive

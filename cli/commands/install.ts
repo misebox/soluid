@@ -8,12 +8,14 @@ import { Parser, type ReadEntry } from "tar";
 import {
   COLOR_OVERRIDE_KEYS,
   type ColorOverrideKey,
+  detectSolidMajor,
   fetchVersionOrExit,
   PROJECT_NAME,
   RELEASE_URL,
   requireConfig,
   saveConfig,
   type SoluidConfig,
+  solidMajorOf,
 } from "../config.js";
 import { confirm } from "../prompt.js";
 import { collectNpmDeps, registry, resolveDependencies } from "../registry.js";
@@ -384,11 +386,20 @@ export async function install(cwd: string, options: InstallOptions = {}): Promis
 
   console.log(`Installing ${resolved.length} items (including dependencies):`);
 
+  const solidMajor = detectSolidMajor(cwd);
   let version = options.version ?? config.componentsVersion;
   if (!version) {
     console.log("No componentsVersion in config, fetching latest...");
-    version = await fetchVersionOrExit();
+    version = await fetchVersionOrExit(solidMajor);
     console.log(`Using components v${version}`);
+  }
+  if (solidMajor !== null && solidMajorOf(version) !== solidMajor) {
+    console.error(
+      `components v${version} is for Solid ${solidMajorOf(version)}, but this project uses Solid ${solidMajor}.`,
+    );
+    console.error(`Run: npx ${PROJECT_NAME} update`);
+    process.exit(1);
+    return;
   }
 
   let archive: Map<string, string>;
