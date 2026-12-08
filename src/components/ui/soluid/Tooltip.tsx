@@ -81,13 +81,13 @@ export function Tooltip(props: TooltipProps & JSX.HTMLAttributes<HTMLSpanElement
   // The tip lives at the end of the document, so no scrolling ancestor of the
   // trigger can clip it. Only a tip that is on screen is kept anchored.
   createEffect(
-    () => ({ tip: tipRef(), content: props.content, shown: visible(), placement: props.placement }),
+    () => ({ tip: tipRef(), content: props.content, shown: visible(), placement: props.placement ?? "top" }),
     ({ tip, content, shown, placement }) => {
       const anchor = wrapperRef;
       if (!tip || !anchor || !content || !shown) return;
       const stopUpdate = autoUpdate(anchor, tip, () => {
         computePosition(anchor, tip, {
-          placement: placement ?? "top",
+          placement,
           strategy: "fixed",
           middleware: [offset(6), flip(), shift({ padding: 8 })],
         }).then(({ x, y }) => {

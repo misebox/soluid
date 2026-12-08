@@ -46,9 +46,9 @@ function literalValues(propType: ts.Type): string[] | undefined {
 }
 
 /**
- * Defaults, read from the `local.foo ?? "bar"` fallbacks in the component.
+ * Defaults, read from the `props.foo ?? "bar"` fallbacks in the component.
  *
- * Only plain literals are reported: an expression like `local.children ?? local.label`
+ * Only plain literals are reported: an expression like `props.children ?? props.label`
  * has no single value to print. Scoped per file, so a prop name used with two
  * different fallbacks in one file is skipped rather than guessed at.
  */
@@ -62,7 +62,7 @@ function defaultsFromSource(sourceFile: ts.SourceFile): Map<string, string> {
       node.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken &&
       ts.isPropertyAccessExpression(node.left) &&
       ts.isIdentifier(node.left.expression) &&
-      node.left.expression.text === "local"
+      node.left.expression.text === "props"
     ) {
       const name = node.left.name.text;
       const right = node.right;

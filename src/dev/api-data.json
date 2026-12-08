@@ -3341,6 +3341,16 @@
         "optional": true
       },
       {
+        "name": "required",
+        "type": "boolean",
+        "optional": true
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "optional": true
+      },
+      {
         "name": "disabled",
         "type": "boolean",
         "optional": true
@@ -3412,6 +3422,16 @@
       },
       {
         "name": "placeholder",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "optional": true
+      },
+      {
+        "name": "id",
         "type": "string",
         "optional": true
       },
@@ -4815,6 +4835,11 @@
     "description": "",
     "dependencies": [],
     "props": [
+      {
+        "name": "class",
+        "type": "string",
+        "optional": true
+      },
       {
         "name": "position",
         "type": "ToastPosition",
