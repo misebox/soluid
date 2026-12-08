@@ -7,7 +7,11 @@ Components and the CLI are released separately, so they are listed separately.
 
 ## Components
 
-### Unreleased
+### components-v0.3.0 — 2026-12-09
+
+#### Changed
+
+- The components are written for Solid 2.0: they import from `solid-js` and `@solidjs/web`, and need both in the project. Solid 1.x projects stay on the 0.2.x line, which the CLI from v0.3.0 picks for them.
 
 #### Added
 
@@ -193,7 +197,11 @@ Components and the CLI are released separately, so they are listed separately.
 
 ## CLI
 
-### Unreleased
+### v0.3.0 — 2026-12-09
+
+#### Added
+
+- Supports both Solid 1 and Solid 2. `init` and `update` read the project's `solid-js` version and pick the latest components release for it: 0.2.x for Solid 1, 0.3.0 and later for Solid 2. `install` refuses a `componentsVersion` written for the other Solid version.
 
 #### Fixed
 
