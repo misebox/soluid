@@ -19,10 +19,8 @@ if ! bash scripts/check-cli-drift.sh >/dev/null 2>&1; then
   exit 1
 fi
 
-# Get current version from the latest components tag on this branch. The Solid 1
-# and Solid 2 lines are released from separate branches, so tags on the other
-# line must not count.
-CURRENT=$(git tag --merged HEAD -l 'components-v*' --sort=-v:refname | head -1 | sed 's/components-v//')
+# Get current version from latest components tag
+CURRENT=$(git tag -l 'components-v*' --sort=-v:refname | head -1 | sed 's/components-v//')
 if [ -z "$CURRENT" ]; then
   CURRENT="0.0.0"
 fi

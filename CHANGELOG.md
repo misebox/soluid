@@ -11,8 +11,7 @@ Components and the CLI are released separately, so they are listed separately.
 
 #### Changed
 
-- The components are written for Solid 2.0: they import from `solid-js` and `@solidjs/web`, and need both in the project. Solid 1.x projects stay on the 0.2.x line, which the CLI from v0.3.0 picks for them.
-
+- The components support Solid 2. They are written for it and import from `solid-js` and `@solidjs/web`. Solid 1.9 projects keep working through `core/solid1.ts`, an adapter the CLI installs in their place; that needs CLI v0.3.0 or later.
 #### Added
 
 - `DrawerBody` and `DrawerFooter` give `Drawer` a scrolling body and a footer that stays in view under `DrawerHeader`, as `Dialog` has.
@@ -201,7 +200,8 @@ Components and the CLI are released separately, so they are listed separately.
 
 #### Added
 
-- Supports both Solid 1 and Solid 2. `init` and `update` read the project's `solid-js` version and pick the latest components release for it: 0.2.x for Solid 1, 0.3.0 and later for Solid 2. `install` refuses a `componentsVersion` written for the other Solid version.
+- Supports both Solid 1 and Solid 2. `install` reads the project's `solid-js` version. On Solid 1 it points the components' `solid-js` and `@solidjs/web` imports at `core/solid1.ts` and installs that adapter. On Solid 2 it installs the components as written, and after a move from Solid 1 it replaces the files it wrote for Solid 1 without asking and removes the adapter once nothing imports it.
+- `install` refuses a components release from before 0.3.0 on a Solid 2 project; those releases are Solid 1 code.
 
 #### Fixed
 

@@ -15,13 +15,13 @@ import {
   requireConfig,
   saveConfig,
   type SoluidConfig,
-  solidMajorOf,
 } from "../config.js";
 import { confirm } from "../prompt.js";
 import { collectNpmDeps, registry, resolveDependencies } from "../registry.js";
-import { rewriteImports } from "../rewrite-imports.js";
+import { pointSolidImportsAtAdapter, rewriteImports, SOLID1_ADAPTER } from "../rewrite-imports.js";
 
 const ARCHIVE_PREFIX = "soluid/";
+const ADAPTER_IN_ARCHIVE = ARCHIVE_PREFIX + SOLID1_ADAPTER;
 
 const LOCKFILES: Record<string, string[]> = {
   "bun.lockb": ["bun", "add"],
@@ -130,6 +130,8 @@ interface WriteOptions {
   overwrite: boolean;
   /** Report what would change without touching the disk. */
   dryRun?: boolean;
+  /** Point the solid imports at the Solid 1 adapter and write the adapter. */
+  adapter: boolean;
 }
 
 function writeComponentFiles(
@@ -149,8 +151,9 @@ function writeComponentFiles(
     if (!entry) continue;
 
     let status: "added" | "updated" | "unchanged" = "unchanged";
+    const files = name === "core" && options.adapter ? [...entry.files, ADAPTER_IN_ARCHIVE] : entry.files;
 
-    for (const file of entry.files) {
+    for (const file of files) {
       const content = archive.get(file);
       if (content === undefined) continue;
 
@@ -165,8 +168,14 @@ function writeComponentFiles(
       const destDir = path.dirname(destPath);
 
       let output = content;
-      if (file.endsWith(".ts") || file.endsWith(".tsx")) {
-        output = rewriteImports(content, localPath);
+      // The same file as written for the other Solid version. A local copy
+      // equal to it is ours, not a local edit, so a project moving between
+      // Solid 1 and 2 is not asked about every file.
+      let otherOutput = content;
+      if (file !== ADAPTER_IN_ARCHIVE && (file.endsWith(".ts") || file.endsWith(".tsx"))) {
+        const plain = rewriteImports(content, localPath);
+        const adapted = pointSolidImportsAtAdapter(plain, localPath);
+        [output, otherOutput] = options.adapter ? [adapted, plain] : [plain, adapted];
         installedModules.push(localPath);
       }
 
@@ -176,7 +185,7 @@ function writeComponentFiles(
         if (existing === output) continue;
         // Differs from the release: either an older version or a local edit.
         // Nothing here can tell the two apart, so the caller decides.
-        if (!options.overwrite) {
+        if (!options.overwrite && existing !== otherOutput) {
           kept.push(localPath);
           continue;
         }
@@ -362,6 +371,69 @@ function checkDrift(archive: Map<string, string>, resolved: string[], version: s
   }
 }
 
+/**
+ * Whether this install goes through the Solid 1 adapter. A release written
+ * for Solid 2 imports `@solidjs/web`; earlier releases are Solid 1 code.
+ */
+function needsAdapter(archive: Map<string, string>, solidMajor: number | null, version: string): boolean {
+  const forSolid2 = [...archive].some(
+    ([file, content]) => /\.tsx?$/.test(file) && /\bfrom\s+["']@solidjs\/web["']/.test(content),
+  );
+  if (!forSolid2) {
+    if (solidMajor !== null && solidMajor >= 2) {
+      console.error(`components v${version} is written for Solid 1, and this project uses Solid ${solidMajor}.`);
+      console.error(`Run: npx ${PROJECT_NAME} update`);
+      process.exit(1);
+    }
+    return false;
+  }
+  if (solidMajor === null) {
+    console.log("Could not tell which Solid this project uses; installing for Solid 2.");
+    return false;
+  }
+  if (solidMajor >= 2) return false;
+  if (!archive.has(ADAPTER_IN_ARCHIVE)) {
+    console.error(`components v${version} does not support Solid 1.`);
+    console.error(`Run: npx ${PROJECT_NAME} update`);
+    process.exit(1);
+  }
+  return true;
+}
+
+function sourceFilesUnder(dir: string): string[] {
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) return sourceFilesUnder(full);
+    return /\.tsx?$/.test(entry.name) ? [full] : [];
+  });
+}
+
+/**
+ * On Solid 2 the adapter is dead code that does not type-check, so it goes
+ * once nothing imports it, unless it was edited locally.
+ */
+function removeUnusedAdapter(archive: Map<string, string>, targetRoot: string): void {
+  const local = path.join(targetRoot, SOLID1_ADAPTER);
+  if (!fs.existsSync(local)) return;
+  const importers = sourceFilesUnder(targetRoot)
+    .filter((file) => file !== local)
+    .filter((file) => /\bfrom\s+["'][^"']*\bsolid1["']/.test(fs.readFileSync(file, "utf-8")))
+    .map((file) => path.relative(targetRoot, file));
+  if (importers.length > 0) {
+    console.log(`\n${SOLID1_ADAPTER} is the Solid 1 adapter and is still imported by:`);
+    for (const file of importers) console.log(`  ${file}`);
+    console.log(`Import from solid-js and @solidjs/web there instead, then delete ${SOLID1_ADAPTER}.`);
+    return;
+  }
+  if (fs.readFileSync(local, "utf-8") !== archive.get(ADAPTER_IN_ARCHIVE)) {
+    console.log(`\n${SOLID1_ADAPTER} is the Solid 1 adapter and is no longer used. Delete it.`);
+    return;
+  }
+  fs.rmSync(local);
+  console.log(`\nRemoved ${SOLID1_ADAPTER}: the Solid 1 adapter is not needed on Solid 2.`);
+}
+
 export async function install(cwd: string, options: InstallOptions = {}): Promise<void> {
   const force = options.force === true;
   // --force answers the prompts too, so it implies non-interactive.
@@ -386,20 +458,11 @@ export async function install(cwd: string, options: InstallOptions = {}): Promis
 
   console.log(`Installing ${resolved.length} items (including dependencies):`);
 
-  const solidMajor = detectSolidMajor(cwd);
   let version = options.version ?? config.componentsVersion;
   if (!version) {
     console.log("No componentsVersion in config, fetching latest...");
-    version = await fetchVersionOrExit(solidMajor);
+    version = await fetchVersionOrExit();
     console.log(`Using components v${version}`);
-  }
-  if (solidMajor !== null && solidMajorOf(version) !== solidMajor) {
-    console.error(
-      `components v${version} is for Solid ${solidMajorOf(version)}, but this project uses Solid ${solidMajor}.`,
-    );
-    console.error(`Run: npx ${PROJECT_NAME} update`);
-    process.exit(1);
-    return;
   }
 
   let archive: Map<string, string>;
@@ -412,6 +475,7 @@ export async function install(cwd: string, options: InstallOptions = {}): Promis
   }
 
   checkDrift(archive, resolved, version);
+  const adapter = needsAdapter(archive, detectSolidMajor(cwd), version);
 
   // The union covers both directions of drift: a package this CLI knows about
   // and one only the release's own imports reveal.
@@ -426,7 +490,7 @@ export async function install(cwd: string, options: InstallOptions = {}): Promis
   // Without a terminal to ask, only --force may replace them.
   let overwrite = force;
   if (interactive) {
-    const preview = writeComponentFiles(archive, resolved, targetRoot, { overwrite: false, dryRun: true });
+    const preview = writeComponentFiles(archive, resolved, targetRoot, { overwrite: false, dryRun: true, adapter });
     if (preview.kept.length > 0) {
       console.log(`\n${preview.kept.length} file(s) differ from components v${version}:`);
       for (const file of preview.kept) console.log(`  ${file}`);
@@ -438,10 +502,11 @@ export async function install(cwd: string, options: InstallOptions = {}): Promis
     archive,
     resolved,
     targetRoot,
-    { overwrite },
+    { overwrite, adapter },
   );
 
   generateBarrelIndex(installedModules, targetRoot);
+  if (!adapter) removeUnusedAdapter(archive, targetRoot);
   writeConcatenatedCss(cssChunks, config.cssPath, cwd, config);
 
   if (config.componentsVersion !== version) {

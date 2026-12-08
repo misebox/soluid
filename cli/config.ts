@@ -52,24 +52,6 @@ export function saveConfig(cwd: string, config: SoluidConfig): void {
   fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + "\n", "utf-8");
 }
 
-/** The first components release written for Solid 2. Every earlier release targets Solid 1. */
-const FIRST_SOLID_2_RELEASE = "0.3.0";
-
-function compareVersions(a: string, b: string): number {
-  const partsOf = (version: string) => version.split(/[.-]/).slice(0, 3).map(Number);
-  const [left, right] = [partsOf(a), partsOf(b)];
-  for (let i = 0; i < 3; i++) {
-    const diff = (left[i] ?? 0) - (right[i] ?? 0);
-    if (diff !== 0) return diff;
-  }
-  return 0;
-}
-
-/** The Solid major version a components release is written for. */
-export function solidMajorOf(componentsVersion: string): number {
-  return compareVersions(componentsVersion, FIRST_SOLID_2_RELEASE) < 0 ? 1 : 2;
-}
-
 function majorOf(spec: unknown): number | null {
   if (typeof spec !== "string") return null;
   const match = /\d+/.exec(spec);
@@ -102,27 +84,19 @@ export function detectSolidMajor(cwd: string): number | null {
   return null;
 }
 
-/** The newest stable components release, limited to one Solid major when given. */
-export async function fetchLatestComponentsVersion(solidMajor: number | null = null): Promise<string> {
-  const url = `https://api.github.com/repos/${GITHUB_REPO}/releases?per_page=100`;
+export async function fetchLatestComponentsVersion(): Promise<string> {
+  const url = `https://api.github.com/repos/${GITHUB_REPO}/releases?per_page=20`;
   const res = await fetch(url);
   if (!res.ok) {
     throw new Error(`Failed to fetch releases: ${res.status}`);
   }
   const releases = (await res.json()) as Array<{ tag_name: string; prerelease?: boolean; draft?: boolean }>;
-  // Two lines are released side by side, so the newest release is not always the highest version.
-  const versions = releases
-    .filter((r) => !r.prerelease && !r.draft && r.tag_name.startsWith("components-v"))
-    .map((r) => r.tag_name.replace("components-v", ""))
-    .filter((version) => solidMajor === null || solidMajorOf(version) === solidMajor)
-    .sort(compareVersions);
-  const latest = versions.at(-1);
-  if (latest === undefined) {
-    throw new Error(
-      solidMajor === null ? "No components release found" : `No components release for Solid ${solidMajor}`,
-    );
+  for (const r of releases) {
+    if (!r.prerelease && !r.draft && r.tag_name.startsWith("components-v")) {
+      return r.tag_name.replace("components-v", "");
+    }
   }
-  return latest;
+  throw new Error("No components release found");
 }
 
 export function requireConfig(cwd: string): SoluidConfig {
@@ -143,9 +117,9 @@ export function requireConfig(cwd: string): SoluidConfig {
   return config;
 }
 
-export async function fetchVersionOrExit(solidMajor: number | null): Promise<string> {
+export async function fetchVersionOrExit(): Promise<string> {
   try {
-    return await fetchLatestComponentsVersion(solidMajor);
+    return await fetchLatestComponentsVersion();
   } catch (e) {
     console.error(`Failed to fetch version: ${e instanceof Error ? e.message : e}`);
     process.exit(1);

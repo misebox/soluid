@@ -1,4 +1,4 @@
-import { detectSolidMajor, fetchVersionOrExit, requireConfig, solidMajorOf } from "../config.js";
+import { fetchVersionOrExit, requireConfig } from "../config.js";
 import { install } from "./install.js";
 
 interface UpdateOptions {
@@ -13,10 +13,7 @@ export async function update(cwd: string, options: UpdateOptions = {}): Promise<
   console.log(`Current version: ${currentVersion}`);
   console.log("Checking for updates...");
 
-  // Without a detectable Solid, stay on the line the project already uses.
-  const solidMajor =
-    detectSolidMajor(cwd) ?? (config.componentsVersion ? solidMajorOf(config.componentsVersion) : null);
-  const latestVersion = await fetchVersionOrExit(solidMajor);
+  const latestVersion = await fetchVersionOrExit();
 
   if (currentVersion === latestVersion) {
     console.log(`Already up to date (${currentVersion}).`);

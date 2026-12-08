@@ -236,9 +236,10 @@ it("Carousel keeps off-screen slides out of the Tab order", () => {
     </Carousel>
   ));
   flush();
-  // jsdom has no `inert` IDL property, so Solid 2 writes the attribute.
-  const inert = Array.from(root.querySelectorAll<HTMLElement>(".so-carousel__slide")).map((el) =>
-    el.hasAttribute("inert"),
+  // jsdom has no `inert` IDL property: Solid 2 writes the attribute, while
+  // Solid 1 sets the property, which a browser reflects and jsdom does not.
+  const inert = Array.from(root.querySelectorAll<HTMLElement>(".so-carousel__slide")).map(
+    (el) => el.hasAttribute("inert") || el.inert === true,
   );
 
   expect(inert).toEqual([true, false, true]);

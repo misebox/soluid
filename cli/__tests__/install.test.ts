@@ -221,79 +221,99 @@ test("update keeps the old version in the config when the install is refused", a
 });
 
 test("update records the new version once the install went through", async () => {
-  stubArchiveFetch(await makeArchive(fixtureFor(["core", "Button"])), "0.2.9");
+  stubArchiveFetch(await makeArchive(fixtureFor(["core", "Button"])), "1.2.3");
   writeConfig(["Button"]);
 
   await update(proj, { interactive: false });
 
-  expect(loadConfig(proj)?.componentsVersion).toBe("0.2.9");
+  expect(loadConfig(proj)?.componentsVersion).toBe("1.2.3");
 });
 
-describe("Solid version lines", () => {
-  const RELEASES = [
-    { tag_name: "components-v0.2.15" },
-    { tag_name: "components-v0.3.1" },
-    { tag_name: "components-v0.3.0" },
-    { tag_name: "components-v0.2.14" },
-  ];
+describe("Solid 1 and Solid 2", () => {
+  const BUTTON = 'import { omit } from "solid-js";\nimport type { JSX } from "@solidjs/web";\nexport const x = 1;\n';
+  const ADAPTER = 'import { splitProps } from "solid-js";\nexport const adapter = 1;\n';
+  const solid2Release = () =>
+    makeArchive(fixtureFor(["core", "Button"], { "soluid/Button.tsx": BUTTON, "soluid/core/solid1.ts": ADAPTER }));
 
-  function stubReleases(archive: Buffer) {
-    vi.stubGlobal("fetch", async (url: string) =>
-      url.includes("api.github.com") ? new Response(JSON.stringify(RELEASES)) : new Response(new Uint8Array(archive)),
-    );
-  }
+  const button = () => fs.readFileSync(path.join(proj, "src/ui/Button.tsx"), "utf-8");
+  const adapterPath = () => path.join(proj, "src/ui/core/solid1.ts");
 
   function useSolid(spec: string) {
     fs.writeFileSync(path.join(proj, "package.json"), JSON.stringify({ dependencies: { "solid-js": spec } }));
   }
 
-  test("the latest version is the highest one, not the newest release", async () => {
-    stubReleases(Buffer.alloc(0));
-
-    await expect(fetchLatestComponentsVersion()).resolves.toBe("0.3.1");
-    await expect(fetchLatestComponentsVersion(1)).resolves.toBe("0.2.15");
-    await expect(fetchLatestComponentsVersion(2)).resolves.toBe("0.3.1");
-    await expect(fetchLatestComponentsVersion(3)).rejects.toThrow("Solid 3");
-  });
-
-  test("update keeps a Solid 1 project on the Solid 1 line", async () => {
-    stubReleases(await makeArchive(fixtureFor(["core", "Button"])));
+  test("a Solid 1 project gets the components through the adapter", async () => {
+    stubArchiveFetch(await solid2Release());
     writeConfig(["Button"]);
     useSolid("^1.9.0");
 
-    await update(proj, { interactive: false });
+    await install(proj, { interactive: false });
 
-    expect(loadConfig(proj)?.componentsVersion).toBe("0.2.15");
+    expect(button()).toContain('import { omit } from "./core/solid1";');
+    expect(button()).toContain('import type { JSX } from "./core/solid1";');
+    expect(fs.readFileSync(adapterPath(), "utf-8")).toBe(ADAPTER);
+    expect(fs.readFileSync(path.join(proj, "src/ui/index.ts"), "utf-8")).not.toContain("solid1");
   });
 
-  test("update moves a project that upgraded to Solid 2 onto the Solid 2 line", async () => {
-    stubReleases(await makeArchive(fixtureFor(["core", "Button"])));
+  test("a Solid 2 project gets the components as written", async () => {
+    stubArchiveFetch(await solid2Release());
     writeConfig(["Button"]);
-    useSolid("2.0.0");
+    useSolid("^2.0.5");
 
-    await update(proj, { interactive: false });
+    await install(proj, { interactive: false });
 
-    expect(loadConfig(proj)?.componentsVersion).toBe("0.3.1");
+    expect(button()).toBe(BUTTON);
+    expect(fs.existsSync(adapterPath())).toBe(false);
   });
 
-  test("update without a detectable Solid stays on the configured line", async () => {
-    stubReleases(await makeArchive(fixtureFor(["core", "Button"])));
+  test("a project moved to Solid 2 gets plain imports and loses the adapter", async () => {
+    stubArchiveFetch(await solid2Release());
+    writeConfig(["Button"]);
+    useSolid("^1.9.0");
+    await install(proj, { interactive: false });
+    useSolid("^2.0.5");
+
+    // No --force: files the CLI wrote for Solid 1 are not local edits.
+    await install(proj, { interactive: false });
+
+    expect(button()).toBe(BUTTON);
+    expect(fs.existsSync(adapterPath())).toBe(false);
+  });
+
+  test("an edited component keeps the adapter in place after the move to Solid 2", async () => {
+    stubArchiveFetch(await solid2Release());
+    writeConfig(["Button"]);
+    useSolid("^1.9.0");
+    await install(proj, { interactive: false });
+    fs.writeFileSync(path.join(proj, "src/ui/Button.tsx"), `${button()}// edited\n`);
+    useSolid("^2.0.5");
+
+    await install(proj, { interactive: false });
+
+    expect(button()).toContain("// edited");
+    expect(fs.existsSync(adapterPath())).toBe(true);
+    expect(logs.join("\n")).toContain("still imported by");
+  });
+
+  test("a Solid 2 project refuses a release written for Solid 1", async () => {
+    stubArchiveFetch(await makeArchive(fixtureFor(["core", "Button"])));
+    writeConfig(["Button"]);
+    useSolid("^2.0.5");
+
+    expect(await exitCodeOf(() => install(proj, { interactive: false }))).toBe(1);
+    expect(errors.join("\n")).toContain("written for Solid 1");
+    expect(fs.existsSync(path.join(proj, "src/ui/Button.tsx"))).toBe(false);
+  });
+
+  test("without a detectable Solid the components install for Solid 2", async () => {
+    stubArchiveFetch(await solid2Release());
     writeConfig(["Button"]);
     useSolid("catalog:");
 
-    await update(proj, { interactive: false });
+    await install(proj, { interactive: false });
 
-    expect(loadConfig(proj)?.componentsVersion).toBe("0.2.15");
-  });
-
-  test("install refuses a release written for another Solid", async () => {
-    stubReleases(await makeArchive(fixtureFor(["core", "Button"])));
-    writeConfig(["Button"], { componentsVersion: "0.3.0" });
-    useSolid("^1.9.0");
-
-    expect(await exitCodeOf(() => install(proj, { interactive: false }))).toBe(1);
-    expect(errors.join("\n")).toContain("for Solid 2");
-    expect(fs.existsSync(path.join(proj, "src/ui/Button.tsx"))).toBe(false);
+    expect(button()).toBe(BUTTON);
+    expect(logs.join("\n")).toContain("installing for Solid 2");
   });
 
   test("the installed solid-js wins over the declared range", () => {

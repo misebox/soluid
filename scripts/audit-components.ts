@@ -19,6 +19,7 @@ import * as path from "path";
 import * as ts from "typescript";
 import { fileURLToPath } from "url";
 import { registry } from "../cli/registry";
+import { SOLID1_ADAPTER } from "../cli/rewrite-imports";
 import codeExamples from "../src/dev/code-examples.json";
 import { CATEGORIES, DEMOS, SUB_COMPONENTS } from "../src/dev/pages/componentDemos";
 import { en } from "../src/dev/locales/en";
@@ -224,7 +225,11 @@ const registryRules: Rule[] = [
     level: "error",
     summary: "Every component source file is claimed by a registry entry",
     check: () => {
-      const claimed = new Set(Object.values(registry).flatMap((e) => e.files.map((f) => f.replace(/^soluid\//, ""))));
+      // The Solid 1 adapter is written by the CLI itself, not by a registry entry.
+      const claimed = new Set([
+        ...Object.values(registry).flatMap((e) => e.files.map((f) => f.replace(/^soluid\//, ""))),
+        SOLID1_ADAPTER,
+      ]);
       const findings: Finding[] = [];
 
       const walkDir = (dir: string, prefix: string) => {
