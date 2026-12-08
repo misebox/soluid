@@ -5,32 +5,12 @@ import { HStack } from "../../components/ui/soluid/HStack";
 import { RadioButton } from "../../components/ui/soluid/RadioButton";
 import { RadioGroup } from "../../components/ui/soluid/RadioGroup";
 import { Stack } from "../../components/ui/soluid/Stack";
+import { CodeBlock } from "../CodeBlock";
 import { componentsVersion } from "../componentsVersion";
 import { lang } from "../lang";
 import { t } from "../locales";
 
 type Runner = "bunx" | "npx";
-
-function CodeBlock(props: { children: string }) {
-  const [copied, setCopied] = createSignal(false);
-
-  function copy() {
-    navigator.clipboard.writeText(props.children);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  }
-
-  return (
-    <div class="code-wrapper">
-      <pre class="gs-code">
-        <code>{props.children}</code>
-      </pre>
-      <button class="copy-btn" onClick={copy}>
-        {copied() ? "Copied" : "Copy"}
-      </button>
-    </div>
-  );
-}
 
 function Step(props: { titleKey: string; children: JSX.Element }) {
   return (
@@ -80,7 +60,7 @@ export function GettingStartedPage() {
 
   return (
     <div class="gs-page">
-      <HStack gap={4} align="center">
+      <HStack gap={4} align="center" wrap>
         <h1>{t(lang(), "gs.title")}</h1>
         <RadioGroup value={runner()} onChange={(v) => setRunner(v as Runner)}>
           <HStack gap={3}>
@@ -167,7 +147,8 @@ document.documentElement.setAttribute("data-density", "dense");`}
             {`${cmd("list")}                # list available components
 ${cmd("add <component...>")}  # add components to config
 ${cmd("remove <comp...>")}    # remove from config
-${cmd("install")}             # re-download and rebuild CSS`}
+${cmd("install")}             # re-download and rebuild CSS
+${cmd("update")}              # move to the latest components version`}
           </CodeBlock>
         </Step>
       </Stack>

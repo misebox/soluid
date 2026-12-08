@@ -75,6 +75,7 @@
   background: none;
   border-radius: var(--so-radius);
   cursor: pointer;
+  white-space: nowrap;
   transition:
     background 0.15s,
     color 0.15s;
@@ -224,6 +225,9 @@
 
 .components-content {
   flex: 1;
+  /* A flex item does not shrink below its content by default, so one wide
+     demo would widen the whole page on a phone. */
+  min-width: 0;
   max-width: 960px;
   padding: var(--so-space-5);
 }
@@ -237,6 +241,10 @@
 
 .components-badge-link {
   text-decoration: none;
+}
+
+.components-empty {
+  color: var(--so-text-muted);
 }
 
 .components-badge-link:hover .so-badge {
@@ -569,6 +577,7 @@
 
 .top-links {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--so-space-3);
   margin-top: var(--so-space-4);
   justify-content: center;
@@ -699,17 +708,8 @@
   line-height: 1.8;
 }
 
-.gs-code {
-  background: var(--so-bg-subtle);
-  border: 1px solid var(--so-border);
-  border-radius: var(--so-radius);
-  padding: var(--so-space-3);
-  font-family: var(--site-font-mono);
-  font-size: var(--so-font-size-sm);
-  color: var(--so-text);
-  overflow-x: auto;
+.gs-page .code-wrapper {
   margin-bottom: var(--so-space-2);
-  line-height: 1.5;
 }
 
 /* ===== API Table (used in component cards) ===== */
@@ -841,6 +841,7 @@
   .site-nav {
     order: 1;
     width: 100%;
+    overflow-x: auto;
   }
 
   .site-controls {
@@ -863,8 +864,7 @@
     grid-template-columns: 1fr;
   }
 
-  .code-block,
-  .gs-code {
+  .code-block {
     font-size: 11px;
   }
 }
