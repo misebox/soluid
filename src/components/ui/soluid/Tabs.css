@@ -5,7 +5,9 @@
 
 .so-tab-list {
   display: flex;
-  border-bottom: 1px solid var(--so-border);
+  /* A shadow rather than a border: the tabs paint over it without reaching
+     outside the box, which would give the scroll area a 1px vertical scrollbar. */
+  box-shadow: inset 0 -1px 0 var(--so-border);
   gap: 0;
   /* More tabs than fit scroll rather than vanish off the edge. */
   overflow-x: auto;
@@ -28,7 +30,6 @@
     color 0.15s,
     border-color 0.15s;
   white-space: nowrap;
-  margin-bottom: -1px;
 }
 
 .so-tab:hover:not(:disabled) {
