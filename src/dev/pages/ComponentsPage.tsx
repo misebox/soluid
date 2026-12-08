@@ -1,4 +1,5 @@
 import { useLocation } from "@solidjs/router";
+import { Dynamic } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import { Badge } from "../../components/ui/soluid/Badge";
 import { Card, CardBody, CardHeader } from "../../components/ui/soluid/Card";
@@ -315,7 +316,7 @@ function ComponentCard(props: { name: string }) {
             <TabPanel value="demo">
               <div class="component-demo">
                 <Show when={demo()} fallback={<p>{t(lang(), "ui.noDemo")}</p>}>
-                  {(fn) => fn()()}
+                  {(fn) => <Dynamic component={fn()} />}
                 </Show>
               </div>
             </TabPanel>
