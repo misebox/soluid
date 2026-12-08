@@ -4,6 +4,7 @@ import { IconButton } from "../components/ui/soluid/IconButton";
 import { SegmentedControl } from "../components/ui/soluid/SegmentedControl";
 import { Spacer } from "../components/ui/soluid/Spacer";
 import { href } from "./base";
+import { save, saved } from "./saved";
 import { type Lang, lang, setLang } from "./lang";
 import { t } from "./locales";
 
@@ -20,9 +21,15 @@ const MoonIcon = () => (
   </svg>
 );
 
+const DENSITIES = ["normal", "dense"] as const satisfies readonly Density[];
+const THEMES = ["light", "dark"] as const;
+type Theme = (typeof THEMES)[number];
+
+const osTheme: Theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+
 export function Layout(props: ParentProps) {
-  const [density, setDensity] = createSignal<Density>("normal");
-  const [theme, setTheme] = createSignal<"light" | "dark">("light");
+  const [density, setDensity] = createSignal<Density>(saved("density", DENSITIES) ?? "normal");
+  const [theme, setTheme] = createSignal<Theme>(saved("theme", THEMES) ?? osTheme);
 
   createEffect(
     () => ({ theme: theme(), density: density(), lang: lang() }),
@@ -32,6 +39,20 @@ export function Layout(props: ParentProps) {
       document.documentElement.setAttribute("lang", page.lang);
     },
   );
+
+  // Saved on change only, so a visitor who never picks a theme keeps following the OS.
+  const pickTheme = (value: Theme) => {
+    setTheme(value);
+    save("theme", value);
+  };
+  const pickDensity = (value: Density) => {
+    setDensity(value);
+    save("density", value);
+  };
+  const pickLang = (value: Lang) => {
+    setLang(value);
+    save("lang", value);
+  };
 
   return (
     <div class="site">
@@ -66,7 +87,7 @@ export function Layout(props: ParentProps) {
             size="sm"
             label={t(lang(), "density.label")}
             value={density()}
-            onChange={(value) => setDensity(value as Density)}
+            onChange={(value) => pickDensity(value as Density)}
             options={[
               { value: "normal", label: t(lang(), "density.normal") },
               { value: "dense", label: t(lang(), "density.dense") },
@@ -76,17 +97,17 @@ export function Layout(props: ParentProps) {
             class="lang-select"
             aria-label={t(lang(), "ui.language")}
             value={lang()}
-            onChange={(e) => setLang(e.currentTarget.value as Lang)}
+            onChange={(e) => pickLang(e.currentTarget.value as Lang)}
           >
             <option value="en">EN</option>
             <option value="ja">JA</option>
           </select>
           <IconButton
             icon={theme() === "light" ? <SunIcon /> : <MoonIcon />}
-            aria-label={theme() === "light" ? "Switch to dark mode" : "Switch to light mode"}
+            aria-label={t(lang(), theme() === "light" ? "ui.themeToDark" : "ui.themeToLight")}
             variant="ghost"
             size="sm"
-            onClick={() => setTheme(theme() === "light" ? "dark" : "light")}
+            onClick={() => pickTheme(theme() === "light" ? "dark" : "light")}
           />
           <a
             href="https://github.com/misebox/soluid"

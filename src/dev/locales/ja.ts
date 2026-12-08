@@ -919,6 +919,11 @@ export const ja: Record<string, string> = {
   "ui.noDemo": "デモはありません。",
   "ui.noCode": "コード例はありません。",
   "ui.noApi": "APIデータはありません。",
+  "ui.noResults": "該当するコンポーネントはありません。",
+  "ui.copy": "コピー",
+  "ui.copied": "コピーしました",
+  "ui.themeToDark": "ダークモードに切り替え",
+  "ui.themeToLight": "ライトモードに切り替え",
 
   // ===== Getting Started Page =====
   "gs.title": "はじめに",

@@ -9,33 +9,11 @@ import apiData from "../api-data.json";
 // Generated from the demo source by scripts/generate-code-examples.ts, so the
 // Code tab always shows the demo on screen.
 import codeExamples from "../code-examples.json";
+import { CodeBlock } from "../CodeBlock";
 import { lang } from "../lang";
 import type { Lang } from "../lang";
 import { t } from "../locales";
 import { CATEGORIES, DEMOS, SUB_COMPONENTS } from "./componentDemos";
-
-/* ---------- CopyableCode ---------- */
-
-function CopyableCode(props: { code: string }) {
-  const [copied, setCopied] = createSignal(false);
-
-  function copy() {
-    navigator.clipboard.writeText(props.code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  }
-
-  return (
-    <div class="code-wrapper">
-      <pre class="code-block">
-        <code>{props.code}</code>
-      </pre>
-      <button class="copy-btn" onClick={copy}>
-        {copied() ? "Copied" : "Copy"}
-      </button>
-    </div>
-  );
-}
 
 /* ---------- Types ---------- */
 
@@ -262,6 +240,10 @@ export function ComponentsPage() {
           </For>
         </div>
 
+        <Show when={filtered().length === 0}>
+          <p class="components-empty">{t(lang(), "ui.noResults")}</p>
+        </Show>
+
         {/* Component cards */}
         <For each={filtered()}>
           {(cat) => (
@@ -323,7 +305,7 @@ function ComponentCard(props: { name: string }) {
             <TabPanel value="code">
               <div class="component-code">
                 <Show when={codeExample()} fallback={<p>{t(lang(), "ui.noCode")}</p>}>
-                  {(code) => <CopyableCode code={code()} />}
+                  {(code) => <CodeBlock>{code()}</CodeBlock>}
                 </Show>
               </div>
             </TabPanel>

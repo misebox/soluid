@@ -919,6 +919,11 @@ export const en: Record<string, string> = {
   "ui.noDemo": "No demo available.",
   "ui.noCode": "No code example.",
   "ui.noApi": "No API data.",
+  "ui.noResults": "No components match.",
+  "ui.copy": "Copy",
+  "ui.copied": "Copied",
+  "ui.themeToDark": "Switch to dark mode",
+  "ui.themeToLight": "Switch to light mode",
 
   // ===== Getting Started Page =====
   "gs.title": "Getting Started",
