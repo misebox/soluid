@@ -10,7 +10,7 @@
     "generate:api": "bunx tsx scripts/generate-api-data.ts",
     "generate:code": "bunx tsx scripts/generate-code-examples.ts",
     "generate:changelog": "bunx tsx scripts/generate-changelog.ts",
-    "precatalog": "bun run generate:css && bun run generate:api && bun run generate:code && bun run generate:changelog",
+    "precatalog": "bun run generate:css && bun run generate:api && bun run generate:code && bun run generate:changelog && oxfmt src/dev",
     "build:catalog": "bun run precatalog && vite build --config vite.config.catalog.ts && bun run build:samples",
     "build:samples": "vite build --config vite.config.samples.ts",
     "build:cli": "tsc -p cli/tsconfig.json",
