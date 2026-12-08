@@ -26,9 +26,8 @@ export function Popover(props: PopoverProps & JSX.HTMLAttributes<HTMLSpanElement
   // Set from a ref callback, which runs while the component is rendering.
   const [panelRef, setPanelRef] = createSignal<HTMLDivElement | undefined>(undefined, { ownedWrite: true });
 
-  function updatePosition() {
-    const panel = panelRef();
-    if (!triggerRef || !panel) return;
+  function updatePosition(panel: HTMLDivElement) {
+    if (!triggerRef) return;
 
     computePosition(triggerRef, panel, {
       placement: props.placement ?? "bottom-start",
@@ -50,7 +49,7 @@ export function Popover(props: PopoverProps & JSX.HTMLAttributes<HTMLSpanElement
     () => (props.open ? panelRef() : undefined),
     (panel) => {
       if (!triggerRef || !panel) return;
-      return autoUpdate(triggerRef, panel, updatePosition);
+      return autoUpdate(triggerRef, panel, () => updatePosition(panel));
     },
   );
 

@@ -175,9 +175,8 @@ export function ComboboxControl<T extends string = string>(props: ComboboxContro
     }
   }
 
-  function updatePosition(): void {
-    const list = listRef();
-    if (!inputRef || !list) return;
+  function updatePosition(list: HTMLUListElement): void {
+    if (!inputRef) return;
     computePosition(inputRef, list, {
       placement: "bottom-start",
       middleware: [
@@ -206,7 +205,7 @@ export function ComboboxControl<T extends string = string>(props: ComboboxContro
     () => [open(), listRef()] as const,
     ([isOpen, list]) => {
       if (!isOpen || !inputRef || !list) return;
-      return autoUpdate(inputRef, list, updatePosition);
+      return autoUpdate(inputRef, list, () => updatePosition(list));
     },
   );
 

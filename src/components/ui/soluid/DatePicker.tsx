@@ -75,9 +75,8 @@ export function DatePickerControl(props: DatePickerControlProps) {
     triggerRef?.focus();
   }
 
-  function updatePosition(): void {
-    const panel = panelRef();
-    if (!triggerRef || !panel) return;
+  function updatePosition(panel: HTMLDivElement): void {
+    if (!triggerRef) return;
     computePosition(triggerRef, panel, {
       placement: "bottom-start",
       middleware: [offset(4), flip(), shift({ padding: 8 })],
@@ -100,7 +99,7 @@ export function DatePickerControl(props: DatePickerControlProps) {
     () => [open(), panelRef()] as const,
     ([isOpen, panel]) => {
       if (!isOpen || !triggerRef || !panel) return;
-      return autoUpdate(triggerRef, panel, updatePosition);
+      return autoUpdate(triggerRef, panel, () => updatePosition(panel));
     },
   );
 

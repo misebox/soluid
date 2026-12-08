@@ -52,10 +52,7 @@ export function ContextMenu(props: ContextMenuProps & Omit<JSX.HTMLAttributes<HT
     if (focusWithin) region?.focus();
   }
 
-  function updatePosition(): void {
-    const panel = panelRef();
-    const reference = anchor();
-    if (!panel || !reference) return;
+  function updatePosition(reference: VirtualElement, panel: HTMLDivElement): void {
     computePosition(reference, panel, {
       placement: "bottom-start",
       middleware: [flip(), shift({ padding: 8 })],
@@ -74,7 +71,7 @@ export function ContextMenu(props: ContextMenuProps & Omit<JSX.HTMLAttributes<HT
     () => ({ open: open(), panel: panelRef(), reference: anchor() }),
     ({ open, panel, reference }) => {
       if (!open || !panel || !reference) return;
-      return autoUpdate(reference, panel, updatePosition);
+      return autoUpdate(reference, panel, () => updatePosition(reference, panel));
     },
   );
 

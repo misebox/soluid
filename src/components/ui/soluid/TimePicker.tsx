@@ -162,9 +162,8 @@ export function TimePickerControl(props: TimePickerControlProps) {
     }
   }
 
-  function updatePosition(): void {
-    const list = listRef();
-    if (!triggerRef || !list) return;
+  function updatePosition(list: HTMLUListElement): void {
+    if (!triggerRef) return;
     computePosition(triggerRef, list, {
       placement: "bottom-start",
       middleware: [
@@ -192,7 +191,7 @@ export function TimePickerControl(props: TimePickerControlProps) {
     () => [open(), listRef()] as const,
     ([isOpen, list]) => {
       if (!isOpen || !triggerRef || !list) return;
-      return autoUpdate(triggerRef, list, updatePosition);
+      return autoUpdate(triggerRef, list, () => updatePosition(list));
     },
   );
 
