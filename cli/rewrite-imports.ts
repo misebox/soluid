@@ -1,6 +1,22 @@
 // Import specifiers are always POSIX, whatever the host separator is.
 import { posix as path } from "node:path";
 
+/** The Solid 1 adapter, relative to componentDir. */
+export const SOLID1_ADAPTER = "core/solid1.ts";
+
+/**
+ * Point `solid-js` and `@solidjs/web` imports at the Solid 1 adapter, for a
+ * project on Solid 1. Subpaths such as `solid-js/store` are left alone.
+ */
+export function pointSolidImportsAtAdapter(
+  content: string,
+  filePath: string, // path of this file relative to componentDir
+): string {
+  let adapter = path.relative(path.dirname(filePath), SOLID1_ADAPTER.replace(/\.ts$/, ""));
+  if (!adapter.startsWith(".")) adapter = "./" + adapter;
+  return content.replace(/(\bfrom\s+["'])(?:solid-js|@solidjs\/web)(["'])/g, `$1${adapter}$2`);
+}
+
 /**
  * Rewrite internal soluid relative imports for the user's project.
  */

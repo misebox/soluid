@@ -19,5 +19,7 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  // Type-checked against Solid 1, which this repository does not install.
+  "exclude": ["src/components/ui/soluid/core/solid1.ts"]
 }

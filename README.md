@@ -50,12 +50,17 @@ bunx soluid list                # list available components
 
 ## Solid versions
 
-| Components | Solid |
-| --- | --- |
-| 0.3.0 and later | 2.x (`solid-js` and `@solidjs/web`) |
-| 0.2.x | 1.x |
+The components work with Solid 1.9 and Solid 2. `install` reads the project's `solid-js` version and installs for it:
 
-`init` and `update` read the project's `solid-js` version and pick the latest release for it. `install` refuses a `componentsVersion` written for another Solid version.
+- **Solid 2**: the components as written, importing from `solid-js` and `@solidjs/web`.
+- **Solid 1**: the same components, with their `solid-js` and `@solidjs/web` imports pointed at `core/solid1.ts`, an adapter that gives Solid 1 the Solid 2 API they use.
+
+### Moving a project from Solid 1 to Solid 2
+
+1. Move the project itself to Solid 2: `solid-js`, `@solidjs/web` and `@solidjs/vite-plugin`, and your own code ([Solid's migration guide](https://github.com/solidjs/solid/blob/next/documentation/solid-2.0/MIGRATION.md)).
+2. Run `soluid install`. It rewrites the components' imports to `solid-js` and `@solidjs/web` and removes `core/solid1.ts`.
+
+A component you edited locally is left as it is. Change its imports from `./core/solid1` to `solid-js` and `@solidjs/web`, then delete `core/solid1.ts`; `install` lists the files that still import it.
 
 ## Setup
 
