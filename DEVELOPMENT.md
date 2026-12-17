@@ -21,9 +21,6 @@ bun run build:catalog        # build catalog site to docs/
 bun run build:cli            # build CLI to dist/
 ```
 
-The pre-push hook fails when `docs/` is out of date. Rebuild it on `main` after a
-merge, not on a feature branch.
-
 ## Component audit
 
 `bun run audit` statically checks every component against the rules in
@@ -51,6 +48,12 @@ Rule groups:
 
 Add a rule by appending to the relevant array in `scripts/audit-components.ts`;
 each rule is a `{ id, level, summary, check }` object over a shared parsed context.
+
+## Catalog build
+
+`docs/` is the published site, and the pre-push hook fails when it is out of
+date. Run `bun run build:catalog` on `main` after a merge, not on a feature
+branch.
 
 ## Release
 
