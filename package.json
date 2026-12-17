@@ -17,6 +17,7 @@
     "prepare": "bun run build:cli",
     "test": "vitest run",
     "test:ssr": "vitest run --config vitest.ssr.config.ts",
+    "test:solid1": "bun scripts/test-solid1.ts",
     "audit": "bun --preload ./scripts/stub-jsx-runtime.ts scripts/audit-components.ts",
     "consumers": "bun scripts/consumers.ts",
     "typecheck": "tsc --noEmit",
@@ -24,7 +25,7 @@
     "fmt:check": "oxfmt --check src/ cli/ scripts/",
     "lint": "oxlint src/ cli/",
     "lint:fix": "oxlint --fix src/ cli/ && oxfmt src/ cli/ scripts/",
-    "verify": "concurrently -n types,lint,fmt,test,ssr,audit,build \"bun run typecheck\" \"bun run lint\" \"bun run fmt:check\" \"bun run test\" \"bun run test:ssr\" \"bun run audit\" \"bun run build:cli\"",
+    "verify": "concurrently -n types,lint,fmt,test,ssr,solid1,audit,build\"bun run typecheck\" \"bun run lint\" \"bun run fmt:check\" \"bun run test\" \"bun run test:ssr\" \"bun run test:solid1\" \"bun run audit\" \"bun run build:cli\"",
     "ready": "bun run lint:fix && bun run verify && bun run build:catalog && bun run fmt",
     "push:check": "sh bin/check-build-freshness.sh",
     "check-drift": "bash scripts/check-cli-drift.sh; bash scripts/check-components-drift.sh"
