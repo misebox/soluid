@@ -234,6 +234,38 @@ it("Tooltip is dismissed with Escape while shown", () => {
   expect(e.defaultPrevented).toBe(true);
 });
 
+it("Tooltip shown by hover is dismissed with Escape pressed elsewhere, which keeps the key", () => {
+  mount(() => (
+    <>
+      <Tooltip content="tip">
+        <button>b</button>
+      </Tooltip>
+      <input />
+    </>
+  ));
+  q(".so-tooltip-wrapper").dispatchEvent(new MouseEvent("mouseenter"));
+  const input = q<HTMLInputElement>("input");
+  input.focus();
+  expect(q(".so-tooltip").classList.contains("so-tooltip--shown")).toBe(true);
+
+  const e = press(input, "Escape");
+
+  expect(q(".so-tooltip").classList.contains("so-tooltip--shown")).toBe(false);
+  expect(e.defaultPrevented).toBe(false);
+});
+
+it("Tooltip without content leaves Escape alone", () => {
+  mount(() => (
+    <Tooltip>
+      <button>b</button>
+    </Tooltip>
+  ));
+  const button = q<HTMLButtonElement>("button");
+  button.focus();
+
+  expect(press(button, "Escape").defaultPrevented).toBe(false);
+});
+
 it("Menu closes on a pointer press outside, which touch always delivers", async () => {
   const [open, setOpen] = createSignal(false);
   mount(() => (

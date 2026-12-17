@@ -42,7 +42,18 @@ export function Tooltip(props: TooltipProps & JSX.HTMLAttributes<HTMLSpanElement
   // Escape hides the tip until the pointer or focus leaves (WCAG 1.4.13).
   const [shown, setShown] = createSignal(false);
   const [dismissed, setDismissed] = createSignal(false);
-  const visible = () => shown() && !dismissed();
+  const visible = () => Boolean(props.content) && shown() && !dismissed();
+
+  // A tip shown by hover can have the focus anywhere on the page. The key is not
+  // taken from there: it may also be closing a Dialog the pointer rests in.
+  createEffect(visible, (isVisible) => {
+    if (!isVisible) return;
+    const dismiss = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDismissed(true);
+    };
+    document.addEventListener("keydown", dismiss);
+    return () => document.removeEventListener("keydown", dismiss);
+  });
 
   let hideTimer: ReturnType<typeof setTimeout> | undefined;
   const show = () => {
