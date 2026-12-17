@@ -549,7 +549,7 @@
   outline-offset: 2px;
 }
 
-.top-feature-card h3,
+.top-feature-card h2,
 .top-category-card h3 {
   font-size: var(--so-font-size-md);
   font-weight: 600;

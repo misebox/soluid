@@ -15,7 +15,8 @@ export function CodeBlock(props: { children: string }) {
 
   return (
     <div class="code-wrapper">
-      <pre class="code-block">
+      {/* Focusable so the arrow keys can scroll a long line. */}
+      <pre class="code-block" tabindex={0}>
         <code>{props.children}</code>
       </pre>
       <button type="button" class="copy-btn" onClick={copy}>

@@ -27,8 +27,7 @@ const variantFor = (title: string) => (title.toLowerCase() === "breaking" ? "dan
  * pulling in a Markdown parser.
  */
 function Entry(props: { text: string }) {
-  const parts = () => props.text.split("`");
-  return <For each={parts()}>{(part, i) => (i() % 2 === 1 ? <code>{part}</code> : <>{part}</>)}</For>;
+  return <>{props.text.split("`").map((part, i) => (i % 2 === 1 ? <code>{part}</code> : part))}</>;
 }
 
 export function ChangelogPage() {

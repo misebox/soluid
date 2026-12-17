@@ -559,16 +559,16 @@ function DatePickerDemo(): JSX.Element {
   return (
     <Stack gap={3}>
       <DatePicker
-        label="納期"
-        placeholder="日付を選択"
+        label="Due date"
+        placeholder="Pick a date"
         value={date()}
         onChange={setDate}
-        locale="ja-JP"
+        locale="en-GB"
         weekStartsOn={1}
-        hint="カレンダーは矢印キーで移動できます"
+        hint="Arrow keys move through the calendar"
       />
       <Text size="sm" tone="muted">
-        {date() ? `選択: ${date()}` : "未選択"}
+        {date() ? `Selected: ${date()}` : "Nothing selected"}
       </Text>
     </Stack>
   );
@@ -578,14 +578,14 @@ function TimePickerDemo(): JSX.Element {
   const [time, setTime] = createSignal("");
   return (
     <TimePicker
-      label="開始時刻"
-      placeholder="時刻を選択"
+      label="Start time"
+      placeholder="Pick a time"
       value={time()}
       onChange={setTime}
       min="09:00"
       max="18:00"
       step={30}
-      listLabel="時刻の候補"
+      listLabel="Available times"
     />
   );
 }
@@ -595,11 +595,11 @@ function ColorPickerDemo(): JSX.Element {
   return (
     <Stack gap={3}>
       <ColorPicker
-        label="ブランドカラー"
+        label="Brand color"
         value={color()}
         onChange={setColor}
-        panelLabel="色を選択"
-        customLabel="カスタム"
+        panelLabel="Pick a color"
+        customLabel="Custom"
         hexLabel="HEX"
       />
       <div
@@ -617,9 +617,9 @@ function CalendarDemo(): JSX.Element {
   const [day, setDay] = createSignal("2026-07-25");
   return (
     <Stack gap={3}>
-      <Calendar value={day()} onChange={setDay} locale="ja-JP" weekStartsOn={1} label="日付" />
+      <Calendar value={day()} onChange={setDay} locale="en-GB" weekStartsOn={1} label="Date" />
       <Text size="sm" tone="muted">
-        選択: {day()}
+        Selected: {day()}
       </Text>
     </Stack>
   );
@@ -629,7 +629,7 @@ function CarouselDemo(): JSX.Element {
   const [slide, setSlide] = createSignal(0);
   const tones = ["primary", "success", "warning"];
   return (
-    <Carousel index={slide()} onIndexChange={setSlide} label="サンプルスライド" loop>
+    <Carousel index={slide()} onIndexChange={setSlide} label="Sample slides" loop>
       <For each={tones}>
         {(tone, i) => (
           <div
@@ -645,7 +645,7 @@ function CarouselDemo(): JSX.Element {
               "font-weight": "600",
             }}
           >
-            スライド {i() + 1}
+            Slide {i() + 1}
           </div>
         )}
       </For>
@@ -657,28 +657,28 @@ function CommandPaletteDemo(): JSX.Element {
   const [open, setOpen] = createSignal(false);
   const [last, setLast] = createSignal("");
   const commands: Command[] = [
-    { id: "new", label: "新規作成", group: "ファイル", shortcut: "⌘N" },
-    { id: "open", label: "開く", group: "ファイル", shortcut: "⌘O", keywords: "file load" },
-    { id: "save", label: "保存", group: "ファイル", shortcut: "⌘S" },
-    { id: "theme", label: "テーマを切り替え", group: "表示" },
-    { id: "density", label: "密度を切り替え", group: "表示" },
-    { id: "archive", label: "アーカイブ（無効）", group: "その他", disabled: true },
+    { id: "new", label: "New", group: "File", shortcut: "⌘N" },
+    { id: "open", label: "Open", group: "File", shortcut: "⌘O", keywords: "file load" },
+    { id: "save", label: "Save", group: "File", shortcut: "⌘S" },
+    { id: "theme", label: "Toggle theme", group: "View" },
+    { id: "density", label: "Toggle density", group: "View" },
+    { id: "archive", label: "Archive (disabled)", group: "Other", disabled: true },
   ];
   return (
     <Stack gap={3}>
       <Button variant="neutral" onClick={() => setOpen(true)}>
-        コマンドパレットを開く
+        Open command palette
       </Button>
       <Text size="sm" tone="muted">
-        {last() ? `実行: ${last()}` : "未実行"}
+        {last() ? `Ran: ${last()}` : "Nothing run yet"}
       </Text>
       <CommandPalette
         open={open()}
         onOpenChange={setOpen}
         commands={commands}
-        placeholder="コマンドを検索"
-        emptyLabel="該当するコマンドがありません"
-        label="コマンドパレット"
+        placeholder="Search commands"
+        emptyLabel="No matching commands"
+        label="Command palette"
         onSelect={(command) => setLast(command.label)}
       />
     </Stack>
