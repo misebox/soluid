@@ -77,20 +77,20 @@
 
 .so-steps--horizontal .so-steps__list {
   align-items: flex-start;
-  gap: var(--so-space-2);
+  gap: var(--so-space-1);
 }
 
-.so-steps--horizontal .so-steps__item {
-  flex: 1;
+.so-steps--horizontal .so-steps__item:not(:last-child) {
+  flex: 1 1 auto;
 }
 
-/* Connector line to the next step. */
+/* Connector line to the next step, level with the marker. It fills what the label
+   leaves and gives way entirely when there is no room. */
 .so-steps--horizontal .so-steps__item:not(:last-child)::after {
   content: "";
-  position: absolute;
-  top: 12px;
-  inset-inline-start: calc(100% - var(--so-space-2));
-  width: var(--so-space-2);
+  flex: 1 1 0;
+  margin-top: 12px;
+  margin-inline-start: calc(-1 * var(--so-space-1));
   height: 1px;
   background-color: var(--so-border);
 }
