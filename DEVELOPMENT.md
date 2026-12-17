@@ -13,7 +13,10 @@ bun run typecheck            # type check
 bun run lint                 # lint (oxlint)
 bun run fmt                  # format (oxfmt)
 bun run audit                # audit components (see below)
-bun run generate:api         # regenerate API data from component Props
+bun run test                 # component, CLI and script tests (jsdom)
+bun run test:ssr             # render components as a server does
+bun run verify               # all of the checks above, plus the CLI build
+bun run precatalog           # regenerate the catalog data in src/dev/
 bun run build:catalog        # build catalog site to docs/
 bun run build:cli            # build CLI to dist/
 ```
@@ -38,10 +41,31 @@ Rule groups:
 | --- | --- |
 | `registry/` | Registry files exist, nothing is orphaned, imports match declared dependencies |
 | `api/` | Every exported component and props type reaches `src/index.ts` |
-| `solid/` | Reactivity pitfalls: props destructuring, discarded `splitProps` rest, early returns, SSR-unstable ids, uncleaned effect listeners |
+| `solid/` | Reactivity pitfalls: props destructuring, discarded `omit` rest, early returns, SSR-unstable ids, uncleaned effect listeners |
 | `a11y/` | Explicit `<button type>`, redundant roles, hardcoded labels, keyboard-unreachable click targets |
 | `css/` | No CSS imports in `.tsx`, `--so-*` tokens defined and used, `so-` class namespacing, `src/soluid-all.css` lists every component stylesheet |
 | `catalog/` | Every installable component is listed, demoed and described in both locales |
 
 Add a rule by appending to the relevant array in `scripts/audit-components.ts`;
 each rule is a `{ id, level, summary, check }` object over a shared parsed context.
+
+## Catalog build
+
+`docs/` is the published site, and the pre-push hook fails when it is out of
+date. Run `bun run build:catalog` on `main` after a merge, not on a feature
+branch.
+
+## Release
+
+The CLI and the components have separate versions. `bun run check-drift` shows
+which of them has unreleased changes.
+
+1. Add the release notes to `CHANGELOG.md`: `## CLI` for the CLI, `## Components`
+   for a `### components-vX.Y.Z — YYYY-MM-DD` section.
+2. If `cli/` or `package.json` changed, run `scripts/release-cli.sh <patch|minor|major>`.
+   It publishes to npm, so run `npm login` first.
+3. Run `scripts/release-components.sh <patch|minor|major>`. It creates the GitHub
+   release that `soluid install` downloads.
+
+The CLI goes first because it holds the list of component files. Both scripts push
+the branch and the tag.

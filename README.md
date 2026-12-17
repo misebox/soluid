@@ -17,7 +17,7 @@ CLI that installs SolidJS UI components directly into your project. Own the code
 - **Rich component set** — layout, form, data display, feedback, navigation
 - **CLI-driven install** — `bunx soluid install`, no manual copy-paste
 - **Own the code** — components live in your repo, fully customizable
-- **No runtime dependency** — zero JS added to your bundle
+- **No `soluid` package at runtime** — your bundle holds only the components you import; the ones that open a popup also use `@floating-ui/dom`
 - **Dark mode & density** — CSS variable-based theming out of the box
 - **TypeScript** — fully typed props for every component
 
@@ -28,6 +28,7 @@ No global install required. Run directly:
 ```sh
 bunx soluid init                # create soluid.config.json interactively
 bunx soluid install             # download and install components + CSS
+bunx soluid update              # move to the latest components version and install it
 bunx soluid add <component...>  # add components to config
 bunx soluid remove <comp...>    # remove components from config
 bunx soluid list                # list available components
