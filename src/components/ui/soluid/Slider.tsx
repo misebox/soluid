@@ -1,5 +1,6 @@
 import { omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import { createValue } from "./core/createValue";
 import type { InteractiveProps } from "./core/types";
 import { cls, mergeStyle } from "./core/utils";
 import { FormField } from "./FormField";
@@ -53,7 +54,8 @@ export function SliderInput(props: SliderInputProps) {
   const finite = (value: number, fallback: number) => (Number.isFinite(value) ? value : fallback);
   const min = () => finite(props.min ?? 0, 0);
   const max = () => finite(props.max ?? 100, 100);
-  const current = () => finite(props.value ?? min(), min());
+  const [value, setValue] = createValue(props);
+  const current = () => finite(value() ?? min(), min());
   const display = () => props.formatValue?.(current()) ?? String(current());
 
   /** Position of the filled portion, used to paint the track. */
@@ -64,6 +66,7 @@ export function SliderInput(props: SliderInputProps) {
 
   const handleInput: JSX.InputEventHandlerUnion<HTMLInputElement, InputEvent> = (e) => {
     const input = e.currentTarget;
+    setValue(input.valueAsNumber);
     props.onInput?.(input.valueAsNumber);
     // Updates made in an event handler are batched, so the model has only
     // settled a microtask later. A parent that keeps the old value would

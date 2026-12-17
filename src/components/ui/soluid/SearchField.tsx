@@ -1,5 +1,6 @@
 import { omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import { createValue } from "./core/createValue";
 import type { InteractiveProps } from "./core/types";
 import { cls } from "./core/utils";
 import { FormField } from "./FormField";
@@ -28,7 +29,13 @@ export interface SearchFieldProps extends InteractiveProps, SearchAttributes {
 function SearchControl(props: SearchFieldProps) {
   const others = omit(props, "value", "onInput", "onSearch", "onClear", "clearLabel", "class");
 
+  const [value, setValue] = createValue(props);
   let inputRef: HTMLInputElement | undefined;
+
+  function handleInput(next: string): void {
+    setValue(next);
+    props.onInput?.(next);
+  }
 
   function handleKeyDown(e: KeyboardEvent & { currentTarget: HTMLInputElement }): void {
     // keyCode 229 is how Safari delivers the Enter that confirms an IME composition.
@@ -38,7 +45,7 @@ function SearchControl(props: SearchFieldProps) {
 
   function handleClear(): void {
     props.onClear?.();
-    props.onInput?.("");
+    handleInput("");
     inputRef?.focus();
   }
 
@@ -62,11 +69,11 @@ function SearchControl(props: SearchFieldProps) {
         ref={(el) => (inputRef = el)}
         class="so-search-field__input"
         type="text"
-        value={props.value}
-        onInput={props.onInput}
+        value={value()}
+        onInput={handleInput}
         onKeyDown={handleKeyDown}
       />
-      <Show when={props.value}>
+      <Show when={value()}>
         <button
           type="button"
           class="so-search-field__clear"
