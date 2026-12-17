@@ -25,7 +25,7 @@
     "fmt:check": "oxfmt --check src/ cli/ scripts/",
     "lint": "oxlint src/ cli/",
     "lint:fix": "oxlint --fix src/ cli/ && oxfmt src/ cli/ scripts/",
-    "verify": "concurrently -n types,lint,fmt,test,ssr,solid1,audit,build\"bun run typecheck\" \"bun run lint\" \"bun run fmt:check\" \"bun run test\" \"bun run test:ssr\" \"bun run test:solid1\" \"bun run audit\" \"bun run build:cli\"",
+    "verify": "concurrently -n types,lint,fmt,test,ssr,solid1,audit,build \"bun run typecheck\" \"bun run lint\" \"bun run fmt:check\" \"bun run test\" \"bun run test:ssr\" \"bun run test:solid1\" \"bun run audit\" \"bun run build:cli\"",
     "ready": "bun run lint:fix && bun run verify && bun run build:catalog && bun run fmt",
     "push:check": "sh bin/check-build-freshness.sh",
     "check-drift": "bash scripts/check-cli-drift.sh; bash scripts/check-components-drift.sh"
