@@ -19,6 +19,7 @@
     "test:ssr": "vitest run --config vitest.ssr.config.ts",
     "audit": "bun --preload ./scripts/stub-jsx-runtime.ts scripts/audit-components.ts",
     "consumers": "bun scripts/consumers.ts",
+    "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit",
     "fmt": "oxfmt src/ cli/ scripts/",
     "fmt:check": "oxfmt --check src/ cli/ scripts/",
@@ -60,6 +61,7 @@
   },
   "devDependencies": {
     "@floating-ui/dom": "^1.7.5",
+    "@playwright/test": "^1.66.0",
     "@solidjs/router": "^2.0.1",
     "@solidjs/vite-plugin": "^3.0.1",
     "@solidjs/web": "^2.0.5",

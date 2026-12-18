@@ -5,6 +5,10 @@ bun install                  # install dependencies
 sh bin/setup-hooks.sh        # install git hooks (pre-commit, pre-push)
 ```
 
+`bun run test:e2e` needs Google Chrome. It checks what jsdom cannot: overflow,
+contrast and console warnings on every catalog page, the position and focus of
+popups, and hydration of the server-rendered demos.
+
 ## Development
 
 ```sh

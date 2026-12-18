@@ -30,4 +30,7 @@ npm-debug.log*
 
 # Coverage
 coverage/
+
+# Playwright traces
+test-results/
 .localhub/
