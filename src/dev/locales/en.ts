@@ -387,6 +387,9 @@ export const en: Record<string, string> = {
   "MenuProps.placement": "Dropdown placement",
   "MenuProps.trigger": "Trigger content. Plain content, not a button: the component supplies its own.",
   "MenuProps.triggerLabel": "Accessible name for the trigger button, needed when the trigger shows only an icon",
+  "MenuProps.triggerVariant":
+    "Gives the trigger the look of a Button of this variant. Without it or triggerSize the trigger is unstyled",
+  "MenuProps.triggerSize": "Gives the trigger the look of a Button of this size",
   "MenuProps.children": "MenuItem elements",
   "MenuProps.class": "Additional CSS class",
   "MenuProps.density": "Component density",
@@ -441,6 +444,10 @@ export const en: Record<string, string> = {
   "PopoverProps.label": "Accessible label for the panel",
   "PopoverProps.onOpenChange": "Callback when open state changes",
   "PopoverProps.placement": "Popover placement",
+  "PopoverProps.triggerLabel": "Accessible name for the trigger button, needed when the trigger shows only an icon",
+  "PopoverProps.triggerVariant":
+    "Gives the trigger the look of a Button of this variant. Without it or triggerSize the trigger is unstyled",
+  "PopoverProps.triggerSize": "Gives the trigger the look of a Button of this size",
   "PopoverProps.children": "Trigger content. Plain content, not a button: the component supplies its own.",
   "PopoverProps.content": "Popover content",
   "PopoverProps.class": "Additional CSS class",

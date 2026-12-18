@@ -1,8 +1,18 @@
 import type { JSX } from "@solidjs/web";
+import type { ButtonVariant, Size } from "./types";
 
 /** Join class names, filtering out falsy values */
 export function cls(...classes: (string | false | null | undefined)[]): string {
   return classes.filter(Boolean).join(" ");
+}
+
+/**
+ * The classes of `Button`, for a component that draws its own button. Nothing
+ * when neither is given, so the button keeps its own look.
+ */
+export function buttonLook(variant: ButtonVariant | undefined, size: Size | undefined): string | undefined {
+  if (!variant && !size) return undefined;
+  return cls("so-button", `so-button--${variant ?? "neutral"}`, `so-button--${size ?? "md"}`);
 }
 
 /**

@@ -2550,7 +2550,8 @@
     "name": "MenuProps",
     "description": "Dropdown menu with keyboard navigation",
     "dependencies": [
-      "core"
+      "core",
+      "Button"
     ],
     "props": [
       {
@@ -2592,6 +2593,27 @@
         "name": "triggerLabel",
         "type": "string",
         "optional": true
+      },
+      {
+        "name": "triggerVariant",
+        "type": "ButtonVariant",
+        "optional": true,
+        "values": [
+          "\"primary\"",
+          "\"neutral\"",
+          "\"danger\"",
+          "\"ghost\""
+        ]
+      },
+      {
+        "name": "triggerSize",
+        "type": "Size",
+        "optional": true,
+        "values": [
+          "\"sm\"",
+          "\"md\"",
+          "\"lg\""
+        ]
       },
       {
         "name": "children",
@@ -2882,7 +2904,8 @@
     "name": "PopoverProps",
     "description": "Floating element with trigger and panel",
     "dependencies": [
-      "core"
+      "core",
+      "Button"
     ],
     "props": [
       {
@@ -2919,6 +2942,32 @@
           "\"bottom-end\""
         ],
         "default": "\"bottom-start\""
+      },
+      {
+        "name": "triggerLabel",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "triggerVariant",
+        "type": "ButtonVariant",
+        "optional": true,
+        "values": [
+          "\"primary\"",
+          "\"neutral\"",
+          "\"danger\"",
+          "\"ghost\""
+        ]
+      },
+      {
+        "name": "triggerSize",
+        "type": "Size",
+        "optional": true,
+        "values": [
+          "\"sm\"",
+          "\"md\"",
+          "\"lg\""
+        ]
       },
       {
         "name": "children",

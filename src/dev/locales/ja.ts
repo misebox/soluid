@@ -386,6 +386,9 @@ export const ja: Record<string, string> = {
   "MenuProps.placement": "ドロップダウンの配置",
   "MenuProps.trigger": "トリガーの内容。ボタンではなく素の内容を渡す（ボタンはコンポーネントが用意する）",
   "MenuProps.triggerLabel": "トリガーボタンのアクセシブルな名前（トリガーがアイコンだけのときに必要）",
+  "MenuProps.triggerVariant":
+    "トリガーをこの variant の Button と同じ見た目にする。これも triggerSize もなければ、見た目は付かない",
+  "MenuProps.triggerSize": "トリガーをこのサイズの Button と同じ見た目にする",
   "MenuProps.children": "MenuItem要素",
   "MenuProps.class": "追加CSSクラス",
   "MenuProps.density": "コンポーネントの密度",
@@ -440,6 +443,10 @@ export const ja: Record<string, string> = {
   "PopoverProps.label": "パネルの読み上げラベル",
   "PopoverProps.onOpenChange": "表示状態変更時のコールバック",
   "PopoverProps.placement": "ポップオーバーの配置",
+  "PopoverProps.triggerLabel": "トリガーボタンのアクセシブルな名前（トリガーがアイコンだけのときに必要）",
+  "PopoverProps.triggerVariant":
+    "トリガーをこの variant の Button と同じ見た目にする。これも triggerSize もなければ、見た目は付かない",
+  "PopoverProps.triggerSize": "トリガーをこのサイズの Button と同じ見た目にする",
   "PopoverProps.children": "トリガーの内容。ボタンではなく素の内容を渡す（ボタンはコンポーネントが用意する）",
   "PopoverProps.content": "ポップオーバーの内容",
   "PopoverProps.class": "追加CSSクラス",

@@ -4,8 +4,8 @@ import { createEffect, createSignal, createUniqueId, omit, Show } from "solid-js
 import type { JSX } from "@solidjs/web";
 import { Portal } from "@solidjs/web";
 import { claimEscape, isInsideNewerLayer, takeEscape } from "./core/createFocusTrap";
-import type { CommonProps } from "./core/types";
-import { cls } from "./core/utils";
+import type { ButtonVariant, CommonProps, Size } from "./core/types";
+import { buttonLook, cls } from "./core/utils";
 
 export interface MenuProps extends CommonProps {
   open: boolean;
@@ -14,6 +14,10 @@ export interface MenuProps extends CommonProps {
   trigger: JSX.Element;
   /** Accessible name for the trigger button, needed when the trigger shows only an icon. */
   triggerLabel?: string | undefined;
+  /** Gives the trigger the look of a `Button` of this variant. Without it or `triggerSize` the trigger is unstyled. */
+  triggerVariant?: ButtonVariant | undefined;
+  /** Gives the trigger the look of a `Button` of this size. */
+  triggerSize?: Size | undefined;
   children: JSX.Element;
 }
 
@@ -47,6 +51,8 @@ export function Menu(props: MenuProps & JSX.HTMLAttributes<HTMLSpanElement>) {
     "placement",
     "trigger",
     "triggerLabel",
+    "triggerVariant",
+    "triggerSize",
     "children",
   );
 
@@ -184,7 +190,7 @@ export function Menu(props: MenuProps & JSX.HTMLAttributes<HTMLSpanElement>) {
       <button
         ref={triggerRef}
         type="button"
-        class="so-menu-trigger"
+        class={cls("so-menu-trigger", buttonLook(props.triggerVariant, props.triggerSize))}
         aria-label={props.triggerLabel}
         aria-haspopup="menu"
         aria-expanded={props.open ? "true" : "false"}

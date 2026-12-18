@@ -729,6 +729,42 @@ it("a Menu trigger takes its accessible name from triggerLabel", () => {
   expect(q(".so-menu-trigger").getAttribute("aria-label")).toBe("Row actions");
 });
 
+it("a Popover trigger takes its accessible name from triggerLabel", () => {
+  mount(() => (
+    <Popover open={false} onOpenChange={() => {}} triggerLabel="Help" content="c">
+      <span aria-hidden="true">?</span>
+    </Popover>
+  ));
+
+  expect(q(".so-popover-trigger").getAttribute("aria-label")).toBe("Help");
+});
+
+it("triggerVariant and triggerSize give the trigger the classes of Button", () => {
+  mount(() => (
+    <>
+      <Menu open={false} onOpenChange={() => {}} trigger="Actions" triggerVariant="primary">
+        <MenuItem>Edit</MenuItem>
+      </Menu>
+      <Popover open={false} onOpenChange={() => {}} triggerSize="sm" content="c">
+        Open
+      </Popover>
+    </>
+  ));
+
+  expect(q(".so-menu-trigger").className).toBe("so-menu-trigger so-button so-button--primary so-button--md");
+  expect(q(".so-popover-trigger").className).toBe("so-popover-trigger so-button so-button--neutral so-button--sm");
+});
+
+it("a trigger without triggerVariant or triggerSize has no Button classes", () => {
+  mount(() => (
+    <Popover open={false} onOpenChange={() => {}} content="c">
+      Open
+    </Popover>
+  ));
+
+  expect(q(".so-popover-trigger").className).toBe("so-popover-trigger");
+});
+
 it("a Drawer takes size full", async () => {
   mount(() => (
     <Drawer open size="full" onClose={() => {}}>
