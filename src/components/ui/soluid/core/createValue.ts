@@ -5,8 +5,9 @@ import type { Accessor } from "solid-js";
  * The value a form control shows: the caller's when `value` is not
  * `undefined`, else the last one picked.
  *
- * The last pick is dropped once the caller passes a value, so a caller that
- * later clears the field with `undefined` gets an empty field, not that pick.
+ * A pick is kept only while the caller passes no value, and dropped once it
+ * passes one, so a caller that later clears the field with `undefined` gets an
+ * empty field, not a stale pick.
  */
 export function createValue<T extends string | number | string[]>(props: {
   value?: T | undefined;
@@ -18,5 +19,10 @@ export function createValue<T extends string | number | string[]>(props: {
       if (value !== undefined) setOwn(undefined);
     },
   );
-  return [() => props.value ?? own(), (value) => void setOwn(() => value)];
+  return [
+    () => props.value ?? own(),
+    (value) => {
+      if (props.value === undefined) setOwn(() => value);
+    },
+  ];
 }
