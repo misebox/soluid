@@ -74,7 +74,7 @@ function NumberControl(props: NumberControlProps) {
   /** Without a `value` prop the box is the model, so it is written directly. */
   function emit(next: number): void {
     const input = box();
-    if (input && !("value" in props)) input.value = String(next);
+    if (input && props.value === undefined) input.value = String(next);
     props.onInput?.(next);
   }
 
@@ -86,7 +86,7 @@ function NumberControl(props: NumberControlProps) {
   }
 
   function nudge(direction: 1 | -1): void {
-    const current = ("value" in props ? props.value : parseFloat(box()?.value ?? "")) || 0;
+    const current = (props.value ?? parseFloat(box()?.value ?? "")) || 0;
     const next = current + direction * stepValue();
     // A step like 0.1 has no exact binary form, so repeated nudges drift
     // (0.2 + 0.1 = 0.30000000000000004). Rounding back to the decimals the

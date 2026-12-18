@@ -159,6 +159,31 @@ it("a parent that clears with undefined does not bring the last pick back", () =
   expect(submitted(form)).toBe("");
 });
 
+it("a parent whose value starts undefined can clear it again", () => {
+  const [value, setValue] = createSignal<string>();
+  const form = mount(() => <Combobox label="l" name="f" options={letters} value={value()} onChange={setValue} />);
+  q(".so-combobox input[role=combobox]").click();
+  q(".so-combobox__option:last-child").click();
+  flush();
+  expect(submitted(form)).toBe("b");
+
+  setValue(undefined);
+  flush();
+
+  expect(submitted(form)).toBe("");
+});
+
+it("a wrapper that forwards an undefined value keeps the pick", () => {
+  function Wrapper(props: { value?: string }) {
+    return <Combobox label="l" name="f" options={letters} value={props.value} />;
+  }
+  const form = mount(() => <Wrapper />);
+  q(".so-combobox input[role=combobox]").click();
+  q(".so-combobox__option:last-child").click();
+
+  expect(submitted(form)).toBe("b");
+});
+
 it("a parent that keeps the old value wins over the pick", () => {
   const form = mount(() => <NumberInput label="l" name="f" value={3} />);
   q(".so-number-input__button--increment").click();
