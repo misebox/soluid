@@ -159,15 +159,15 @@ export function TopPage() {
       <section class="top-features">
         <div class="top-feature-grid">
           <div class="top-feature-card">
-            <h3>{t(lang(), "top.featureCopyOwn")}</h3>
+            <h2>{t(lang(), "top.featureCopyOwn")}</h2>
             <p>{t(lang(), "top.featureCopyOwnDesc")}</p>
           </div>
           <div class="top-feature-card">
-            <h3>{t(lang(), "top.featureAccessible")}</h3>
+            <h2>{t(lang(), "top.featureAccessible")}</h2>
             <p>{t(lang(), "top.featureAccessibleDesc")}</p>
           </div>
           <div class="top-feature-card">
-            <h3>{t(lang(), "top.featureThemeable")}</h3>
+            <h2>{t(lang(), "top.featureThemeable")}</h2>
             <p>{t(lang(), "top.featureThemeableDesc")}</p>
           </div>
         </div>
