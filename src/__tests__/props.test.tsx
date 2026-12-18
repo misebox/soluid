@@ -3,13 +3,16 @@ import { createSignal, flush } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { afterEach, expect, it, vi } from "vitest";
+import { Button } from "../components/ui/soluid/Button";
 import { Checkbox } from "../components/ui/soluid/Checkbox";
 import { ColorPickerControl } from "../components/ui/soluid/ColorPicker";
 import { ComboboxControl } from "../components/ui/soluid/Combobox";
 import { CommandPalette } from "../components/ui/soluid/CommandPalette";
 import { DatePickerControl } from "../components/ui/soluid/DatePicker";
+import { EmptyState } from "../components/ui/soluid/EmptyState";
 import { Grid } from "../components/ui/soluid/Grid";
 import { Rating } from "../components/ui/soluid/Rating";
+import { Stat } from "../components/ui/soluid/Stat";
 import { Tag } from "../components/ui/soluid/Tag";
 import { TimePickerControl } from "../components/ui/soluid/TimePicker";
 import { Tooltip } from "../components/ui/soluid/Tooltip";
@@ -235,6 +238,25 @@ it("Tag keeps its remove button when onRemove changes identity", () => {
   flush();
 
   expect(document.activeElement).toBe(button);
+});
+
+it.each<[string, (icon: () => JSX.Element) => JSX.Element]>([
+  ["Button iconLeft", (Icon) => <Button iconLeft={<Icon />}>b</Button>],
+  ["Button iconRight", (Icon) => <Button iconRight={<Icon />}>b</Button>],
+  ["EmptyState icon", (Icon) => <EmptyState title="t" icon={<Icon />} />],
+  ["EmptyState action", (Icon) => <EmptyState title="t" action={<Icon />} />],
+  ["Stat icon", (Icon) => <Stat label="l" value="1" icon={<Icon />} />],
+])("%s is created once", (_, ui) => {
+  let created = 0;
+  const Icon = () => {
+    created += 1;
+    return <i class="icon" />;
+  };
+
+  const root = mount(() => ui(Icon));
+
+  expect(root.querySelectorAll(".icon")).toHaveLength(1);
+  expect(created).toBe(1);
 });
 
 it("Checkbox follows a controlled parent that keeps the old value", () => {

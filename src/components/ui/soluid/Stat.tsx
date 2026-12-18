@@ -23,9 +23,11 @@ export function Stat(props: StatProps & JSX.HTMLAttributes<HTMLDivElement>) {
   return (
     <div class={cls("so-stat", props.class)} data-density={props.density} {...others}>
       <Show when={props.icon}>
-        <div class="so-stat__icon" aria-hidden="true">
-          {props.icon}
-        </div>
+        {(icon) => (
+          <div class="so-stat__icon" aria-hidden="true">
+            {icon()}
+          </div>
+        )}
       </Show>
       <div class="so-stat__body">
         <dl class="so-stat__pair">

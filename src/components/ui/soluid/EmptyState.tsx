@@ -16,16 +16,12 @@ export function EmptyState(props: EmptyStateProps & Omit<JSX.HTMLAttributes<HTML
 
   return (
     <div class={cls("so-empty-state", props.class)} data-density={props.density} {...others}>
-      <Show when={props.icon}>
-        <div class="so-empty-state__icon">{props.icon}</div>
-      </Show>
+      <Show when={props.icon}>{(icon) => <div class="so-empty-state__icon">{icon()}</div>}</Show>
       <h3 class="so-empty-state__title">{props.title}</h3>
       <Show when={props.description}>
         <p class="so-empty-state__description">{props.description}</p>
       </Show>
-      <Show when={props.action}>
-        <div class="so-empty-state__action">{props.action}</div>
-      </Show>
+      <Show when={props.action}>{(action) => <div class="so-empty-state__action">{action()}</div>}</Show>
     </div>
   );
 }

@@ -495,6 +495,46 @@ const solidRules: Rule[] = [
     },
   },
   {
+    id: "solid/jsx-prop-read-once",
+    level: "error",
+    summary: "A JSX prop tested by <Show when> is rendered through its accessor, not read again",
+    check: ({ components }) => {
+      const findings: Finding[] = [];
+      for (const source of components) {
+        const jsxProps = new Set<string>();
+        walk(source.ast, (node) => {
+          if (ts.isPropertySignature(node) && node.type?.getText().includes("JSX.Element")) {
+            jsxProps.add(`props.${node.name.getText()}`);
+          }
+        });
+        walk(source.ast, (node) => {
+          if (!ts.isJsxElement(node) || node.openingElement.tagName.getText() !== "Show") return;
+          // Only `when`: `fallback` and the children are never rendered together.
+          const when = node.openingElement.attributes.properties.find(
+            (attr) => ts.isJsxAttribute(attr) && attr.name.getText() === "when",
+          );
+          if (!when) return;
+          walk(when, (tested) => {
+            if (!ts.isPropertyAccessExpression(tested) || !jsxProps.has(tested.getText())) return;
+            for (const child of node.children) {
+              walk(child, (read) => {
+                if (!ts.isPropertyAccessExpression(read) || read.getText() !== tested.getText()) return;
+                findings.push({
+                  rule: "solid/jsx-prop-read-once",
+                  level: "error",
+                  file: relative(source.file),
+                  line: lineOf(source.ast, read.getStart()),
+                  message: `${read.getText()} is read twice, which creates the JSX and runs its effects twice; use {(value) => ...}`,
+                });
+              });
+            }
+          });
+        });
+      }
+      return findings;
+    },
+  },
+  {
     id: "solid/effect-listener-cleanup",
     level: "error",
     summary: "Listeners registered inside createEffect are removed by the cleanup the same effect returns",

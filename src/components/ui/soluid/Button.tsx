@@ -45,15 +45,19 @@ export function Button(props: ButtonProps & JSX.ButtonHTMLAttributes<HTMLButtonE
         <span class="so-button__spinner" aria-hidden="true" />
       </Show>
       <Show when={props.iconLeft}>
-        <span class="so-button__icon" aria-hidden="true">
-          {props.iconLeft}
-        </span>
+        {(icon) => (
+          <span class="so-button__icon" aria-hidden="true">
+            {icon()}
+          </span>
+        )}
       </Show>
       {props.children}
       <Show when={props.iconRight}>
-        <span class="so-button__icon" aria-hidden="true">
-          {props.iconRight}
-        </span>
+        {(icon) => (
+          <span class="so-button__icon" aria-hidden="true">
+            {icon()}
+          </span>
+        )}
       </Show>
     </button>
   );
