@@ -164,6 +164,8 @@ export type { DataTableColumn, DataTableProps, DataTableSort } from "./component
 // Feedback
 export { Alert } from "./components/ui/soluid/Alert";
 export type { AlertProps } from "./components/ui/soluid/Alert";
+export { ConfirmDialog, useConfirm } from "./components/ui/soluid/ConfirmDialog";
+export type { ConfirmDialogProps, ConfirmInput } from "./components/ui/soluid/ConfirmDialog";
 export { Dialog, DialogBody, DialogDescription, DialogFooter, DialogHeader } from "./components/ui/soluid/Dialog";
 export type {
   DialogBodyProps,

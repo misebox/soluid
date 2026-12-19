@@ -19,6 +19,7 @@ const POPUPS: Popup[] = [
   { name: "TimePicker", trigger: "[role=combobox]", panel: ".so-time-picker__list" },
   { name: "ColorPicker", trigger: "[role=combobox]", panel: ".so-color-picker__panel" },
   { name: "Dialog", trigger: "button", panel: "[role=dialog]" },
+  { name: "ConfirmDialog", trigger: "button", panel: "[role=dialog]" },
   { name: "Drawer", trigger: "button", panel: "[role=dialog]" },
   { name: "CommandPalette", trigger: "button", panel: "[role=dialog]" },
 ];

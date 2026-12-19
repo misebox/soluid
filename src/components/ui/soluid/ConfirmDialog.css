@@ -1,0 +1,10 @@
+/* The message is the whole body here, so it reads as body text. */
+.so-confirm-dialog .so-confirm-dialog__message {
+  margin: 0;
+  padding: var(--so-space-4) var(--so-space-5);
+  overflow-y: auto;
+  flex-shrink: 1;
+  color: var(--so-text);
+  font-size: var(--so-font-size-md);
+  white-space: pre-line;
+}

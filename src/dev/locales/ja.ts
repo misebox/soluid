@@ -223,6 +223,13 @@ export const ja: Record<string, string> = {
   "MultiSelectProps.error": "エラーメッセージ",
   "MultiSelectProps.hint": "ヒントテキスト",
 
+  // ConfirmDialogProps
+  "ConfirmDialogProps.size": "ダイアログの幅: sm, md, lg",
+  "ConfirmDialogProps.confirmLabel": "呼び出し側が指定しないときの、確定ボタンの文字",
+  "ConfirmDialogProps.cancelLabel": "呼び出し側が指定しないときの、取り消しボタンの文字",
+  "ConfirmDialogProps.class": "追加CSSクラス",
+  "ConfirmDialogProps.density": "コンポーネントの密度",
+
   // ContextMenuProps
   "ContextMenuProps.content": "MenuItem と MenuSeparator で構成するメニュー本体",
   "ContextMenuProps.label": "メニューのアクセシブルラベル",
@@ -908,6 +915,7 @@ export const ja: Record<string, string> = {
   "desc.Progress": "バリアントカラーによる完了率の視覚的インジケーター。",
   "desc.Spinner": "複数サイズのアニメーションローディングインジケーター。",
   "desc.Dialog": "ヘッダー、ボディ、フッター付きのモーダルオーバーレイ。",
+  "desc.ConfirmDialog": "useConfirm()フックの await confirm() で呼び出す確認ダイアログ。",
   "desc.Drawer": "画面端からスライドインするパネル（方向とサイズ設定可能）。",
   "desc.Toast": "useToast()フックで管理する一時通知ポップアップ。",
   "desc.Tabs": "切り替え可能なタブパネルによるコンテンツ整理。",

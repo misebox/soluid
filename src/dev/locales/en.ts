@@ -223,6 +223,13 @@ export const en: Record<string, string> = {
   "MultiSelectProps.error": "Error message",
   "MultiSelectProps.hint": "Hint text",
 
+  // ConfirmDialogProps
+  "ConfirmDialogProps.size": "Dialog width: sm, md, lg",
+  "ConfirmDialogProps.confirmLabel": "Text of the confirming button when the question brings none",
+  "ConfirmDialogProps.cancelLabel": "Text of the cancelling button when the question brings none",
+  "ConfirmDialogProps.class": "Additional CSS class",
+  "ConfirmDialogProps.density": "Component density",
+
   // ContextMenuProps
   "ContextMenuProps.content": "Menu body, composed from MenuItem and MenuSeparator",
   "ContextMenuProps.label": "Accessible label for the menu",
@@ -909,6 +916,7 @@ export const en: Record<string, string> = {
   "desc.Progress": "Visual indicator of completion percentage with variant colors.",
   "desc.Spinner": "Animated loading indicator in multiple sizes.",
   "desc.Dialog": "Modal overlay for focused interactions with header, body, footer.",
+  "desc.ConfirmDialog": "Confirmation asked with await confirm() from the useConfirm() hook.",
   "desc.Drawer": "Slide-in panel from the screen edge with configurable side and size.",
   "desc.Toast": "Temporary notification popup managed via useToast() hook.",
   "desc.Tabs": "Content organization with switchable tab panels.",

@@ -22,6 +22,7 @@ import { MultiSelect } from "../../components/ui/soluid/MultiSelect";
 import type { Command } from "../../components/ui/soluid/CommandPalette";
 import { CommandPalette } from "../../components/ui/soluid/CommandPalette";
 import { Container } from "../../components/ui/soluid/Container";
+import { ConfirmDialog, useConfirm } from "../../components/ui/soluid/ConfirmDialog";
 import { ContextMenu } from "../../components/ui/soluid/ContextMenu";
 import { DatePicker } from "../../components/ui/soluid/DatePicker";
 import type { DateRange } from "../../components/ui/soluid/DateRangePicker";
@@ -149,7 +150,7 @@ export const CATEGORIES = [
   {
     slug: "feedback",
     labelKey: "cat.feedback",
-    components: ["Alert", "Progress", "Spinner", "Dialog", "Drawer", "Toast"],
+    components: ["Alert", "Progress", "Spinner", "Dialog", "ConfirmDialog", "Drawer", "Toast"],
   },
   {
     slug: "navigation",
@@ -1167,6 +1168,33 @@ function DialogDemo(): JSX.Element {
   );
 }
 
+function ConfirmDialogDemo(): JSX.Element {
+  const confirm = useConfirm();
+  const [deleted, setDeleted] = createSignal<boolean>();
+  const ask = async () =>
+    setDeleted(
+      await confirm({
+        title: "Delete this file?",
+        message: "This cannot be undone.",
+        confirmLabel: "Delete",
+        variant: "danger",
+      }),
+    );
+  return (
+    <>
+      <HStack gap={3}>
+        <Button variant="danger" onClick={ask}>
+          Delete file
+        </Button>
+        <Text size="sm" tone="muted">
+          {deleted() === undefined ? "Not answered yet" : deleted() ? "Deleted" : "Kept"}
+        </Text>
+      </HStack>
+      <ConfirmDialog />
+    </>
+  );
+}
+
 function DrawerDemo(): JSX.Element {
   const [open, setOpen] = createSignal(false);
   return (
@@ -1447,6 +1475,7 @@ export const DEMOS: Record<string, () => JSX.Element> = {
   Progress: ProgressDemo,
   Spinner: SpinnerDemo,
   Dialog: DialogDemo,
+  ConfirmDialog: ConfirmDialogDemo,
   Drawer: DrawerDemo,
   Toast: ToastDemo,
   Tabs: TabsDemo,
