@@ -1,4 +1,4 @@
-import { createMemo, createSignal, For, Show } from "solid-js";
+import { createMemo, createSignal, For, onCleanup, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 
 import { Accordion, AccordionItem } from "../../components/ui/soluid/Accordion";
@@ -16,6 +16,8 @@ import { Checkbox } from "../../components/ui/soluid/Checkbox";
 import { CheckboxGroup } from "../../components/ui/soluid/CheckboxGroup";
 import { Calendar } from "../../components/ui/soluid/Calendar";
 import { Carousel } from "../../components/ui/soluid/Carousel";
+import type { ChatSide } from "../../components/ui/soluid/Chat";
+import { ChatInput, ChatMessage, ChatMessages } from "../../components/ui/soluid/Chat";
 import { Collapsible } from "../../components/ui/soluid/Collapsible";
 import { ColorPicker } from "../../components/ui/soluid/ColorPicker";
 import { Combobox } from "../../components/ui/soluid/Combobox";
@@ -145,6 +147,7 @@ export const CATEGORIES = [
       "Carousel",
       "Skeleton",
       "EmptyState",
+      "Chat",
       "Accordion",
       "Collapsible",
     ],
@@ -166,6 +169,7 @@ export const CATEGORIES = [
 export const SUB_COMPONENTS: Record<string, string[]> = {
   Stack: ["Stack", "HStack"],
   Card: ["Card", "CardHeader", "CardBody", "CardFooter"],
+  Chat: ["ChatMessages", "ChatMessage", "ChatInput"],
   Dialog: ["Dialog", "DialogHeader", "DialogDescription", "DialogBody", "DialogFooter"],
   Drawer: ["Drawer", "DrawerHeader", "DrawerBody", "DrawerFooter"],
   Tabs: ["Tabs", "TabList", "Tab", "TabPanel"],
@@ -1112,6 +1116,54 @@ function EmptyStateDemo(): JSX.Element {
   );
 }
 
+function ChatDemo(): JSX.Element {
+  const reply =
+    "The list stays at the newest text while you are at the end.\n\nScroll up while this is being written and it holds still; the arrow brings you back. Shift+Enter breaks a line, and the stop button ends the reply early.";
+  const [messages, setMessages] = createSignal<{ side: ChatSide; text: string }[]>([
+    { side: "received", text: "Hello! Ask me anything." },
+    { side: "sent", text: "How does the list scroll?" },
+    { side: "received", text: reply },
+  ]);
+  const [busy, setBusy] = createSignal(false);
+  let timer: ReturnType<typeof setInterval> | undefined;
+
+  const stop = () => {
+    clearInterval(timer);
+    setBusy(false);
+  };
+  onCleanup(() => clearInterval(timer));
+
+  const send = (text: string) => {
+    setMessages((list) => [...list, { side: "sent", text }, { side: "received", text: "" }]);
+    setBusy(true);
+    let length = 0;
+    timer = setInterval(() => {
+      length += 3;
+      setMessages((list) => [...list.slice(0, -1), { side: "received", text: reply.slice(0, length) }]);
+      if (length >= reply.length) stop();
+    }, 40);
+  };
+
+  return (
+    <Stack gap={3}>
+      <ChatMessages style={{ height: "280px" }}>
+        <For each={messages()} keyed={false}>
+          {(message, index) => (
+            <ChatMessage
+              side={message().side}
+              name={message().side === "sent" ? "You" : "Assistant"}
+              pending={busy() && index === messages().length - 1}
+            >
+              {message().text}
+            </ChatMessage>
+          )}
+        </For>
+      </ChatMessages>
+      <ChatInput placeholder="Write a message" onSend={send} busy={busy()} onStop={stop} />
+    </Stack>
+  );
+}
+
 function CollapsibleDemo(): JSX.Element {
   const [open, setOpen] = createSignal(false);
   return (
@@ -1524,6 +1576,7 @@ export const DEMOS: Record<string, () => JSX.Element> = {
   DescriptionList: DescriptionListDemo,
   Skeleton: SkeletonDemo,
   EmptyState: EmptyStateDemo,
+  Chat: ChatDemo,
   Accordion: AccordionDemo,
   Alert: AlertDemo,
   Progress: ProgressDemo,

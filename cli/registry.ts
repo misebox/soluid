@@ -260,6 +260,13 @@ export const registry: Record<string, RegistryEntry> = {
     dependencies: ["core"],
     description: "Empty data display with action",
   },
+  Chat: {
+    name: "Chat",
+    category: "components",
+    files: ["soluid/Chat.tsx", "soluid/Chat.css"],
+    dependencies: ["core"],
+    description: "Message list, messages and input for a conversation",
+  },
 
   // --- Feedback ---
   Dialog: {
