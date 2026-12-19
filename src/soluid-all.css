@@ -2,6 +2,7 @@
 @import "./components/ui/soluid/core/soluid.css";
 @import "./components/ui/soluid/Accordion.css";
 @import "./components/ui/soluid/Alert.css";
+@import "./components/ui/soluid/AppShell.css";
 @import "./components/ui/soluid/AspectRatio.css";
 @import "./components/ui/soluid/Avatar.css";
 @import "./components/ui/soluid/AvatarGroup.css";
@@ -12,12 +13,14 @@
 @import "./components/ui/soluid/Calendar.css";
 @import "./components/ui/soluid/Card.css";
 @import "./components/ui/soluid/Carousel.css";
+@import "./components/ui/soluid/Chat.css";
 @import "./components/ui/soluid/Checkbox.css";
 @import "./components/ui/soluid/CheckboxGroup.css";
 @import "./components/ui/soluid/Collapsible.css";
 @import "./components/ui/soluid/ColorPicker.css";
 @import "./components/ui/soluid/Combobox.css";
 @import "./components/ui/soluid/CommandPalette.css";
+@import "./components/ui/soluid/ConfirmDialog.css";
 @import "./components/ui/soluid/Container.css";
 @import "./components/ui/soluid/ContextMenu.css";
 @import "./components/ui/soluid/DataTable.css";
@@ -53,6 +56,7 @@
 @import "./components/ui/soluid/Slider.css";
 @import "./components/ui/soluid/Spacer.css";
 @import "./components/ui/soluid/Spinner.css";
+@import "./components/ui/soluid/Splitter.css";
 @import "./components/ui/soluid/Stack.css";
 @import "./components/ui/soluid/Stat.css";
 @import "./components/ui/soluid/Steps.css";

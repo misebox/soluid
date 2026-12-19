@@ -111,6 +111,103 @@
     ]
   },
   {
+    "name": "AppShellProps",
+    "description": "Page frame with a top bar and a collapsible sidebar",
+    "dependencies": [
+      "core"
+    ],
+    "props": [
+      {
+        "name": "header",
+        "type": "JSX.Element",
+        "optional": true
+      },
+      {
+        "name": "sidebar",
+        "type": "JSX.Element",
+        "optional": false
+      },
+      {
+        "name": "children",
+        "type": "JSX.Element",
+        "optional": false
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "optional": true
+      },
+      {
+        "name": "onOpenChange",
+        "type": "((open: boolean) => void)",
+        "optional": true
+      },
+      {
+        "name": "phoneOpen",
+        "type": "boolean",
+        "optional": true
+      },
+      {
+        "name": "onPhoneOpenChange",
+        "type": "((open: boolean) => void)",
+        "optional": true
+      },
+      {
+        "name": "sidebarWidth",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "mainAs",
+        "type": "\"main\" | \"div\"",
+        "optional": true,
+        "values": [
+          "\"main\"",
+          "\"div\""
+        ],
+        "default": "\"main\""
+      },
+      {
+        "name": "sidebarLabel",
+        "type": "string",
+        "optional": true,
+        "default": "\"Main\""
+      },
+      {
+        "name": "skipLabel",
+        "type": "string",
+        "optional": true,
+        "default": "\"Skip to content\""
+      },
+      {
+        "name": "toggleLabel",
+        "type": "string",
+        "optional": true,
+        "default": "\"Sidebar\""
+      },
+      {
+        "name": "closeLabel",
+        "type": "string",
+        "optional": true,
+        "default": "\"Close sidebar\""
+      },
+      {
+        "name": "class",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "density",
+        "type": "Density",
+        "optional": true,
+        "values": [
+          "\"normal\"",
+          "\"dense\""
+        ]
+      }
+    ]
+  },
+  {
     "name": "AspectRatioProps",
     "description": "Box that reserves a fixed width-to-height ratio",
     "dependencies": [
@@ -752,6 +849,179 @@
     ]
   },
   {
+    "name": "ChatInputProps",
+    "description": "",
+    "dependencies": [],
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "onInput",
+        "type": "((value: string) => void)",
+        "optional": true
+      },
+      {
+        "name": "onSend",
+        "type": "((value: string) => void)",
+        "optional": true
+      },
+      {
+        "name": "busy",
+        "type": "boolean",
+        "optional": true
+      },
+      {
+        "name": "onStop",
+        "type": "(() => void)",
+        "optional": true
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true
+      },
+      {
+        "name": "maxRows",
+        "type": "number",
+        "optional": true,
+        "default": "8"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "sendLabel",
+        "type": "string",
+        "optional": true,
+        "default": "\"Send\""
+      },
+      {
+        "name": "stopLabel",
+        "type": "string",
+        "optional": true,
+        "default": "\"Stop\""
+      },
+      {
+        "name": "class",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "density",
+        "type": "Density",
+        "optional": true,
+        "values": [
+          "\"normal\"",
+          "\"dense\""
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ChatMessageProps",
+    "description": "",
+    "dependencies": [],
+    "props": [
+      {
+        "name": "side",
+        "type": "ChatSide",
+        "optional": true,
+        "values": [
+          "\"sent\"",
+          "\"received\""
+        ],
+        "default": "\"received\""
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "avatar",
+        "type": "JSX.Element",
+        "optional": true
+      },
+      {
+        "name": "time",
+        "type": "JSX.Element",
+        "optional": true
+      },
+      {
+        "name": "pending",
+        "type": "boolean",
+        "optional": true
+      },
+      {
+        "name": "pendingLabel",
+        "type": "string",
+        "optional": true,
+        "default": "\"Writing\""
+      },
+      {
+        "name": "children",
+        "type": "JSX.Element",
+        "optional": true
+      },
+      {
+        "name": "class",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "density",
+        "type": "Density",
+        "optional": true,
+        "values": [
+          "\"normal\"",
+          "\"dense\""
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ChatMessagesProps",
+    "description": "",
+    "dependencies": [],
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "jumpLabel",
+        "type": "string",
+        "optional": true,
+        "default": "\"Jump to latest\""
+      },
+      {
+        "name": "children",
+        "type": "JSX.Element",
+        "optional": false
+      },
+      {
+        "name": "class",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "density",
+        "type": "Density",
+        "optional": true,
+        "values": [
+          "\"normal\"",
+          "\"dense\""
+        ]
+      }
+    ]
+  },
+  {
     "name": "CheckboxGroupProps",
     "description": "Checkbox group with shared state",
     "dependencies": [
@@ -1365,6 +1635,52 @@
       {
         "name": "filter",
         "type": "((command: Command, query: string) => boolean)",
+        "optional": true
+      },
+      {
+        "name": "class",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "density",
+        "type": "Density",
+        "optional": true,
+        "values": [
+          "\"normal\"",
+          "\"dense\""
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ConfirmDialogProps",
+    "description": "Confirmation asked with await confirm()",
+    "dependencies": [
+      "core",
+      "Button",
+      "Dialog"
+    ],
+    "props": [
+      {
+        "name": "size",
+        "type": "Size",
+        "optional": true,
+        "values": [
+          "\"sm\"",
+          "\"md\"",
+          "\"lg\""
+        ],
+        "default": "\"sm\""
+      },
+      {
+        "name": "confirmLabel",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "cancelLabel",
+        "type": "string",
         "optional": true
       },
       {
@@ -4306,6 +4622,85 @@
     ]
   },
   {
+    "name": "SplitterProps",
+    "description": "Two panes with a separator that drags to resize them",
+    "dependencies": [
+      "core"
+    ],
+    "props": [
+      {
+        "name": "first",
+        "type": "JSX.Element",
+        "optional": false
+      },
+      {
+        "name": "second",
+        "type": "JSX.Element",
+        "optional": false
+      },
+      {
+        "name": "orientation",
+        "type": "Orientation",
+        "optional": true,
+        "values": [
+          "\"horizontal\"",
+          "\"vertical\""
+        ],
+        "default": "\"horizontal\""
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "optional": true
+      },
+      {
+        "name": "defaultSize",
+        "type": "number",
+        "optional": true
+      },
+      {
+        "name": "onChange",
+        "type": "((size: number) => void)",
+        "optional": true
+      },
+      {
+        "name": "min",
+        "type": "number",
+        "optional": true
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "optional": true
+      },
+      {
+        "name": "step",
+        "type": "number",
+        "optional": true
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "optional": true,
+        "default": "\"Resize panes\""
+      },
+      {
+        "name": "class",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "density",
+        "type": "Density",
+        "optional": true,
+        "values": [
+          "\"normal\"",
+          "\"dense\""
+        ]
+      }
+    ]
+  },
+  {
     "name": "StackProps",
     "description": "Vertical flex layout with gap",
     "dependencies": [
@@ -5082,9 +5477,9 @@
         "type": "TextJSX.Element",
         "optional": true,
         "values": [
+          "\"div\"",
           "\"p\"",
           "\"span\"",
-          "\"div\"",
           "\"small\"",
           "\"label\""
         ],

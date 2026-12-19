@@ -31,7 +31,8 @@ export function ChatMessages(props: ChatMessagesProps & Omit<JSX.HTMLAttributes<
   let lastTop = 0;
 
   function toEnd(behavior: ScrollBehavior): void {
-    viewport?.scrollTo({ top: viewport.scrollHeight, behavior });
+    // Optional, because jsdom has no scrollTo and a caller's tests run there.
+    viewport?.scrollTo?.({ top: viewport.scrollHeight, behavior });
   }
 
   function handleScroll(): void {
