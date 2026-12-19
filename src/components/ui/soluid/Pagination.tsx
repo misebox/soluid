@@ -97,7 +97,7 @@ export function Pagination(props: PaginationProps & Omit<JSX.HTMLAttributes<HTML
         onClick={() => props.onChange(props.page - 1)}
         aria-label={props.previousLabel ?? "Previous page"}
       >
-        {props.previousLabel ?? "Prev"}
+        {props.previousLabel ?? "Previous"}
       </button>
 
       <Show
