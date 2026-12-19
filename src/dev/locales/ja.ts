@@ -19,6 +19,24 @@ export const ja: Record<string, string> = {
   "AlertProps.class": "追加CSSクラス",
   "AlertProps.density": "コンポーネントの密度",
 
+  // AppShellProps
+  "AppShellProps.header": "上部のバーの内容。サイドバーを開閉するボタンの後に並ぶ",
+  "AppShellProps.sidebar": "サイドバーの内容。nav 要素の中に入る",
+  "AppShellProps.children": "ページの内容",
+  "AppShellProps.open": "サイドバーをページの横に表示するかどうか。省略すると部品が状態を持ち、開いた状態で始まる",
+  "AppShellProps.onOpenChange": "ボタンでページの横のサイドバーを開閉したときのコールバック",
+  "AppShellProps.phoneOpen":
+    "768px 以下の幅で、サイドバーをページに重ねて開くかどうか。省略すると部品が状態を持ち、閉じた状態で始まる",
+  "AppShellProps.onPhoneOpenChange": "ページに重ねたサイドバーを開閉したときのコールバック",
+  "AppShellProps.sidebarWidth": "サイドバーの幅 (CSS の長さ)",
+  "AppShellProps.mainAs": "ページの内容を囲む要素。外側に main があるページでは div にする",
+  "AppShellProps.sidebarLabel": "サイドバーのナビゲーションのアクセシブルラベル",
+  "AppShellProps.skipLabel": "サイドバーを飛ばして本文へ移るリンクの文字",
+  "AppShellProps.toggleLabel": "サイドバーを開閉するボタンのアクセシブルラベル",
+  "AppShellProps.closeLabel": "スマホの幅で表示する閉じるボタンのアクセシブルラベル",
+  "AppShellProps.class": "追加のCSSクラス",
+  "AppShellProps.density": "コンポーネントの密度",
+
   // AspectRatioProps
   "AspectRatioProps.ratio": "幅÷高さの比率 (例: 16 / 9)",
   "AspectRatioProps.children": "確保された領域いっぱいに広がるコンテンツ",
@@ -873,6 +891,7 @@ export const ja: Record<string, string> = {
   "desc.Stack": "要素を均等な間隔で積み重ねる垂直/水平フレックスコンテナ。",
   "desc.Grid": "固定カラム数または自動折り返しのレスポンシブカラムを持つ CSS グリッド。",
   "desc.Container": "最大幅を制限して中央寄せするページラッパー。",
+  "desc.AppShell": "上部のバーとサイドバーを持つページの枠。スマホの幅ではサイドバーがページに重なって開く。",
   "desc.AspectRatio": "コンテンツに対して縦横比を固定する箱。",
   "desc.ButtonGroup": "隣接するボタンを1つの視覚的なまとまりに結合。",
   "desc.Heading": "見出しレベルと見た目のサイズを独立して指定できる h1〜h6。",

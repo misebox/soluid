@@ -3,6 +3,7 @@ import type { JSX } from "@solidjs/web";
 
 import { Accordion, AccordionItem } from "../../components/ui/soluid/Accordion";
 import { Alert } from "../../components/ui/soluid/Alert";
+import { AppShell } from "../../components/ui/soluid/AppShell";
 import { AspectRatio } from "../../components/ui/soluid/AspectRatio";
 import { Avatar } from "../../components/ui/soluid/Avatar";
 import { AvatarGroup } from "../../components/ui/soluid/AvatarGroup";
@@ -81,7 +82,7 @@ export const CATEGORIES = [
   {
     slug: "layout",
     labelKey: "cat.layout",
-    components: ["Stack", "Grid", "Container", "AspectRatio", "Divider", "Spacer", "Splitter"],
+    components: ["Stack", "Grid", "Container", "AspectRatio", "Divider", "Spacer", "Splitter", "AppShell"],
   },
   {
     slug: "general",
@@ -220,6 +221,29 @@ function ContainerDemo(): JSX.Element {
         Centered, max-width “sm”, with horizontal padding.
       </Text>
     </Container>
+  );
+}
+
+function AppShellDemo(): JSX.Element {
+  return (
+    <AppShell
+      // The catalog page already has a main element.
+      mainAs="div"
+      class="demo-outline"
+      style={{ "min-height": "240px" }}
+      sidebarWidth="180px"
+      sidebarLabel="Demo navigation"
+      header={<Text weight="semibold">Acme</Text>}
+      sidebar={
+        <Stack gap={3}>
+          <Link href="#component-AppShell">Orders</Link>
+          <Link href="#component-AppShell">Customers</Link>
+          <Link href="#component-AppShell">Reports</Link>
+        </Stack>
+      }
+    >
+      <Text tone="muted">The button in the top bar opens and closes the sidebar.</Text>
+    </AppShell>
   );
 }
 
@@ -1446,6 +1470,7 @@ export const DEMOS: Record<string, () => JSX.Element> = {
   Stack: StackDemo,
   Grid: GridDemo,
   Container: ContainerDemo,
+  AppShell: AppShellDemo,
   AspectRatio: AspectRatioDemo,
   Divider: DividerDemo,
   Spacer: SpacerDemo,

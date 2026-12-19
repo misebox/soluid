@@ -100,6 +100,13 @@ export const registry: Record<string, RegistryEntry> = {
     dependencies: ["core"],
     description: "Two panes with a separator that drags to resize them",
   },
+  AppShell: {
+    name: "AppShell",
+    category: "components",
+    files: ["soluid/AppShell.tsx", "soluid/AppShell.css"],
+    dependencies: ["core"],
+    description: "Page frame with a top bar and a collapsible sidebar",
+  },
 
   // --- General ---
   Button: {
