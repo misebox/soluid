@@ -93,6 +93,13 @@ export const registry: Record<string, RegistryEntry> = {
     dependencies: ["core"],
     description: "Box that reserves a fixed width-to-height ratio",
   },
+  AppShell: {
+    name: "AppShell",
+    category: "components",
+    files: ["soluid/AppShell.tsx", "soluid/AppShell.css"],
+    dependencies: ["core"],
+    description: "Page frame with a top bar and a collapsible sidebar",
+  },
 
   // --- General ---
   Button: {

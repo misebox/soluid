@@ -19,6 +19,25 @@ export const en: Record<string, string> = {
   "AlertProps.class": "Additional CSS class",
   "AlertProps.density": "Component density",
 
+  // AppShellProps
+  "AppShellProps.header": "Content of the top bar, after the button that opens and closes the sidebar",
+  "AppShellProps.sidebar": "Content of the sidebar, inside a nav element",
+  "AppShellProps.children": "Page content",
+  "AppShellProps.open":
+    "Whether the sidebar is shown beside the page; omit it and the shell keeps its own state, starting open",
+  "AppShellProps.onOpenChange": "Callback when the button shows or hides the sidebar beside the page",
+  "AppShellProps.phoneOpen":
+    "Whether the sidebar is open over the page at 768px and below; omit it and the shell keeps its own state, starting closed",
+  "AppShellProps.onPhoneOpenChange": "Callback when the sidebar opens or closes over the page",
+  "AppShellProps.sidebarWidth": "Width of the sidebar as a CSS length",
+  "AppShellProps.mainAs": "Element around the page content; div when the page already has a main around the shell",
+  "AppShellProps.sidebarLabel": "Accessible label for the sidebar navigation",
+  "AppShellProps.skipLabel": "Text of the link that moves focus past the sidebar",
+  "AppShellProps.toggleLabel": "Accessible label for the button that opens and closes the sidebar",
+  "AppShellProps.closeLabel": "Accessible label for the close button shown on a phone",
+  "AppShellProps.class": "Additional CSS class",
+  "AppShellProps.density": "Component density",
+
   // AspectRatioProps
   "AspectRatioProps.ratio": "Width divided by height, e.g. 16 / 9",
   "AspectRatioProps.children": "Content stretched to fill the reserved box",
@@ -852,6 +871,7 @@ export const en: Record<string, string> = {
   "desc.Stack": "Vertical/horizontal flex container for stacking elements with consistent spacing.",
   "desc.Grid": "CSS grid with a fixed column count or auto-fitting responsive columns.",
   "desc.Container": "Centered page wrapper constrained to a maximum width.",
+  "desc.AppShell": "Page frame with a top bar and a sidebar that opens over the page on a phone.",
   "desc.AspectRatio": "Box that reserves a fixed width-to-height ratio for its content.",
   "desc.ButtonGroup": "Joins adjacent buttons into a single visual unit.",
   "desc.Heading": "h1-h6 heading whose visual size is independent of its outline level.",

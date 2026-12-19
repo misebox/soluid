@@ -36,6 +36,8 @@ export { createToggle } from "./components/ui/soluid/core/createToggle";
 export type { ToggleOptions, ToggleReturn } from "./components/ui/soluid/core/createToggle";
 
 // Layout
+export { AppShell } from "./components/ui/soluid/AppShell";
+export type { AppShellProps } from "./components/ui/soluid/AppShell";
 export { AspectRatio } from "./components/ui/soluid/AspectRatio";
 export type { AspectRatioProps } from "./components/ui/soluid/AspectRatio";
 export { Container } from "./components/ui/soluid/Container";
