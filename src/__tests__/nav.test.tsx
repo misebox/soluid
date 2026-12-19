@@ -154,7 +154,9 @@ it("Carousel does not revert the index when two moves land inside the sync windo
   Object.defineProperty(viewport, "clientWidth", { value: 100, configurable: true });
   Object.defineProperty(viewport, "scrollLeft", {
     get: () => scrollLeft,
-    set: (v: number) => (scrollLeft = v),
+    set: (v: number) => {
+      scrollLeft = v;
+    },
     configurable: true,
   });
   (viewport as { scrollTo?: unknown }).scrollTo = () => {};
