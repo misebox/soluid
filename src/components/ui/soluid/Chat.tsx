@@ -67,6 +67,8 @@ export function ChatMessages(props: ChatMessagesProps & Omit<JSX.HTMLAttributes<
     const messages = list;
     const additions = new MutationObserver((records) => {
       const added = new Set(records.flatMap((record) => [...record.addedNodes]));
+      // A message that only changed places is reported as removed and added.
+      for (const record of records) for (const node of record.removedNodes) added.delete(node);
       // Only those added at the end; older messages loaded above hold still.
       for (let el = messages.lastElementChild; el && added.has(el); el = el.previousElementSibling) {
         if (!el.classList.contains("so-chat-message--sent")) continue;
