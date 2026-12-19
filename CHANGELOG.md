@@ -16,6 +16,10 @@ This release needs CLI v0.4.0 or later.
 - `DataTable`: sortable columns, row selection with select all, a fixed header under `maxHeight`, and loading and empty states.
 - `DateRangePicker`: picks a start and an end day from one calendar, previewing the range before the second pick. `Calendar` takes `rangeStart` and `rangeEnd` to show a range.
 - `MultiSelect`: picks several options from a filtered list and shows them as removable tags.
+- `ConfirmDialog`: `await confirm({ title })` asks a question and resolves to true or false. One `ConfirmDialog` on the page shows every question, one at a time.
+- `AppShell`: a page frame with a header, a main area and a sidebar that collapses, and that opens over the page on a phone.
+- `Splitter`: two panes, side by side or stacked, with a separator that moves by mouse, touch and arrow keys.
+- `ChatMessages`, `ChatMessage` and `ChatInput`: a message list that follows new text until the reader scrolls up, and a growing input with a send and stop button. `sendKey` picks the key that sends.
 - `Popover` and `Menu` take `triggerVariant` and `triggerSize` to give their trigger the look of a `Button`. `Popover` takes `triggerLabel` for a trigger that is only an icon.
 
 #### Changed
@@ -225,7 +229,7 @@ This release needs CLI v0.4.0 or later.
 #### Added
 
 - Installs `core/createValue.ts`, and `core/createPopup.ts` for the components with a floating panel, which components-v0.4.0 needs.
-- Knows `DataTable`, `DateRangePicker` and `MultiSelect`.
+- Knows `DataTable`, `DateRangePicker`, `MultiSelect`, `ConfirmDialog`, `AppShell`, `Splitter` and `Chat`.
 
 #### Changed
 
