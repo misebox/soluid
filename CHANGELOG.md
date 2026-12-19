@@ -7,6 +7,30 @@ Components and the CLI are released separately, so they are listed separately.
 
 ## Components
 
+### components-v0.4.0 — 2026-12-20
+
+This release needs CLI v0.4.0 or later.
+
+#### Added
+
+- `DataTable`: sortable columns, row selection with select all, a fixed header under `maxHeight`, and loading and empty states.
+- `DateRangePicker`: picks a start and an end day from one calendar, previewing the range before the second pick. `Calendar` takes `rangeStart` and `rangeEnd` to show a range.
+- `MultiSelect`: picks several options from a filtered list and shows them as removable tags.
+- `Popover` and `Menu` take `triggerVariant` and `triggerSize` to give their trigger the look of a `Button`. `Popover` takes `triggerLabel` for a trigger that is only an icon.
+
+#### Changed
+
+- Form controls used without a `value` prop keep what is picked and submit it: `Combobox`, `DatePicker`, `TimePicker`, `ColorPicker`, `Calendar`, `CheckboxGroup`, `SearchField`, `Slider` and the `NumberInput` buttons. A control whose `value` is `undefined` keeps its own value; once a value is passed, the parent's value is shown.
+- Horizontal `Steps` are joined by a line that fills the space between them.
+- `Menu`, `Popover`, `ContextMenu`, `Combobox`, `TimePicker`, `DatePicker` and `ColorPicker` share their placement, outside-press and Escape handling in `core/createPopup.ts`.
+
+#### Fixed
+
+- JSX passed to `iconLeft` and `iconRight` of `Button`, `icon` and `action` of `EmptyState`, and `icon` of `Stat` was created twice.
+- Escape dismisses a `Tooltip` shown by hover, wherever the focus is.
+- Numbered `Pagination` wraps instead of overflowing a narrow parent.
+- The previous-page button of `Pagination` reads "Previous" instead of "Prev", so its text matches its accessible name.
+
 ### components-v0.3.0 — 2026-12-09
 
 #### Changed
@@ -195,6 +219,18 @@ Components and the CLI are released separately, so they are listed separately.
 - The default palette gives each theme its own colour bases. No single base can clear 4.5:1 on both white and `#0f172a`, so light and dark now differ, and solid fills carry dark text in dark mode. Contrast failures drop from 98 to 2 in light and from 245 to 2 in dark, the remainder being disabled controls, which WCAG exempts.
 
 ## CLI
+
+### v0.4.0 — 2026-12-20
+
+#### Added
+
+- Installs `core/createValue.ts`, and `core/createPopup.ts` for the components with a floating panel, which components-v0.4.0 needs.
+- Knows `DataTable`, `DateRangePicker` and `MultiSelect`.
+
+#### Changed
+
+- Needs Node 22 or later, as `tar` 8 does. `tar` 7 has known vulnerabilities that only version 8 fixes.
+- `Menu` and `Popover` depend on `Button`, for the trigger styles.
 
 ### v0.3.0 — 2026-12-09
 
