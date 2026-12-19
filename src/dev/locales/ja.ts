@@ -19,6 +19,24 @@ export const ja: Record<string, string> = {
   "AlertProps.class": "追加CSSクラス",
   "AlertProps.density": "コンポーネントの密度",
 
+  // AppShellProps
+  "AppShellProps.header": "上部のバーの内容。サイドバーを開閉するボタンの後に並ぶ",
+  "AppShellProps.sidebar": "サイドバーの内容。nav 要素の中に入る",
+  "AppShellProps.children": "ページの内容",
+  "AppShellProps.open": "サイドバーをページの横に表示するかどうか。省略すると部品が状態を持ち、開いた状態で始まる",
+  "AppShellProps.onOpenChange": "ボタンでページの横のサイドバーを開閉したときのコールバック",
+  "AppShellProps.phoneOpen":
+    "768px 以下の幅で、サイドバーをページに重ねて開くかどうか。省略すると部品が状態を持ち、閉じた状態で始まる",
+  "AppShellProps.onPhoneOpenChange": "ページに重ねたサイドバーを開閉したときのコールバック",
+  "AppShellProps.sidebarWidth": "サイドバーの幅 (CSS の長さ)",
+  "AppShellProps.mainAs": "ページの内容を囲む要素。外側に main があるページでは div にする",
+  "AppShellProps.sidebarLabel": "サイドバーのナビゲーションのアクセシブルラベル",
+  "AppShellProps.skipLabel": "サイドバーを飛ばして本文へ移るリンクの文字",
+  "AppShellProps.toggleLabel": "サイドバーを開閉するボタンのアクセシブルラベル",
+  "AppShellProps.closeLabel": "スマホの幅で表示する閉じるボタンのアクセシブルラベル",
+  "AppShellProps.class": "追加のCSSクラス",
+  "AppShellProps.density": "コンポーネントの密度",
+
   // AspectRatioProps
   "AspectRatioProps.ratio": "幅÷高さの比率 (例: 16 / 9)",
   "AspectRatioProps.children": "確保された領域いっぱいに広がるコンテンツ",
@@ -129,6 +147,41 @@ export const ja: Record<string, string> = {
   "CardProps.class": "追加CSSクラス",
   "CardProps.density": "コンポーネントの密度",
 
+  // ChatInputProps
+  "ChatInputProps.value": "入力欄のテキスト。省略すると部品が自分で持つ",
+  "ChatInputProps.onInput": "テキストが変わったときのコールバック",
+  "ChatInputProps.onSend":
+    '送信キーまたは送信ボタンで、テキストを渡して呼ばれるコールバック。その後、入力欄は空になり onInput("") が呼ばれる',
+  "ChatInputProps.sendKey":
+    "送信するキー。Enter、Ctrl+Enter か ⌘+Enter（mod+enter）、ボタンだけ（none）から選ぶ。Shift+Enter は常に改行",
+  "ChatInputProps.busy": "返答の途中。送信できず、送信ボタンが停止ボタンになる",
+  "ChatInputProps.onStop": "停止ボタンが押されたときのコールバック",
+  "ChatInputProps.disabled": "入力と送信を無効化",
+  "ChatInputProps.maxRows": "入力欄が広がる最大の行数。超えるとスクロールする",
+  "ChatInputProps.label": "入力欄のアクセシブルラベル",
+  "ChatInputProps.sendLabel": "送信ボタンのアクセシブルラベル",
+  "ChatInputProps.stopLabel": "停止ボタンのアクセシブルラベル",
+  "ChatInputProps.class": "追加CSSクラス",
+  "ChatInputProps.density": "コンポーネントの密度",
+
+  // ChatMessageProps
+  "ChatMessageProps.side": "sent は自分のメッセージ、received は相手のメッセージ",
+  "ChatMessageProps.name": "書いた人の名前",
+  "ChatMessageProps.avatar": "メッセージの横に置くアバター要素",
+  "ChatMessageProps.time": "メッセージの下に表示する時刻",
+  "ChatMessageProps.pending": "文章を書いている途中。スクリーンリーダーは書き終わるまで読み上げを待つ",
+  "ChatMessageProps.pendingLabel": "書いている途中の印のアクセシブルラベル",
+  "ChatMessageProps.children": "メッセージの内容。文字だけのときは改行を残す",
+  "ChatMessageProps.class": "追加CSSクラス",
+  "ChatMessageProps.density": "コンポーネントの密度",
+
+  // ChatMessagesProps
+  "ChatMessagesProps.label": "メッセージ一覧のアクセシブルラベル",
+  "ChatMessagesProps.jumpLabel": "最新のメッセージへ戻るボタンのアクセシブルラベル",
+  "ChatMessagesProps.children": "ChatMessage 要素（古い順）",
+  "ChatMessagesProps.class": "追加CSSクラス。高さはここか style で指定する",
+  "ChatMessagesProps.density": "コンポーネントの密度",
+
   // CheckboxGroupProps
   "CheckboxGroupProps.value": "選択中の値の配列",
   "CheckboxGroupProps.onChange": "選択変更時のコールバック",
@@ -222,6 +275,13 @@ export const ja: Record<string, string> = {
   "MultiSelectProps.label": "フィールドラベル",
   "MultiSelectProps.error": "エラーメッセージ",
   "MultiSelectProps.hint": "ヒントテキスト",
+
+  // ConfirmDialogProps
+  "ConfirmDialogProps.size": "ダイアログの幅: sm, md, lg",
+  "ConfirmDialogProps.confirmLabel": "呼び出し側が指定しないときの、確定ボタンの文字",
+  "ConfirmDialogProps.cancelLabel": "呼び出し側が指定しないときの、取り消しボタンの文字",
+  "ConfirmDialogProps.class": "追加CSSクラス",
+  "ConfirmDialogProps.density": "コンポーネントの密度",
 
   // ContextMenuProps
   "ContextMenuProps.content": "MenuItem と MenuSeparator で構成するメニュー本体",
@@ -590,6 +650,21 @@ export const ja: Record<string, string> = {
   "SpinnerProps.class": "追加CSSクラス",
   "SpinnerProps.density": "コンポーネントの密度",
 
+  // SplitterProps
+  "SplitterProps.first": "左または上のペインの内容",
+  "SplitterProps.second": "右または下のペインの内容",
+  "SplitterProps.orientation":
+    "horizontal は左右、vertical は上下に並べる。vertical は高さの指定が必要（既定: horizontal）",
+  "SplitterProps.size": "1 つ目のペインの割合 (%)",
+  "SplitterProps.defaultSize": "size を渡さないときの、1 つ目のペインの最初の割合（既定: 50）",
+  "SplitterProps.onChange": "1 つ目のペインの割合が変わったときのコールバック。ドラッグ中にも呼ばれる",
+  "SplitterProps.min": "1 つ目のペインの最小の割合 (%)（既定: 10）",
+  "SplitterProps.max": "1 つ目のペインの最大の割合 (%)（既定: 90）",
+  "SplitterProps.step": "矢印キー 1 回で動く量 (%)（既定: 5）",
+  "SplitterProps.label": "境目のアクセシブルラベル",
+  "SplitterProps.class": "追加CSSクラス",
+  "SplitterProps.density": "コンポーネントの密度",
+
   // StackProps
   "StackProps.gap": "間隔レベル (1-6)",
   "StackProps.align": "交差軸の配置",
@@ -851,6 +926,7 @@ export const ja: Record<string, string> = {
   "desc.Stack": "要素を均等な間隔で積み重ねる垂直/水平フレックスコンテナ。",
   "desc.Grid": "固定カラム数または自動折り返しのレスポンシブカラムを持つ CSS グリッド。",
   "desc.Container": "最大幅を制限して中央寄せするページラッパー。",
+  "desc.AppShell": "上部のバーとサイドバーを持つページの枠。スマホの幅ではサイドバーがページに重なって開く。",
   "desc.AspectRatio": "コンテンツに対して縦横比を固定する箱。",
   "desc.ButtonGroup": "隣接するボタンを1つの視覚的なまとまりに結合。",
   "desc.Heading": "見出しレベルと見た目のサイズを独立して指定できる h1〜h6。",
@@ -881,6 +957,7 @@ export const ja: Record<string, string> = {
   "desc.Carousel": "矢印とドット付きのスクロールスナップ式スライド。",
   "desc.Divider": "コンテンツ間の視覚的な区切り線。",
   "desc.Spacer": "フレックスコンテナ内の余白を埋める伸縮スペース。",
+  "desc.Splitter": "境目のドラッグか矢印キーで大きさを変えられる 2 つのペイン。",
   "desc.Button": "バリアント、サイズ、ローディング、無効状態を持つクリック可能なボタン。",
   "desc.IconButton": "アクセシブルラベル付きのアイコンのみのコンパクトなボタン。",
   "desc.Badge": "ステータスやカテゴリ表示用の小さなカラーラベル。",
@@ -903,11 +980,13 @@ export const ja: Record<string, string> = {
   "desc.DescriptionList": "定義リストレイアウトのキー・バリュー表示。",
   "desc.Skeleton": "ローディング状態用のプレースホルダーアニメーション (text, circle, rect)。",
   "desc.EmptyState": "データがない時に表示されるメッセージ（アクション付き可）。",
+  "desc.Chat": "新しい文章に合わせて動くメッセージ一覧、吹き出し、Enter で送信する入力欄。",
   "desc.Accordion": "開閉・無効状態を持つ折りたたみコンテンツセクション。",
   "desc.Alert": "バリアントと閉じるボタン付きのコンテキストフィードバックメッセージ。",
   "desc.Progress": "バリアントカラーによる完了率の視覚的インジケーター。",
   "desc.Spinner": "複数サイズのアニメーションローディングインジケーター。",
   "desc.Dialog": "ヘッダー、ボディ、フッター付きのモーダルオーバーレイ。",
+  "desc.ConfirmDialog": "useConfirm()フックの await confirm() で呼び出す確認ダイアログ。",
   "desc.Drawer": "画面端からスライドインするパネル（方向とサイズ設定可能）。",
   "desc.Toast": "useToast()フックで管理する一時通知ポップアップ。",
   "desc.Tabs": "切り替え可能なタブパネルによるコンテンツ整理。",
@@ -929,6 +1008,9 @@ export const ja: Record<string, string> = {
   "apiDesc.CardFooterProps": "",
   "apiDesc.CardHeaderProps": "",
   "apiDesc.CardProps": "ヘッダー/ボディ/フッター付きカード",
+  "apiDesc.ChatInputProps": "送信と停止のボタンを持つ、行数に合わせて広がる入力欄",
+  "apiDesc.ChatMessageProps": "1 件のメッセージ",
+  "apiDesc.ChatMessagesProps": "最新のメッセージに合わせて動く一覧",
   "apiDesc.CheckboxGroupProps": "共有ステートのチェックボックスグループ",
   "apiDesc.CheckboxProps": "不確定状態対応チェックボックス",
   "apiDesc.DescriptionListProps": "キー・バリュー表示",

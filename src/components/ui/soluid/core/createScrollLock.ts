@@ -1,6 +1,5 @@
 import { createEffect } from "solid-js";
 import type { Accessor } from "solid-js";
-import { isServer } from "@solidjs/web";
 
 /**
  * Holds the page still while a modal overlay is open.
@@ -85,10 +84,12 @@ export function acquireScrollLock(): () => void {
   };
 }
 
-/** Locks the page scroll for as long as `isActive` is true. */
+/**
+ * Locks the page scroll for as long as `isActive` is true. The effect is also
+ * created on the server, where it never runs: skipping it there would shift the
+ * hydration keys of everything rendered after it.
+ */
 export function createScrollLock(isActive: Accessor<boolean>): void {
-  if (isServer) return;
-
   createEffect(isActive, (active) => {
     if (!active) return;
     return acquireScrollLock();

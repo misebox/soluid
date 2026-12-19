@@ -36,6 +36,8 @@ export { createToggle } from "./components/ui/soluid/core/createToggle";
 export type { ToggleOptions, ToggleReturn } from "./components/ui/soluid/core/createToggle";
 
 // Layout
+export { AppShell } from "./components/ui/soluid/AppShell";
+export type { AppShellProps } from "./components/ui/soluid/AppShell";
 export { AspectRatio } from "./components/ui/soluid/AspectRatio";
 export type { AspectRatioProps } from "./components/ui/soluid/AspectRatio";
 export { Container } from "./components/ui/soluid/Container";
@@ -48,6 +50,8 @@ export { HStack } from "./components/ui/soluid/HStack";
 export type { HStackProps } from "./components/ui/soluid/HStack";
 export { Spacer } from "./components/ui/soluid/Spacer";
 export type { SpacerProps } from "./components/ui/soluid/Spacer";
+export { Splitter } from "./components/ui/soluid/Splitter";
+export type { SplitterProps } from "./components/ui/soluid/Splitter";
 export { Stack } from "./components/ui/soluid/Stack";
 export type { StackProps } from "./components/ui/soluid/Stack";
 
@@ -142,6 +146,8 @@ export type {
   CardProps,
   CardVariant,
 } from "./components/ui/soluid/Card";
+export { ChatInput, ChatMessage, ChatMessages } from "./components/ui/soluid/Chat";
+export type { ChatInputProps, ChatMessageProps, ChatMessagesProps, ChatSide } from "./components/ui/soluid/Chat";
 export { Collapsible } from "./components/ui/soluid/Collapsible";
 export type { CollapsibleProps } from "./components/ui/soluid/Collapsible";
 export { DescriptionList } from "./components/ui/soluid/DescriptionList";
@@ -164,6 +170,8 @@ export type { DataTableColumn, DataTableProps, DataTableSort } from "./component
 // Feedback
 export { Alert } from "./components/ui/soluid/Alert";
 export type { AlertProps } from "./components/ui/soluid/Alert";
+export { ConfirmDialog, useConfirm } from "./components/ui/soluid/ConfirmDialog";
+export type { ConfirmDialogProps, ConfirmInput } from "./components/ui/soluid/ConfirmDialog";
 export { Dialog, DialogBody, DialogDescription, DialogFooter, DialogHeader } from "./components/ui/soluid/Dialog";
 export type {
   DialogBodyProps,

@@ -1,0 +1,195 @@
+.so-app-shell {
+  --so-app-shell-header-height: 3.5rem;
+  --so-app-shell-sidebar-width: 240px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--so-bg);
+  color: var(--so-text);
+}
+
+/* Off screen until the keyboard reaches it. */
+.so-app-shell__skip {
+  position: absolute;
+  top: var(--so-space-2);
+  left: var(--so-space-2);
+  z-index: 2;
+  padding: var(--so-space-2) var(--so-space-3);
+  border: 1px solid var(--so-border);
+  border-radius: var(--so-radius);
+  background-color: var(--so-bg);
+  color: var(--so-text);
+}
+
+.so-app-shell__skip:not(:focus) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.so-app-shell__header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--so-space-3);
+  min-height: var(--so-app-shell-header-height);
+  padding: var(--so-space-2) var(--so-space-4);
+  border-bottom: 1px solid var(--so-border);
+  background-color: var(--so-bg);
+}
+
+.so-app-shell__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--so-control-height-md);
+  height: var(--so-control-height-md);
+  padding: 0;
+  border: none;
+  border-radius: var(--so-radius);
+  background: none;
+  color: var(--so-text);
+  font-family: inherit;
+  font-size: var(--so-font-size-lg);
+  cursor: pointer;
+}
+
+.so-app-shell__button:hover {
+  background-color: var(--so-color-neutral-subtle);
+}
+
+.so-app-shell__body {
+  display: flex;
+  flex: 1;
+}
+
+.so-app-shell__main {
+  flex: 1;
+  min-width: 0;
+  padding: var(--so-space-4);
+}
+
+/* Focus is put here by the skip link, not by the keyboard. */
+.so-app-shell__main:focus {
+  outline: none;
+}
+
+/* --- Sidebar beside the page --- */
+
+@media (min-width: 768.02px) {
+  .so-app-shell__sidebar {
+    flex: none;
+    width: var(--so-app-shell-sidebar-width);
+    border-right: 1px solid var(--so-border);
+  }
+
+  .so-app-shell__panel {
+    position: sticky;
+    top: var(--so-app-shell-header-height);
+    max-height: calc(100vh - var(--so-app-shell-header-height));
+    max-height: calc(100dvh - var(--so-app-shell-header-height));
+    padding: var(--so-space-4);
+    overflow-y: auto;
+  }
+
+  .so-app-shell__close,
+  .so-app-shell--collapsed .so-app-shell__sidebar {
+    display: none;
+  }
+}
+
+/* --- Sidebar over the page, on a phone --- */
+
+@media (max-width: 768px) {
+  .so-app-shell__sidebar {
+    display: none;
+  }
+
+  .so-app-shell--phone-open .so-app-shell__sidebar {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: var(--so-z-overlay);
+    background-color: rgba(0, 0, 0, 0.5);
+    animation: so-app-shell-backdrop-in 0.2s ease-out;
+  }
+
+  .so-app-shell__panel {
+    display: flex;
+    flex-direction: column;
+    width: var(--so-app-shell-sidebar-width);
+    max-width: 80vw;
+    height: 100%;
+    padding: var(--so-space-4);
+    overflow-y: auto;
+    /* Keeps a scroll that reaches the end from carrying on into the page behind. */
+    overscroll-behavior: contain;
+    background-color: var(--so-bg);
+    box-shadow: var(--so-shadow-lg);
+    animation: so-app-shell-slide-in 0.2s ease-out;
+  }
+
+  .so-app-shell__close {
+    align-self: flex-end;
+  }
+
+  .so-app-shell--phone-closing .so-app-shell__sidebar {
+    animation: so-app-shell-backdrop-out 0.2s ease-in forwards;
+  }
+
+  .so-app-shell--phone-closing .so-app-shell__panel {
+    animation: so-app-shell-slide-out 0.2s ease-in forwards;
+  }
+}
+
+@keyframes so-app-shell-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes so-app-shell-backdrop-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes so-app-shell-slide-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes so-app-shell-slide-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .so-app-shell .so-app-shell__sidebar,
+  .so-app-shell .so-app-shell__panel {
+    /* Near-zero rather than none, so animationend still hides the sidebar. */
+    animation-duration: 0.01ms;
+  }
+}

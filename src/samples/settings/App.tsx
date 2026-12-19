@@ -7,7 +7,7 @@ import { Button } from "../../components/ui/soluid/Button";
 import { Card, CardBody, CardFooter, CardHeader } from "../../components/ui/soluid/Card";
 import { Checkbox } from "../../components/ui/soluid/Checkbox";
 import { CheckboxGroup } from "../../components/ui/soluid/CheckboxGroup";
-import { Dialog, DialogBody, DialogFooter, DialogHeader } from "../../components/ui/soluid/Dialog";
+import { ConfirmDialog, useConfirm } from "../../components/ui/soluid/ConfirmDialog";
 import { Divider } from "../../components/ui/soluid/Divider";
 import { FileUpload } from "../../components/ui/soluid/FileUpload";
 import { FormField } from "../../components/ui/soluid/FormField";
@@ -39,8 +39,8 @@ const ACCESSIBILITY_OPTIONS = [
 
 export function SettingsApp() {
   const [tab, setTab] = createSignal("profile");
-  const [confirmOpen, setConfirmOpen] = createSignal(false);
   const toast = useToast();
+  const confirm = useConfirm();
 
   const [name, setName] = createSignal("山田太郎");
   const [email, setEmail] = createSignal("yamada@example.com");
@@ -68,8 +68,14 @@ export function SettingsApp() {
     toast.add({ message: "設定を保存しました", variant: "success" });
   }
 
-  function handleDeleteAccount() {
-    setConfirmOpen(false);
+  async function handleDeleteAccount() {
+    const confirmed = await confirm({
+      title: "アカウント削除の確認",
+      message: "本当にアカウントを削除しますか？この操作は取り消すことができません。すべてのデータが永久に失われます。",
+      confirmLabel: "削除する",
+      variant: "danger",
+    });
+    if (!confirmed) return;
     toast.add({ message: "アカウント削除をリクエストしました", variant: "danger" });
   }
 
@@ -358,30 +364,14 @@ export function SettingsApp() {
               アカウントを削除すると、すべてのデータが失われます。この操作は取り消せません。
             </Alert>
 
-            <Button variant="danger" onClick={() => setConfirmOpen(true)}>
+            <Button variant="danger" onClick={handleDeleteAccount}>
               アカウントを削除
             </Button>
           </Stack>
         </TabPanel>
       </Tabs>
 
-      <Dialog open={confirmOpen()} onClose={() => setConfirmOpen(false)} size="sm">
-        <DialogHeader>アカウント削除の確認</DialogHeader>
-        <DialogBody>
-          本当にアカウントを削除しますか？この操作は取り消すことができません。 すべてのデータが永久に失われます。
-        </DialogBody>
-        <DialogFooter>
-          <HStack gap={2}>
-            <Spacer />
-            <Button variant="neutral" onClick={() => setConfirmOpen(false)}>
-              キャンセル
-            </Button>
-            <Button variant="danger" onClick={handleDeleteAccount}>
-              削除する
-            </Button>
-          </HStack>
-        </DialogFooter>
-      </Dialog>
+      <ConfirmDialog cancelLabel="キャンセル" />
     </div>
   );
 }

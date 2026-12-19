@@ -19,6 +19,25 @@ export const en: Record<string, string> = {
   "AlertProps.class": "Additional CSS class",
   "AlertProps.density": "Component density",
 
+  // AppShellProps
+  "AppShellProps.header": "Content of the top bar, after the button that opens and closes the sidebar",
+  "AppShellProps.sidebar": "Content of the sidebar, inside a nav element",
+  "AppShellProps.children": "Page content",
+  "AppShellProps.open":
+    "Whether the sidebar is shown beside the page; omit it and the shell keeps its own state, starting open",
+  "AppShellProps.onOpenChange": "Callback when the button shows or hides the sidebar beside the page",
+  "AppShellProps.phoneOpen":
+    "Whether the sidebar is open over the page at 768px and below; omit it and the shell keeps its own state, starting closed",
+  "AppShellProps.onPhoneOpenChange": "Callback when the sidebar opens or closes over the page",
+  "AppShellProps.sidebarWidth": "Width of the sidebar as a CSS length",
+  "AppShellProps.mainAs": "Element around the page content; div when the page already has a main around the shell",
+  "AppShellProps.sidebarLabel": "Accessible label for the sidebar navigation",
+  "AppShellProps.skipLabel": "Text of the link that moves focus past the sidebar",
+  "AppShellProps.toggleLabel": "Accessible label for the button that opens and closes the sidebar",
+  "AppShellProps.closeLabel": "Accessible label for the close button shown on a phone",
+  "AppShellProps.class": "Additional CSS class",
+  "AppShellProps.density": "Component density",
+
   // AspectRatioProps
   "AspectRatioProps.ratio": "Width divided by height, e.g. 16 / 9",
   "AspectRatioProps.children": "Content stretched to fill the reserved box",
@@ -129,6 +148,41 @@ export const en: Record<string, string> = {
   "CardProps.class": "Additional CSS class",
   "CardProps.density": "Component density",
 
+  // ChatInputProps
+  "ChatInputProps.value": "Text of the field; omit to let the field keep its own",
+  "ChatInputProps.onInput": "Callback when the text changes",
+  "ChatInputProps.onSend":
+    'Callback with the text on the send key or the send button; the field is then emptied, which calls onInput("")',
+  "ChatInputProps.sendKey":
+    "Key that sends: Enter, Ctrl+Enter or ⌘+Enter (mod+enter), or the button only (none). Shift+Enter always breaks the line",
+  "ChatInputProps.busy": "A reply is being written: nothing can be sent and the send button becomes a stop button",
+  "ChatInputProps.onStop": "Callback when the stop button is pressed",
+  "ChatInputProps.disabled": "Disable the field and sending",
+  "ChatInputProps.maxRows": "Rows the field grows to before it scrolls",
+  "ChatInputProps.label": "Accessible label for the field",
+  "ChatInputProps.sendLabel": "Accessible label for the send button",
+  "ChatInputProps.stopLabel": "Accessible label for the stop button",
+  "ChatInputProps.class": "Additional CSS class",
+  "ChatInputProps.density": "Component density",
+
+  // ChatMessageProps
+  "ChatMessageProps.side": "sent for the reader's own message, received for the others",
+  "ChatMessageProps.name": "Name of the writer",
+  "ChatMessageProps.avatar": "Avatar element beside the message",
+  "ChatMessageProps.time": "Time shown under the message",
+  "ChatMessageProps.pending": "The text is still being written; screen readers wait until it is done",
+  "ChatMessageProps.pendingLabel": "Accessible label for the writing indicator",
+  "ChatMessageProps.children": "Message content; plain text keeps its line breaks",
+  "ChatMessageProps.class": "Additional CSS class",
+  "ChatMessageProps.density": "Component density",
+
+  // ChatMessagesProps
+  "ChatMessagesProps.label": "Accessible label for the message list",
+  "ChatMessagesProps.jumpLabel": "Accessible label for the button that returns to the newest message",
+  "ChatMessagesProps.children": "ChatMessage elements, oldest first",
+  "ChatMessagesProps.class": "Additional CSS class; set the height here or with style",
+  "ChatMessagesProps.density": "Component density",
+
   // CheckboxGroupProps
   "CheckboxGroupProps.value": "Selected values array",
   "CheckboxGroupProps.onChange": "Callback when selection changes",
@@ -222,6 +276,13 @@ export const en: Record<string, string> = {
   "MultiSelectProps.label": "Field label",
   "MultiSelectProps.error": "Error message",
   "MultiSelectProps.hint": "Hint text",
+
+  // ConfirmDialogProps
+  "ConfirmDialogProps.size": "Dialog width: sm, md, lg",
+  "ConfirmDialogProps.confirmLabel": "Text of the confirming button when the question brings none",
+  "ConfirmDialogProps.cancelLabel": "Text of the cancelling button when the question brings none",
+  "ConfirmDialogProps.class": "Additional CSS class",
+  "ConfirmDialogProps.density": "Component density",
 
   // ContextMenuProps
   "ContextMenuProps.content": "Menu body, composed from MenuItem and MenuSeparator",
@@ -593,6 +654,21 @@ export const en: Record<string, string> = {
   "SpinnerProps.class": "Additional CSS class",
   "SpinnerProps.density": "Component density",
 
+  // SplitterProps
+  "SplitterProps.first": "Content of the left or upper pane",
+  "SplitterProps.second": "Content of the right or lower pane",
+  "SplitterProps.orientation":
+    "horizontal puts the panes side by side, vertical stacks them and needs a height (default: horizontal)",
+  "SplitterProps.size": "Share of the first pane in percent",
+  "SplitterProps.defaultSize": "Share of the first pane while size is not given (default: 50)",
+  "SplitterProps.onChange": "Callback with the new share of the first pane, during a drag as well",
+  "SplitterProps.min": "Smallest share of the first pane in percent (default: 10)",
+  "SplitterProps.max": "Largest share of the first pane in percent (default: 90)",
+  "SplitterProps.step": "Percent moved by one press of an arrow key (default: 5)",
+  "SplitterProps.label": "Accessible label for the separator",
+  "SplitterProps.class": "Additional CSS class",
+  "SplitterProps.density": "Component density",
+
   // StackProps
   "StackProps.gap": "Gap spacing level (1-6)",
   "StackProps.align": "Cross-axis alignment",
@@ -852,6 +928,7 @@ export const en: Record<string, string> = {
   "desc.Stack": "Vertical/horizontal flex container for stacking elements with consistent spacing.",
   "desc.Grid": "CSS grid with a fixed column count or auto-fitting responsive columns.",
   "desc.Container": "Centered page wrapper constrained to a maximum width.",
+  "desc.AppShell": "Page frame with a top bar and a sidebar that opens over the page on a phone.",
   "desc.AspectRatio": "Box that reserves a fixed width-to-height ratio for its content.",
   "desc.ButtonGroup": "Joins adjacent buttons into a single visual unit.",
   "desc.Heading": "h1-h6 heading whose visual size is independent of its outline level.",
@@ -882,6 +959,7 @@ export const en: Record<string, string> = {
   "desc.Carousel": "Scroll-snapping slides with arrows and dots.",
   "desc.Divider": "Visual separator line between content sections.",
   "desc.Spacer": "Flexible space that fills available room in flex containers.",
+  "desc.Splitter": "Two panes resized by dragging the separator between them, or with the arrow keys.",
   "desc.Button": "Clickable action trigger with variant, size, loading, and disabled states.",
   "desc.IconButton": "Compact button containing only an icon with an accessible label.",
   "desc.Badge": "Small colored label for status, category, or count display.",
@@ -904,11 +982,13 @@ export const en: Record<string, string> = {
   "desc.DescriptionList": "Key-value pair display in a definition list layout.",
   "desc.Skeleton": "Placeholder animation for loading states (text, circle, rect).",
   "desc.EmptyState": "Message displayed when no data is available, with optional action.",
+  "desc.Chat": "Message list that follows new text, message bubbles, and an input that sends on Enter.",
   "desc.Accordion": "Collapsible content sections with open/disabled states.",
   "desc.Alert": "Contextual feedback message with variant and optional dismiss.",
   "desc.Progress": "Visual indicator of completion percentage with variant colors.",
   "desc.Spinner": "Animated loading indicator in multiple sizes.",
   "desc.Dialog": "Modal overlay for focused interactions with header, body, footer.",
+  "desc.ConfirmDialog": "Confirmation asked with await confirm() from the useConfirm() hook.",
   "desc.Drawer": "Slide-in panel from the screen edge with configurable side and size.",
   "desc.Toast": "Temporary notification popup managed via useToast() hook.",
   "desc.Tabs": "Content organization with switchable tab panels.",
@@ -930,6 +1010,9 @@ export const en: Record<string, string> = {
   "apiDesc.CardFooterProps": "",
   "apiDesc.CardHeaderProps": "",
   "apiDesc.CardProps": "Content card with header/body/footer",
+  "apiDesc.ChatInputProps": "Growing text field with a send and stop button",
+  "apiDesc.ChatMessageProps": "One message",
+  "apiDesc.ChatMessagesProps": "Scrolling list that follows the newest message",
   "apiDesc.CheckboxGroupProps": "Checkbox group with shared state",
   "apiDesc.CheckboxProps": "Checkbox with indeterminate support",
   "apiDesc.DescriptionListProps": "Key-value display",

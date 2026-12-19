@@ -1,8 +1,9 @@
-import { createMemo, createSignal, For, Show } from "solid-js";
+import { createMemo, createSignal, For, onCleanup, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 
 import { Accordion, AccordionItem } from "../../components/ui/soluid/Accordion";
 import { Alert } from "../../components/ui/soluid/Alert";
+import { AppShell } from "../../components/ui/soluid/AppShell";
 import { AspectRatio } from "../../components/ui/soluid/AspectRatio";
 import { Avatar } from "../../components/ui/soluid/Avatar";
 import { AvatarGroup } from "../../components/ui/soluid/AvatarGroup";
@@ -15,6 +16,8 @@ import { Checkbox } from "../../components/ui/soluid/Checkbox";
 import { CheckboxGroup } from "../../components/ui/soluid/CheckboxGroup";
 import { Calendar } from "../../components/ui/soluid/Calendar";
 import { Carousel } from "../../components/ui/soluid/Carousel";
+import type { ChatSide } from "../../components/ui/soluid/Chat";
+import { ChatInput, ChatMessage, ChatMessages } from "../../components/ui/soluid/Chat";
 import { Collapsible } from "../../components/ui/soluid/Collapsible";
 import { ColorPicker } from "../../components/ui/soluid/ColorPicker";
 import { Combobox } from "../../components/ui/soluid/Combobox";
@@ -22,6 +25,7 @@ import { MultiSelect } from "../../components/ui/soluid/MultiSelect";
 import type { Command } from "../../components/ui/soluid/CommandPalette";
 import { CommandPalette } from "../../components/ui/soluid/CommandPalette";
 import { Container } from "../../components/ui/soluid/Container";
+import { ConfirmDialog, useConfirm } from "../../components/ui/soluid/ConfirmDialog";
 import { ContextMenu } from "../../components/ui/soluid/ContextMenu";
 import { DatePicker } from "../../components/ui/soluid/DatePicker";
 import type { DateRange } from "../../components/ui/soluid/DateRangePicker";
@@ -55,6 +59,7 @@ import { Skeleton } from "../../components/ui/soluid/Skeleton";
 import { Slider } from "../../components/ui/soluid/Slider";
 import { Spacer } from "../../components/ui/soluid/Spacer";
 import { Spinner } from "../../components/ui/soluid/Spinner";
+import { Splitter } from "../../components/ui/soluid/Splitter";
 import { Stack } from "../../components/ui/soluid/Stack";
 import { Stat } from "../../components/ui/soluid/Stat";
 import { Steps } from "../../components/ui/soluid/Steps";
@@ -79,7 +84,7 @@ export const CATEGORIES = [
   {
     slug: "layout",
     labelKey: "cat.layout",
-    components: ["Stack", "Grid", "Container", "AspectRatio", "Divider", "Spacer"],
+    components: ["Stack", "Grid", "Container", "AspectRatio", "Divider", "Spacer", "Splitter", "AppShell"],
   },
   {
     slug: "general",
@@ -142,6 +147,7 @@ export const CATEGORIES = [
       "Carousel",
       "Skeleton",
       "EmptyState",
+      "Chat",
       "Accordion",
       "Collapsible",
     ],
@@ -149,7 +155,7 @@ export const CATEGORIES = [
   {
     slug: "feedback",
     labelKey: "cat.feedback",
-    components: ["Alert", "Progress", "Spinner", "Dialog", "Drawer", "Toast"],
+    components: ["Alert", "Progress", "Spinner", "Dialog", "ConfirmDialog", "Drawer", "Toast"],
   },
   {
     slug: "navigation",
@@ -163,6 +169,7 @@ export const CATEGORIES = [
 export const SUB_COMPONENTS: Record<string, string[]> = {
   Stack: ["Stack", "HStack"],
   Card: ["Card", "CardHeader", "CardBody", "CardFooter"],
+  Chat: ["ChatMessages", "ChatMessage", "ChatInput"],
   Dialog: ["Dialog", "DialogHeader", "DialogDescription", "DialogBody", "DialogFooter"],
   Drawer: ["Drawer", "DrawerHeader", "DrawerBody", "DrawerFooter"],
   Tabs: ["Tabs", "TabList", "Tab", "TabPanel"],
@@ -221,6 +228,29 @@ function ContainerDemo(): JSX.Element {
   );
 }
 
+function AppShellDemo(): JSX.Element {
+  return (
+    <AppShell
+      // The catalog page already has a main element.
+      mainAs="div"
+      class="demo-outline"
+      style={{ "min-height": "240px" }}
+      sidebarWidth="180px"
+      sidebarLabel="Demo navigation"
+      header={<Text weight="semibold">Acme</Text>}
+      sidebar={
+        <Stack gap={3}>
+          <Link href="#component-AppShell">Orders</Link>
+          <Link href="#component-AppShell">Customers</Link>
+          <Link href="#component-AppShell">Reports</Link>
+        </Stack>
+      }
+    >
+      <Text tone="muted">The button in the top bar opens and closes the sidebar.</Text>
+    </AppShell>
+  );
+}
+
 function AspectRatioDemo(): JSX.Element {
   return (
     // Without align="start" the flex row stretches both boxes to the same
@@ -247,6 +277,33 @@ function SpacerDemo(): JSX.Element {
       <Spacer />
       <Badge variant="neutral">Right</Badge>
     </HStack>
+  );
+}
+
+function SplitterDemo(): JSX.Element {
+  return (
+    <Stack gap={4}>
+      <div style={{ height: "160px" }}>
+        <Splitter
+          label="Resize the list"
+          defaultSize={35}
+          min={20}
+          max={80}
+          first={<div class="demo-tile">List</div>}
+          second={<div class="demo-tile">Detail</div>}
+        />
+      </div>
+      <div style={{ height: "200px" }}>
+        <Splitter
+          label="Resize the editor"
+          orientation="vertical"
+          min={30}
+          max={70}
+          first={<div class="demo-tile">Editor</div>}
+          second={<div class="demo-tile">Output</div>}
+        />
+      </div>
+    </Stack>
   );
 }
 
@@ -1059,6 +1116,54 @@ function EmptyStateDemo(): JSX.Element {
   );
 }
 
+function ChatDemo(): JSX.Element {
+  const reply =
+    "The list stays at the newest text while you are at the end.\n\nScroll up while this is being written and it holds still; the arrow brings you back. Shift+Enter breaks a line, and the stop button ends the reply early.";
+  const [messages, setMessages] = createSignal<{ side: ChatSide; text: string }[]>([
+    { side: "received", text: "Hello! Ask me anything." },
+    { side: "sent", text: "How does the list scroll?" },
+    { side: "received", text: reply },
+  ]);
+  const [busy, setBusy] = createSignal(false);
+  let timer: ReturnType<typeof setInterval> | undefined;
+
+  const stop = () => {
+    clearInterval(timer);
+    setBusy(false);
+  };
+  onCleanup(() => clearInterval(timer));
+
+  const send = (text: string) => {
+    setMessages((list) => [...list, { side: "sent", text }, { side: "received", text: "" }]);
+    setBusy(true);
+    let length = 0;
+    timer = setInterval(() => {
+      length += 3;
+      setMessages((list) => [...list.slice(0, -1), { side: "received", text: reply.slice(0, length) }]);
+      if (length >= reply.length) stop();
+    }, 40);
+  };
+
+  return (
+    <Stack gap={3}>
+      <ChatMessages style={{ height: "280px" }}>
+        <For each={messages()} keyed={false}>
+          {(message, index) => (
+            <ChatMessage
+              side={message().side}
+              name={message().side === "sent" ? "You" : "Assistant"}
+              pending={busy() && index === messages().length - 1}
+            >
+              {message().text}
+            </ChatMessage>
+          )}
+        </For>
+      </ChatMessages>
+      <ChatInput placeholder="Write a message" onSend={send} busy={busy()} onStop={stop} />
+    </Stack>
+  );
+}
+
 function CollapsibleDemo(): JSX.Element {
   const [open, setOpen] = createSignal(false);
   return (
@@ -1163,6 +1268,33 @@ function DialogDemo(): JSX.Element {
           </HStack>
         </DialogFooter>
       </Dialog>
+    </>
+  );
+}
+
+function ConfirmDialogDemo(): JSX.Element {
+  const confirm = useConfirm();
+  const [deleted, setDeleted] = createSignal<boolean>();
+  const ask = async () =>
+    setDeleted(
+      await confirm({
+        title: "Delete this file?",
+        message: "This cannot be undone.",
+        confirmLabel: "Delete",
+        variant: "danger",
+      }),
+    );
+  return (
+    <>
+      <HStack gap={3}>
+        <Button variant="danger" onClick={ask}>
+          Delete file
+        </Button>
+        <Text size="sm" tone="muted">
+          {deleted() === undefined ? "Not answered yet" : deleted() ? "Deleted" : "Kept"}
+        </Text>
+      </HStack>
+      <ConfirmDialog />
     </>
   );
 }
@@ -1390,9 +1522,11 @@ export const DEMOS: Record<string, () => JSX.Element> = {
   Stack: StackDemo,
   Grid: GridDemo,
   Container: ContainerDemo,
+  AppShell: AppShellDemo,
   AspectRatio: AspectRatioDemo,
   Divider: DividerDemo,
   Spacer: SpacerDemo,
+  Splitter: SplitterDemo,
   Button: ButtonDemo,
   ButtonGroup: ButtonGroupDemo,
   IconButton: IconButtonDemo,
@@ -1442,11 +1576,13 @@ export const DEMOS: Record<string, () => JSX.Element> = {
   DescriptionList: DescriptionListDemo,
   Skeleton: SkeletonDemo,
   EmptyState: EmptyStateDemo,
+  Chat: ChatDemo,
   Accordion: AccordionDemo,
   Alert: AlertDemo,
   Progress: ProgressDemo,
   Spinner: SpinnerDemo,
   Dialog: DialogDemo,
+  ConfirmDialog: ConfirmDialogDemo,
   Drawer: DrawerDemo,
   Toast: ToastDemo,
   Tabs: TabsDemo,

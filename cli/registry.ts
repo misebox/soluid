@@ -93,6 +93,20 @@ export const registry: Record<string, RegistryEntry> = {
     dependencies: ["core"],
     description: "Box that reserves a fixed width-to-height ratio",
   },
+  Splitter: {
+    name: "Splitter",
+    category: "components",
+    files: ["soluid/Splitter.tsx", "soluid/Splitter.css"],
+    dependencies: ["core"],
+    description: "Two panes with a separator that drags to resize them",
+  },
+  AppShell: {
+    name: "AppShell",
+    category: "components",
+    files: ["soluid/AppShell.tsx", "soluid/AppShell.css"],
+    dependencies: ["core"],
+    description: "Page frame with a top bar and a collapsible sidebar",
+  },
 
   // --- General ---
   Button: {
@@ -246,6 +260,13 @@ export const registry: Record<string, RegistryEntry> = {
     dependencies: ["core"],
     description: "Empty data display with action",
   },
+  Chat: {
+    name: "Chat",
+    category: "components",
+    files: ["soluid/Chat.tsx", "soluid/Chat.css"],
+    dependencies: ["core"],
+    description: "Message list, messages and input for a conversation",
+  },
 
   // --- Feedback ---
   Dialog: {
@@ -254,6 +275,13 @@ export const registry: Record<string, RegistryEntry> = {
     files: ["soluid/Dialog.tsx", "soluid/Dialog.css"],
     dependencies: ["core"],
     description: "Modal dialog with focus trap",
+  },
+  ConfirmDialog: {
+    name: "ConfirmDialog",
+    category: "components",
+    files: ["soluid/ConfirmDialog.tsx", "soluid/ConfirmDialog.css"],
+    dependencies: ["core", "Button", "Dialog"],
+    description: "Confirmation asked with await confirm()",
   },
   Drawer: {
     name: "Drawer",
