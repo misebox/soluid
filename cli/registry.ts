@@ -255,6 +255,13 @@ export const registry: Record<string, RegistryEntry> = {
     dependencies: ["core"],
     description: "Modal dialog with focus trap",
   },
+  ConfirmDialog: {
+    name: "ConfirmDialog",
+    category: "components",
+    files: ["soluid/ConfirmDialog.tsx", "soluid/ConfirmDialog.css"],
+    dependencies: ["core", "Button", "Dialog"],
+    description: "Confirmation asked with await confirm()",
+  },
   Drawer: {
     name: "Drawer",
     category: "components",

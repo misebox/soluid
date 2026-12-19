@@ -5,8 +5,8 @@ import { Breadcrumb, BreadcrumbItem } from "../../components/ui/soluid/Breadcrum
 import { Button } from "../../components/ui/soluid/Button";
 import { Card, CardBody, CardHeader } from "../../components/ui/soluid/Card";
 import { Checkbox } from "../../components/ui/soluid/Checkbox";
+import { ConfirmDialog, useConfirm } from "../../components/ui/soluid/ConfirmDialog";
 import { ContextMenu } from "../../components/ui/soluid/ContextMenu";
-import { Dialog, DialogBody, DialogFooter, DialogHeader } from "../../components/ui/soluid/Dialog";
 import { Divider } from "../../components/ui/soluid/Divider";
 import { Drawer, DrawerHeader } from "../../components/ui/soluid/Drawer";
 import { EmptyState } from "../../components/ui/soluid/EmptyState";
@@ -139,7 +139,6 @@ export function MailApp() {
   const [mails, setMails] = createSignal(MAILS);
   const [selectedId, setSelectedId] = createSignal<string | null>(null);
   const [composeOpen, setComposeOpen] = createSignal(false);
-  const [deleteConfirm, setDeleteConfirm] = createSignal<string | null>(null);
   const [sending, setSending] = createSignal(false);
   const [page, setPage] = createSignal(1);
   const [selected, setSelected] = createSignal<Set<string>>(new Set());
@@ -151,6 +150,7 @@ export function MailApp() {
   const [folder, setFolder] = createSignal("inbox");
   const [expandedFolders, setExpandedFolders] = createSignal(["inbox"]);
   const toast = useToast();
+  const confirm = useConfirm();
 
   const unreadCount = createMemo(() => mails().filter((m) => !m.read).length);
   const visibleMails = createMemo(() => {
@@ -175,10 +175,16 @@ export function MailApp() {
     setMails((prev) => prev.map((m) => (m.id === id ? { ...m, read: true } : m)));
   }
 
-  function deleteMail(id: string) {
+  async function deleteMail(id: string) {
+    const confirmed = await confirm({
+      title: "メールの削除",
+      message: "このメールを削除しますか？この操作は取り消せません。",
+      confirmLabel: "削除",
+      variant: "danger",
+    });
+    if (!confirmed) return;
     setMails((prev) => prev.filter((m) => m.id !== id));
     if (selectedId() === id) setSelectedId(null);
-    setDeleteConfirm(null);
     toast.add({ message: "メールを削除しました", variant: "success" });
   }
 
@@ -426,7 +432,7 @@ export function MailApp() {
                       size="sm"
                       icon={<span>✕</span>}
                       aria-label="削除"
-                      onClick={() => setDeleteConfirm(mail().id)}
+                      onClick={() => deleteMail(mail().id)}
                     />
                   </Tooltip>
                 </HStack>
@@ -461,27 +467,7 @@ export function MailApp() {
         </div>
       </Drawer>
 
-      <Dialog open={deleteConfirm() !== null} onClose={() => setDeleteConfirm(null)} size="sm">
-        <DialogHeader>メールの削除</DialogHeader>
-        <DialogBody>このメールを削除しますか？この操作は取り消せません。</DialogBody>
-        <DialogFooter>
-          <HStack gap={2}>
-            <Spacer />
-            <Button variant="neutral" onClick={() => setDeleteConfirm(null)}>
-              キャンセル
-            </Button>
-            <Button
-              variant="danger"
-              onClick={() => {
-                const id = deleteConfirm();
-                if (id) deleteMail(id);
-              }}
-            >
-              削除
-            </Button>
-          </HStack>
-        </DialogFooter>
-      </Dialog>
+      <ConfirmDialog cancelLabel="キャンセル" />
 
       <Show when={sending()}>
         <div
