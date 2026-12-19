@@ -505,6 +505,14 @@ export const registry: Record<string, RegistryEntry> = {
     npmDependencies: ["@floating-ui/dom"],
     description: "Date field backed by a calendar popover",
   },
+  DateRangePicker: {
+    name: "DateRangePicker",
+    category: "components",
+    files: ["soluid/DateRangePicker.tsx", "soluid/DateRangePicker.css"],
+    dependencies: ["core", "popup", "FormField", "Calendar", "VisuallyHidden"],
+    npmDependencies: ["@floating-ui/dom"],
+    description: "Start and end date field backed by a calendar popover",
+  },
   TimePicker: {
     name: "TimePicker",
     category: "components",

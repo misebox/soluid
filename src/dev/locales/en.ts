@@ -93,6 +93,8 @@ export const en: Record<string, string> = {
   "CalendarProps.label": "Accessible label for the grid",
   "CalendarProps.previousLabel": "Accessible label for the previous-month button",
   "CalendarProps.nextLabel": "Accessible label for the next-month button",
+  "CalendarProps.rangeStart": "First day of a highlighted range as YYYY-MM-DD",
+  "CalendarProps.rangeEnd": "Last day of the range; while omitted, the hovered or focused day previews it",
   "CalendarProps.class": "Additional CSS class",
   "CalendarProps.density": "Component density",
 
@@ -255,6 +257,27 @@ export const en: Record<string, string> = {
   "DatePickerProps.label": "Field label",
   "DatePickerProps.error": "Error message",
   "DatePickerProps.hint": "Hint text",
+
+  // DateRangePickerControlProps
+  "DateRangePickerControlProps.value": "Selected range as [start, end], each YYYY-MM-DD",
+  "DateRangePickerControlProps.onChange": "Callback once both the start and the end day are chosen",
+  "DateRangePickerControlProps.min": "Earliest selectable day, inclusive",
+  "DateRangePickerControlProps.max": "Latest selectable day, inclusive",
+  "DateRangePickerControlProps.weekStartsOn": "First column of the week: 0 Sunday, 1 Monday",
+  "DateRangePickerControlProps.locale":
+    "BCP 47 tag for month and weekday names (default: the page's lang, else the browser's)",
+  "DateRangePickerControlProps.placeholder": "Text shown while nothing is selected",
+  "DateRangePickerControlProps.required": "Mark the field as required",
+  "DateRangePickerControlProps.id": "Id for the trigger; a FormField label points at it",
+  "DateRangePickerControlProps.name":
+    "Form field name; the days are submitted as <name>-start and <name>-end through visually hidden text inputs, so required validation applies",
+  "DateRangePickerControlProps.format": "Formats each day for the field",
+  "DateRangePickerControlProps.openLabel": "Accessible label for the calendar popover",
+
+  // DateRangePickerProps
+  "DateRangePickerProps.label": "Field label",
+  "DateRangePickerProps.error": "Error message",
+  "DateRangePickerProps.hint": "Hint text",
 
   // DescriptionListProps
   "DescriptionListProps.items": "Array of { term, description } pairs",
@@ -835,6 +858,7 @@ export const en: Record<string, string> = {
   "desc.ContextMenu": "Right-click menu anchored to the pointer position.",
   "desc.Calendar": "Month grid with full keyboard navigation.",
   "desc.DatePicker": "Date field backed by a calendar popover.",
+  "desc.DateRangePicker": "Start and end date field backed by a calendar popover.",
   "desc.TimePicker": "Time field backed by a stepped list of times.",
   "desc.ColorPicker": "Swatch palette with a hex field and the native picker.",
   "desc.CommandPalette": "Searchable command list in a modal overlay.",

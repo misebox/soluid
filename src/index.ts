@@ -90,6 +90,12 @@ export { CheckboxGroup } from "./components/ui/soluid/CheckboxGroup";
 export type { CheckboxGroupProps } from "./components/ui/soluid/CheckboxGroup";
 export { DatePicker, DatePickerControl } from "./components/ui/soluid/DatePicker";
 export type { DatePickerControlProps, DatePickerProps } from "./components/ui/soluid/DatePicker";
+export { DateRangePicker, DateRangePickerControl } from "./components/ui/soluid/DateRangePicker";
+export type {
+  DateRange,
+  DateRangePickerControlProps,
+  DateRangePickerProps,
+} from "./components/ui/soluid/DateRangePicker";
 export { FileUpload } from "./components/ui/soluid/FileUpload";
 export type { FileUploadProps } from "./components/ui/soluid/FileUpload";
 export { FormField } from "./components/ui/soluid/FormField";

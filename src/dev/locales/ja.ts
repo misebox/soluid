@@ -93,6 +93,8 @@ export const ja: Record<string, string> = {
   "CalendarProps.label": "グリッドのアクセシブルラベル",
   "CalendarProps.previousLabel": "前月ボタンのアクセシブルラベル",
   "CalendarProps.nextLabel": "翌月ボタンのアクセシブルラベル",
+  "CalendarProps.rangeStart": "強調表示する期間の最初の日 (YYYY-MM-DD)",
+  "CalendarProps.rangeEnd": "期間の最後の日。省略中はポインターを重ねた日かフォーカス中の日までを仮に表示する",
   "CalendarProps.class": "追加のCSSクラス",
   "CalendarProps.density": "コンポーネントの密度",
 
@@ -254,6 +256,26 @@ export const ja: Record<string, string> = {
   "DatePickerProps.label": "フィールドラベル",
   "DatePickerProps.error": "エラーメッセージ",
   "DatePickerProps.hint": "ヒントテキスト",
+
+  // DateRangePickerControlProps
+  "DateRangePickerControlProps.value": "選択中の期間 [開始日, 終了日]（各 YYYY-MM-DD）",
+  "DateRangePickerControlProps.onChange": "開始日と終了日の両方が選択されたときのコールバック",
+  "DateRangePickerControlProps.min": "選択可能な最も古い日（含む）",
+  "DateRangePickerControlProps.max": "選択可能な最も新しい日（含む）",
+  "DateRangePickerControlProps.weekStartsOn": "週の先頭列: 0 日曜、1 月曜",
+  "DateRangePickerControlProps.locale": "月名・曜日名に使う BCP 47 タグ（既定: ページの lang、なければブラウザの言語）",
+  "DateRangePickerControlProps.placeholder": "未選択時に表示するテキスト",
+  "DateRangePickerControlProps.required": "入力を必須にする",
+  "DateRangePickerControlProps.id": "トリガーの id。FormField のラベルはこれを指す",
+  "DateRangePickerControlProps.name":
+    "フォーム送信時の name。日付は <name>-start と <name>-end の視覚的に隠したテキスト入力で送られ、required の検証対象になる",
+  "DateRangePickerControlProps.format": "フィールド表示用に各日付を整形する関数",
+  "DateRangePickerControlProps.openLabel": "カレンダーポップオーバーのアクセシブルラベル",
+
+  // DateRangePickerProps
+  "DateRangePickerProps.label": "フィールドラベル",
+  "DateRangePickerProps.error": "エラーメッセージ",
+  "DateRangePickerProps.hint": "ヒントテキスト",
 
   // DescriptionListProps
   "DescriptionListProps.items": "{ term, description } ペアの配列",
@@ -835,6 +857,7 @@ export const ja: Record<string, string> = {
   "desc.ContextMenu": "ポインタ位置に表示される右クリックメニュー。",
   "desc.Calendar": "キーボード操作に完全対応した月グリッド。",
   "desc.DatePicker": "カレンダーのポップオーバーを持つ日付フィールド。",
+  "desc.DateRangePicker": "カレンダーのポップオーバーで開始日と終了日を選ぶフィールド。",
   "desc.TimePicker": "一定刻みの時刻リストを持つ時刻フィールド。",
   "desc.ColorPicker": "HEX入力とネイティブピッカーを備えた色見本パレット。",
   "desc.CommandPalette": "モーダル上で検索できるコマンド一覧。",

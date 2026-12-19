@@ -120,6 +120,12 @@
   font-weight: 600;
 }
 
+.so-calendar__day--in-range,
+.so-calendar__day--in-range:hover:not(:disabled) {
+  background-color: var(--so-color-primary-subtle);
+  color: var(--so-color-primary-subtle-fg);
+}
+
 .so-calendar__day:disabled {
   opacity: var(--so-disabled-opacity);
   cursor: not-allowed;

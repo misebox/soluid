@@ -568,6 +568,16 @@
         "default": "\"Next month\""
       },
       {
+        "name": "rangeStart",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "rangeEnd",
+        "type": "string",
+        "optional": true
+      },
+      {
         "name": "class",
         "type": "string",
         "optional": true
@@ -1651,6 +1661,231 @@
         "type": "string",
         "optional": true,
         "default": "\"Choose a date\""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true
+      },
+      {
+        "name": "size",
+        "type": "Size",
+        "optional": true,
+        "values": [
+          "\"sm\"",
+          "\"md\"",
+          "\"lg\""
+        ],
+        "default": "\"md\""
+      },
+      {
+        "name": "class",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "density",
+        "type": "Density",
+        "optional": true,
+        "values": [
+          "\"normal\"",
+          "\"dense\""
+        ]
+      }
+    ]
+  },
+  {
+    "name": "DateRangePickerControlProps",
+    "description": "",
+    "dependencies": [],
+    "props": [
+      {
+        "name": "value",
+        "type": "DateRange",
+        "optional": true
+      },
+      {
+        "name": "onChange",
+        "type": "((value: DateRange) => void)",
+        "optional": true
+      },
+      {
+        "name": "min",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "max",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "weekStartsOn",
+        "type": "WeekStart",
+        "optional": true,
+        "values": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "optional": true
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "format",
+        "type": "((value: string) => string)",
+        "optional": true
+      },
+      {
+        "name": "openLabel",
+        "type": "string",
+        "optional": true,
+        "default": "\"Choose a date range\""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true
+      },
+      {
+        "name": "size",
+        "type": "Size",
+        "optional": true,
+        "values": [
+          "\"sm\"",
+          "\"md\"",
+          "\"lg\""
+        ],
+        "default": "\"md\""
+      },
+      {
+        "name": "class",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "density",
+        "type": "Density",
+        "optional": true,
+        "values": [
+          "\"normal\"",
+          "\"dense\""
+        ]
+      }
+    ]
+  },
+  {
+    "name": "DateRangePickerProps",
+    "description": "Start and end date field backed by a calendar popover",
+    "dependencies": [
+      "core",
+      "popup",
+      "FormField",
+      "Calendar",
+      "VisuallyHidden"
+    ],
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "hint",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "value",
+        "type": "DateRange",
+        "optional": true
+      },
+      {
+        "name": "onChange",
+        "type": "((value: DateRange) => void)",
+        "optional": true
+      },
+      {
+        "name": "min",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "max",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "weekStartsOn",
+        "type": "WeekStart",
+        "optional": true,
+        "values": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "optional": true
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "format",
+        "type": "((value: string) => string)",
+        "optional": true
+      },
+      {
+        "name": "openLabel",
+        "type": "string",
+        "optional": true,
+        "default": "\"Choose a date range\""
       },
       {
         "name": "disabled",

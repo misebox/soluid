@@ -26,6 +26,10 @@ export interface CalendarProps extends CommonProps {
   label?: string | undefined;
   previousLabel?: string | undefined;
   nextLabel?: string | undefined;
+  /** First day of a highlighted range as `YYYY-MM-DD` */
+  rangeStart?: string | undefined;
+  /** Last day of the range; while omitted, the hovered or focused day previews it */
+  rangeEnd?: string | undefined;
 }
 
 const DAY_MS = 86_400_000;
@@ -72,6 +76,8 @@ export function Calendar(props: CalendarProps & Omit<JSX.HTMLAttributes<HTMLDivE
     "label",
     "previousLabel",
     "nextLabel",
+    "rangeStart",
+    "rangeEnd",
   );
 
   const [value, setValue] = createValue(props);
@@ -169,6 +175,22 @@ export function Calendar(props: CalendarProps & Omit<JSX.HTMLAttributes<HTMLDivE
 
   // The last focused day keeps the tab stop, so Shift+Tab returns to it.
   const [focused, setFocused] = createSignal<string>();
+  const [hovered, setHovered] = createSignal<string>();
+
+  /** The highlighted range in order, or undefined outside range mode. */
+  const range = createMemo((): [string, string] | undefined => {
+    const start = props.rangeStart;
+    if (!start) return undefined;
+    const end = props.rangeEnd || hovered() || focused() || start;
+    return start <= end ? [start, end] : [end, start];
+  });
+  const isRangeEnd = (iso: string) => iso === props.rangeStart || iso === props.rangeEnd;
+  const isInRange = (iso: string) => {
+    const current = range();
+    return current !== undefined && current[0] <= iso && iso <= current[1] && !isRangeEnd(iso);
+  };
+  // A previewed day is not chosen yet, so only a complete range counts as selected.
+  const isSelected = (iso: string) => iso === value() || isRangeEnd(iso) || (!!props.rangeEnd && isInRange(iso));
 
   function focusDay(target: string): void {
     // A disabled day cannot take focus: moving there would drop focus to the
@@ -264,7 +286,7 @@ export function Calendar(props: CalendarProps & Omit<JSX.HTMLAttributes<HTMLDivE
             )}
           </For>
         </div>
-        <div class="so-calendar__days" role="rowgroup" ref={grid}>
+        <div class="so-calendar__days" role="rowgroup" ref={grid} onMouseLeave={() => setHovered(undefined)}>
           <For each={weeks()}>
             {(week) => (
               <div class="so-calendar__week" role="row">
@@ -276,14 +298,16 @@ export function Calendar(props: CalendarProps & Omit<JSX.HTMLAttributes<HTMLDivE
                         type="button"
                         data-so-day={iso}
                         onFocus={() => setFocused(iso)}
+                        onMouseEnter={() => setHovered(iso)}
                         class={cls(
                           "so-calendar__day",
                           isOutside(utc) && "so-calendar__day--outside",
                           iso === today && "so-calendar__day--today",
-                          iso === value() && "so-calendar__day--selected",
+                          (iso === value() || isRangeEnd(iso)) && "so-calendar__day--selected",
+                          isInRange(iso) && "so-calendar__day--in-range",
                         )}
                         role="gridcell"
-                        aria-selected={iso === value() ? "true" : "false"}
+                        aria-selected={isSelected(iso) ? "true" : "false"}
                         aria-current={iso === today ? "date" : undefined}
                         disabled={isDisabled(iso)}
                         tabindex={iso === tabStop() ? 0 : -1}

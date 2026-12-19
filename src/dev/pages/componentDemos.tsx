@@ -24,6 +24,8 @@ import { CommandPalette } from "../../components/ui/soluid/CommandPalette";
 import { Container } from "../../components/ui/soluid/Container";
 import { ContextMenu } from "../../components/ui/soluid/ContextMenu";
 import { DatePicker } from "../../components/ui/soluid/DatePicker";
+import type { DateRange } from "../../components/ui/soluid/DateRangePicker";
+import { DateRangePicker } from "../../components/ui/soluid/DateRangePicker";
 import { DescriptionList } from "../../components/ui/soluid/DescriptionList";
 import { Dialog, DialogBody, DialogDescription, DialogFooter, DialogHeader } from "../../components/ui/soluid/Dialog";
 import { Divider } from "../../components/ui/soluid/Divider";
@@ -110,6 +112,7 @@ export const CATEGORIES = [
       "Combobox",
       "MultiSelect",
       "DatePicker",
+      "DateRangePicker",
       "TimePicker",
       "ColorPicker",
       "SegmentedControl",
@@ -592,6 +595,26 @@ function DatePickerDemo(): JSX.Element {
       />
       <Text size="sm" tone="muted">
         {date() ? `Selected: ${date()}` : "Nothing selected"}
+      </Text>
+    </Stack>
+  );
+}
+
+function DateRangePickerDemo(): JSX.Element {
+  const [range, setRange] = createSignal<DateRange>();
+  return (
+    <Stack gap={3}>
+      <DateRangePicker
+        label="Stay"
+        placeholder="Pick check-in and check-out"
+        value={range()}
+        onChange={setRange}
+        locale="en-GB"
+        weekStartsOn={1}
+        hint="Pick the first day, then the last"
+      />
+      <Text size="sm" tone="muted">
+        {range()?.join(" to ") ?? "Nothing selected"}
       </Text>
     </Stack>
   );
@@ -1345,6 +1368,7 @@ export const DEMOS: Record<string, () => JSX.Element> = {
   Combobox: ComboboxDemo,
   MultiSelect: MultiSelectDemo,
   DatePicker: DatePickerDemo,
+  DateRangePicker: DateRangePickerDemo,
   TimePicker: TimePickerDemo,
   ColorPicker: ColorPickerDemo,
   Calendar: CalendarDemo,
