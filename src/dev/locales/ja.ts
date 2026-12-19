@@ -597,6 +597,21 @@ export const ja: Record<string, string> = {
   "SpinnerProps.class": "追加CSSクラス",
   "SpinnerProps.density": "コンポーネントの密度",
 
+  // SplitterProps
+  "SplitterProps.first": "左または上のペインの内容",
+  "SplitterProps.second": "右または下のペインの内容",
+  "SplitterProps.orientation":
+    "horizontal は左右、vertical は上下に並べる。vertical は高さの指定が必要（既定: horizontal）",
+  "SplitterProps.size": "1 つ目のペインの割合 (%)",
+  "SplitterProps.defaultSize": "size を渡さないときの、1 つ目のペインの最初の割合（既定: 50）",
+  "SplitterProps.onChange": "1 つ目のペインの割合が変わったときのコールバック。ドラッグ中にも呼ばれる",
+  "SplitterProps.min": "1 つ目のペインの最小の割合 (%)（既定: 10）",
+  "SplitterProps.max": "1 つ目のペインの最大の割合 (%)（既定: 90）",
+  "SplitterProps.step": "矢印キー 1 回で動く量 (%)（既定: 5）",
+  "SplitterProps.label": "境目のアクセシブルラベル",
+  "SplitterProps.class": "追加CSSクラス",
+  "SplitterProps.density": "コンポーネントの密度",
+
   // StackProps
   "StackProps.gap": "間隔レベル (1-6)",
   "StackProps.align": "交差軸の配置",
@@ -888,6 +903,7 @@ export const ja: Record<string, string> = {
   "desc.Carousel": "矢印とドット付きのスクロールスナップ式スライド。",
   "desc.Divider": "コンテンツ間の視覚的な区切り線。",
   "desc.Spacer": "フレックスコンテナ内の余白を埋める伸縮スペース。",
+  "desc.Splitter": "境目のドラッグか矢印キーで大きさを変えられる 2 つのペイン。",
   "desc.Button": "バリアント、サイズ、ローディング、無効状態を持つクリック可能なボタン。",
   "desc.IconButton": "アクセシブルラベル付きのアイコンのみのコンパクトなボタン。",
   "desc.Badge": "ステータスやカテゴリ表示用の小さなカラーラベル。",

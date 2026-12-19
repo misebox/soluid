@@ -93,6 +93,13 @@ export const registry: Record<string, RegistryEntry> = {
     dependencies: ["core"],
     description: "Box that reserves a fixed width-to-height ratio",
   },
+  Splitter: {
+    name: "Splitter",
+    category: "components",
+    files: ["soluid/Splitter.tsx", "soluid/Splitter.css"],
+    dependencies: ["core"],
+    description: "Two panes with a separator that drags to resize them",
+  },
 
   // --- General ---
   Button: {

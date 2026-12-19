@@ -48,6 +48,8 @@ export { HStack } from "./components/ui/soluid/HStack";
 export type { HStackProps } from "./components/ui/soluid/HStack";
 export { Spacer } from "./components/ui/soluid/Spacer";
 export type { SpacerProps } from "./components/ui/soluid/Spacer";
+export { Splitter } from "./components/ui/soluid/Splitter";
+export type { SplitterProps } from "./components/ui/soluid/Splitter";
 export { Stack } from "./components/ui/soluid/Stack";
 export type { StackProps } from "./components/ui/soluid/Stack";
 
