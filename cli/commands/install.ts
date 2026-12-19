@@ -1,10 +1,7 @@
 import { execSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { Readable } from "node:stream";
-import { pipeline } from "node:stream/promises";
-import { createGunzip } from "node:zlib";
-import { Parser, type ReadEntry } from "tar";
+import { entries } from "tar";
 import {
   COLOR_OVERRIDE_KEYS,
   type ColorOverrideKey,
@@ -86,25 +83,11 @@ async function fetchAndExtract(version: string): Promise<Map<string, string>> {
   if (!body) throw new Error("Empty response body");
 
   const files = new Map<string, string>();
-  const nodeStream = Readable.fromWeb(body as import("node:stream/web").ReadableStream);
-  const gunzip = createGunzip();
-  const parser = new Parser({
-    onReadEntry(entry: ReadEntry) {
-      if (entry.type === "File") {
-        const chunks: Buffer[] = [];
-        entry.on("data", (chunk: Buffer) => chunks.push(chunk));
-        entry.on("end", () => {
-          let filePath = entry.path;
-          if (filePath.startsWith("./")) filePath = filePath.slice(2);
-          files.set(filePath, Buffer.concat(chunks).toString("utf-8"));
-        });
-      } else {
-        entry.resume();
-      }
-    },
-  });
-
-  await pipeline(nodeStream, gunzip, parser);
+  for await (const entry of entries(body)) {
+    if (entry.type !== "File") continue;
+    const filePath = entry.path.startsWith("./") ? entry.path.slice(2) : entry.path;
+    files.set(filePath, await entry.text());
+  }
 
   return files;
 }

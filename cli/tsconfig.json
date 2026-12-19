@@ -11,7 +11,8 @@
     "outDir": "../dist",
     "rootDir": ".",
     "declaration": false,
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "types": ["node"]
   },
   "include": ["."],
   "exclude": ["__tests__"]

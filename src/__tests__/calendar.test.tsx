@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { createSignal, flush } from "solid-js";
 import { render } from "@solidjs/web";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { Calendar } from "../components/ui/soluid/Calendar";
 import { nth } from "./support";
 
@@ -101,9 +101,8 @@ it("follows the page language when it changes while mounted", async () => {
     expect(root.querySelector(".so-calendar")?.textContent).toContain("May 2026");
 
     document.documentElement.lang = "ja";
-    await Promise.resolve();
 
-    expect(root.querySelector(".so-calendar")?.textContent).toContain("2026年5月");
+    await vi.waitFor(() => expect(root.querySelector(".so-calendar")?.textContent).toContain("2026年5月"));
   } finally {
     document.documentElement.removeAttribute("lang");
   }
