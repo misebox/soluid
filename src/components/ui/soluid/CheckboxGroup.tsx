@@ -2,6 +2,7 @@ import { createUniqueId, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { CheckboxGroupContext } from "./CheckboxGroupContext";
 import type { CheckboxGroupContextValue } from "./CheckboxGroupContext";
+import { createValue } from "./core/createValue";
 import type { CommonProps } from "./core/types";
 import { cls } from "./core/utils";
 
@@ -34,11 +35,14 @@ export function CheckboxGroup(props: CheckboxGroupProps & CheckboxGroupAttribute
     return undefined;
   };
 
+  const [value, setValue] = createValue(props);
+
   const context: CheckboxGroupContextValue = {
-    value: () => props.value ?? [],
+    value: () => value() ?? [],
     onChange(itemValue: string, checked: boolean) {
-      const current = props.value ?? [];
+      const current = value() ?? [];
       const next = checked ? [...current, itemValue] : current.filter((v) => v !== itemValue);
+      setValue(next);
       props.onChange?.(next);
     },
   };

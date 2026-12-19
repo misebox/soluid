@@ -4,6 +4,7 @@ import type { JSX } from "@solidjs/web";
 import { Portal } from "@solidjs/web";
 import { Calendar } from "./Calendar";
 import { claimEscape, getFocusableElements, isInsideNewerLayer, takeEscape } from "./core/createFocusTrap";
+import { createValue } from "./core/createValue";
 import type { InteractiveProps, WeekStart } from "./core/types";
 import { cls } from "./core/utils";
 import { FormField } from "./FormField";
@@ -68,7 +69,11 @@ export function DatePickerControl(props: DatePickerControlProps) {
   let triggerRef: HTMLButtonElement | undefined;
   const [panelRef, setPanelRef] = createSignal<HTMLDivElement | undefined>(undefined, { ownedWrite: true });
 
-  const display = () => (props.value ? (props.format?.(props.value) ?? props.value) : "");
+  const [value, setValue] = createValue(props);
+  const display = () => {
+    const current = value();
+    return current ? (props.format?.(current) ?? current) : "";
+  };
 
   function close(): void {
     setOpen(false);
@@ -169,10 +174,10 @@ export function DatePickerControl(props: DatePickerControlProps) {
               tabindex={-1}
               aria-hidden="true"
               name={name()}
-              value={props.value ?? ""}
+              value={value() ?? ""}
               required={props.required}
               disabled={props.disabled}
-              onInput={(e) => (e.currentTarget.value = props.value ?? "")}
+              onInput={(e) => (e.currentTarget.value = value() ?? "")}
             />
           </VisuallyHidden>
         )}
@@ -224,13 +229,14 @@ export function DatePickerControl(props: DatePickerControlProps) {
             aria-label={props.openLabel ?? "Choose a date"}
           >
             <Calendar
-              value={props.value}
+              value={value()}
               min={props.min}
               max={props.max}
               weekStartsOn={props.weekStartsOn}
               locale={props.locale}
               label={props.openLabel ?? "Choose a date"}
               onChange={(next) => {
+                setValue(next);
                 props.onChange?.(next);
                 close();
               }}

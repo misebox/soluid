@@ -3,6 +3,7 @@ import { createEffect, createMemo, createSignal, createUniqueId, For, omit, Show
 import type { JSX } from "@solidjs/web";
 import { Portal } from "@solidjs/web";
 import { claimEscape, isInsideNewerLayer, takeEscape } from "./core/createFocusTrap";
+import { createValue } from "./core/createValue";
 import type { InteractiveProps } from "./core/types";
 import { cls } from "./core/utils";
 import { FormField } from "./FormField";
@@ -85,7 +86,8 @@ export function ComboboxControl<T extends string = string>(props: ComboboxContro
   let inputRef: HTMLInputElement | undefined;
   const [listRef, setListRef] = createSignal<HTMLUListElement | undefined>(undefined, { ownedWrite: true });
 
-  const selected = () => props.options.find((option) => option.value === props.value);
+  const [value, setValue] = createValue(props);
+  const selected = () => props.options.find((option) => option.value === value());
 
   /** While closed the input mirrors the selection; while open it is the query. */
   const inputValue = () => (open() ? query() : (selected()?.label ?? ""));
@@ -136,6 +138,7 @@ export function ComboboxControl<T extends string = string>(props: ComboboxContro
 
   function commit(option: ComboboxOption<T> | undefined): void {
     if (!option || option.disabled) return;
+    setValue(option.value);
     props.onChange?.(option.value);
     closeList();
     inputRef?.focus();
@@ -233,7 +236,7 @@ export function ComboboxControl<T extends string = string>(props: ComboboxContro
   return (
     <div class={cls("so-combobox", `so-combobox--${props.size ?? "md"}`, props.class)} data-density={props.density}>
       {/* The visible input carries the label, so the form needs a field with the value. */}
-      <Show when={props.name}>{(name) => <input type="hidden" name={name()} value={props.value ?? ""} />}</Show>
+      <Show when={props.name}>{(name) => <input type="hidden" name={name()} value={value() ?? ""} />}</Show>
       <input
         {...others}
         ref={inputRef}
@@ -301,7 +304,7 @@ export function ComboboxControl<T extends string = string>(props: ComboboxContro
                       option.disabled && "so-combobox__option--disabled",
                     )}
                     role="option"
-                    aria-selected={option.value === props.value ? "true" : "false"}
+                    aria-selected={option.value === value() ? "true" : "false"}
                     aria-disabled={option.disabled ? "true" : undefined}
                     // mousedown is prevented so the input keeps focus; the pick
                     // itself waits for click, so a touch scroll does not commit.

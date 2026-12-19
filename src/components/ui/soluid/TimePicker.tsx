@@ -3,6 +3,7 @@ import { createEffect, createMemo, createSignal, createUniqueId, For, omit, Show
 import type { JSX } from "@solidjs/web";
 import { Portal } from "@solidjs/web";
 import { claimEscape, isInsideNewerLayer, takeEscape } from "./core/createFocusTrap";
+import { createValue } from "./core/createValue";
 import type { InteractiveProps } from "./core/types";
 import { cls } from "./core/utils";
 import { FormField } from "./FormField";
@@ -92,7 +93,11 @@ export function TimePickerControl(props: TimePickerControlProps) {
     return times;
   });
 
-  const display = () => (props.value ? (props.format?.(props.value) ?? props.value) : "");
+  const [value, setValue] = createValue(props);
+  const display = () => {
+    const current = value();
+    return current ? (props.format?.(current) ?? current) : "";
+  };
   // min, max and step can leave no time to offer; then there is no list.
   const hasList = () => open() && options().length > 0;
 
@@ -114,7 +119,7 @@ export function TimePickerControl(props: TimePickerControlProps) {
 
   function openList(): void {
     if (props.disabled) return;
-    const index = options().indexOf(props.value ?? "");
+    const index = options().indexOf(value() ?? "");
     setActive(index >= 0 ? index : 0);
     setOpen(true);
   }
@@ -127,6 +132,7 @@ export function TimePickerControl(props: TimePickerControlProps) {
   function commit(index: number): void {
     const time = options()[index];
     if (!time) return;
+    setValue(time);
     props.onChange?.(time);
     close();
   }
@@ -250,10 +256,10 @@ export function TimePickerControl(props: TimePickerControlProps) {
               tabindex={-1}
               aria-hidden="true"
               name={name()}
-              value={props.value ?? ""}
+              value={value() ?? ""}
               required={props.required}
               disabled={props.disabled}
-              onInput={(e) => (e.currentTarget.value = props.value ?? "")}
+              onInput={(e) => (e.currentTarget.value = value() ?? "")}
             />
           </VisuallyHidden>
         )}
@@ -311,7 +317,7 @@ export function TimePickerControl(props: TimePickerControlProps) {
                   id={optionId(i())}
                   class={cls("so-time-picker__option", i() === active() && "so-time-picker__option--active")}
                   role="option"
-                  aria-selected={time === props.value ? "true" : "false"}
+                  aria-selected={time === value() ? "true" : "false"}
                   // mousedown is prevented so the trigger keeps focus; the pick
                   // itself waits for click, so a touch scroll does not commit.
                   onMouseDown={(e) => e.preventDefault()}

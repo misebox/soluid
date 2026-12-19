@@ -3,6 +3,7 @@ import { createEffect, createSignal, createUniqueId, For, omit, Show } from "sol
 import type { JSX } from "@solidjs/web";
 import { Portal } from "@solidjs/web";
 import { claimEscape, getFocusableElements, isInsideNewerLayer, takeEscape } from "./core/createFocusTrap";
+import { createValue } from "./core/createValue";
 import type { InteractiveProps } from "./core/types";
 import { cls } from "./core/utils";
 import { FormField } from "./FormField";
@@ -85,7 +86,8 @@ export function ColorPickerControl(props: ColorPickerControlProps) {
   let triggerRef: HTMLButtonElement | undefined;
   const [panelRef, setPanelRef] = createSignal<HTMLDivElement | undefined>(undefined, { ownedWrite: true });
 
-  const color = () => props.value ?? "#000000";
+  const [value, setValue] = createValue(props);
+  const color = () => value() ?? "#000000";
   const swatches = () => props.swatches ?? DEFAULT_SWATCHES;
 
   function close(): void {
@@ -95,6 +97,7 @@ export function ColorPickerControl(props: ColorPickerControlProps) {
   }
 
   function commit(next: string): void {
+    setValue(next);
     props.onChange?.(next);
   }
 
@@ -208,10 +211,10 @@ export function ColorPickerControl(props: ColorPickerControlProps) {
               tabindex={-1}
               aria-hidden="true"
               name={name()}
-              value={props.value ?? ""}
+              value={value() ?? ""}
               required={props.required}
               disabled={props.disabled}
-              onInput={(e) => (e.currentTarget.value = props.value ?? "")}
+              onInput={(e) => (e.currentTarget.value = value() ?? "")}
             />
           </VisuallyHidden>
         )}

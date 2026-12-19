@@ -67,6 +67,17 @@ function NumberControl(props: NumberControlProps) {
 
   const stepValue = () => props.step ?? 1;
 
+  let root: HTMLDivElement | undefined;
+  // Through the root, because the input's own ref belongs to the caller.
+  const box = () => root?.querySelector("input");
+
+  /** Without a `value` prop the box is the model, so it is written directly. */
+  function emit(next: number): void {
+    const input = box();
+    if (input && props.value === undefined) input.value = String(next);
+    props.onInput?.(next);
+  }
+
   function clamp(val: number): number {
     let result = val;
     if (props.min != null && result < props.min) result = props.min;
@@ -75,13 +86,13 @@ function NumberControl(props: NumberControlProps) {
   }
 
   function nudge(direction: 1 | -1): void {
-    const current = props.value ?? 0;
+    const current = (props.value ?? parseFloat(box()?.value ?? "")) || 0;
     const next = current + direction * stepValue();
     // A step like 0.1 has no exact binary form, so repeated nudges drift
     // (0.2 + 0.1 = 0.30000000000000004). Rounding back to the decimals the
     // step and the value carry keeps the number the one on screen.
     const places = precisionOf(stepValue(), current);
-    props.onInput?.(clamp(places === undefined ? next : Number(next.toFixed(places))));
+    emit(clamp(places === undefined ? next : Number(next.toFixed(places))));
   }
 
   // Pass the raw parsed value through while typing. Clamping mid-input
@@ -98,7 +109,7 @@ function NumberControl(props: NumberControlProps) {
     const parsed = parseFloat(e.currentTarget.value);
     if (!Number.isNaN(parsed)) {
       const clamped = clamp(parsed);
-      if (clamped !== parsed) props.onInput?.(clamped);
+      if (clamped !== parsed) emit(clamped);
     }
     // The box may be empty or hold a value the parent rejected; repaint from
     // the model so what is shown is what is stored. Uncontrolled, the box is
@@ -109,6 +120,7 @@ function NumberControl(props: NumberControlProps) {
 
   return (
     <div
+      ref={root}
       class={cls("so-number-input", `so-number-input--${props.size ?? "md"}`, props.class)}
       data-density={props.density}
     >

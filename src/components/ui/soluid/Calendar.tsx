@@ -1,5 +1,6 @@
 import { createEffect, createMemo, createSignal, For, omit, onSettled, untrack } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import { createValue } from "./core/createValue";
 import type { CommonProps, WeekStart } from "./core/types";
 import { cls } from "./core/utils";
 
@@ -73,6 +74,8 @@ export function Calendar(props: CalendarProps & Omit<JSX.HTMLAttributes<HTMLDivE
     "nextLabel",
   );
 
+  const [value, setValue] = createValue(props);
+
   // Uncontrolled fallback: open on the selected month, else the current one.
   // `||` rather than `??` because an empty string is how a form says "no date
   // yet", and an empty month would reach Intl as an invalid date.
@@ -80,7 +83,7 @@ export function Calendar(props: CalendarProps & Omit<JSX.HTMLAttributes<HTMLDivE
   // still yesterday in UTC.
   const now = new Date();
   const today = toISO(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
-  const [ownMonth, setOwnMonth] = createSignal(untrack(() => props.value?.slice(0, 7) || today.slice(0, 7)));
+  const [ownMonth, setOwnMonth] = createSignal(untrack(() => value()?.slice(0, 7) || today.slice(0, 7)));
   // A month Intl cannot parse would reach `format` as an invalid date and throw,
   // taking the whole render tree with it.
   const month = () => {
@@ -150,9 +153,9 @@ export function Calendar(props: CalendarProps & Omit<JSX.HTMLAttributes<HTMLDivE
   // A value that arrives after mount, or is picked from an adjacent month's
   // trailing days, would otherwise stay out of view.
   createEffect(
-    () => props.value,
-    (value) => {
-      const target = value?.slice(0, 7);
+    value,
+    (selected) => {
+      const target = selected?.slice(0, 7);
       if (target && target !== untrack(month)) goToMonth(target);
     },
     { defer: true },
@@ -160,6 +163,7 @@ export function Calendar(props: CalendarProps & Omit<JSX.HTMLAttributes<HTMLDivE
 
   function select(iso: string): void {
     if (isDisabled(iso)) return;
+    setValue(iso);
     props.onChange?.(iso);
   }
 
@@ -216,7 +220,8 @@ export function Calendar(props: CalendarProps & Omit<JSX.HTMLAttributes<HTMLDivE
     const reachable = (iso: string) => iso.slice(0, 7) === month() && !isDisabled(iso);
     const current = focused();
     if (current && reachable(current)) return current;
-    if (props.value && reachable(props.value)) return props.value;
+    const selected = value();
+    if (selected && reachable(selected)) return selected;
     if (reachable(today)) return today;
     return weeks().flat().map(toISO).find(reachable) ?? `${month()}-01`;
   });
@@ -275,10 +280,10 @@ export function Calendar(props: CalendarProps & Omit<JSX.HTMLAttributes<HTMLDivE
                           "so-calendar__day",
                           isOutside(utc) && "so-calendar__day--outside",
                           iso === today && "so-calendar__day--today",
-                          iso === props.value && "so-calendar__day--selected",
+                          iso === value() && "so-calendar__day--selected",
                         )}
                         role="gridcell"
-                        aria-selected={iso === props.value ? "true" : "false"}
+                        aria-selected={iso === value() ? "true" : "false"}
                         aria-current={iso === today ? "date" : undefined}
                         disabled={isDisabled(iso)}
                         tabindex={iso === tabStop() ? 0 : -1}
