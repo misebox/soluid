@@ -211,6 +211,13 @@ export const registry: Record<string, RegistryEntry> = {
     dependencies: ["core"],
     description: "Data table with sort and row selection",
   },
+  DataTable: {
+    name: "DataTable",
+    category: "components",
+    files: ["soluid/DataTable.tsx", "soluid/DataTable.css"],
+    dependencies: ["core", "Table", "Checkbox", "Skeleton"],
+    description: "Table driven by rows, with built-in sort, selection, loading and empty states",
+  },
   Card: {
     name: "Card",
     category: "components",

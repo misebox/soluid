@@ -1470,6 +1470,98 @@
     ]
   },
   {
+    "name": "DataTableProps",
+    "description": "Table driven by rows, with built-in sort, selection, loading and empty states",
+    "dependencies": [
+      "core",
+      "Table",
+      "Checkbox",
+      "Skeleton"
+    ],
+    "props": [
+      {
+        "name": "columns",
+        "type": "DataTableColumn<T>[]",
+        "optional": false
+      },
+      {
+        "name": "rows",
+        "type": "T[]",
+        "optional": false
+      },
+      {
+        "name": "rowKey",
+        "type": "(row: T) => string",
+        "optional": false
+      },
+      {
+        "name": "sort",
+        "type": "DataTableSort | null",
+        "optional": true
+      },
+      {
+        "name": "onSortChange",
+        "type": "((sort: DataTableSort | null) => void)",
+        "optional": true
+      },
+      {
+        "name": "selectable",
+        "type": "boolean",
+        "optional": true
+      },
+      {
+        "name": "selected",
+        "type": "Set<string>",
+        "optional": true
+      },
+      {
+        "name": "onSelectionChange",
+        "type": "((keys: Set<string>) => void)",
+        "optional": true
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "optional": true
+      },
+      {
+        "name": "empty",
+        "type": "JSX.Element",
+        "optional": true
+      },
+      {
+        "name": "maxHeight",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "selectAllLabel",
+        "type": "string",
+        "optional": true,
+        "default": "\"Select all rows\""
+      },
+      {
+        "name": "selectRowLabel",
+        "type": "((row: T) => string)",
+        "optional": true
+      },
+      {
+        "name": "class",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "density",
+        "type": "Density",
+        "optional": true,
+        "values": [
+          "\"normal\"",
+          "\"dense\""
+        ]
+      }
+    ]
+  },
+  {
     "name": "DatePickerControlProps",
     "description": "",
     "dependencies": [],

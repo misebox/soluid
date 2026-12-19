@@ -158,6 +158,8 @@ export { Tree } from "./components/ui/soluid/Tree";
 export type { TreeNode, TreeProps } from "./components/ui/soluid/Tree";
 export { Table } from "./components/ui/soluid/Table";
 export type { Column, SortDirection, TableProps } from "./components/ui/soluid/Table";
+export { DataTable } from "./components/ui/soluid/DataTable";
+export type { DataTableColumn, DataTableProps, DataTableSort } from "./components/ui/soluid/DataTable";
 
 // Feedback
 export { Alert } from "./components/ui/soluid/Alert";

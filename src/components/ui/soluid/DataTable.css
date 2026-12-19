@@ -1,0 +1,51 @@
+/* The table look comes from Table.css; this file adds what DataTable has on top. */
+
+.so-data-table {
+  overflow: auto;
+}
+
+/* --- Sticky header --- */
+
+/* Held at the top of the wrapper when `maxHeight` makes it scroll. A sticky cell
+   leaves its collapsed border behind, so the line under it is a shadow instead. */
+.so-data-table thead .so-table__cell {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: var(--so-bg-subtle);
+  border-bottom: none;
+  box-shadow: inset 0 -1px 0 var(--so-border);
+}
+
+/* The corner cell is pinned on both axes and has to stay above both. */
+.so-data-table thead .so-table__cell--sticky-end {
+  z-index: 2;
+  box-shadow:
+    inset 1px 0 0 var(--so-border),
+    inset 0 -1px 0 var(--so-border);
+}
+
+/* --- Selection --- */
+
+.so-data-table__select {
+  width: 40px;
+  text-align: center;
+}
+
+.so-data-table__select .so-checkbox-wrapper {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+/* --- Loading and empty --- */
+
+/* Placeholders are not rows to point at. */
+.so-data-table tbody .so-data-table__placeholder:hover {
+  background-color: transparent;
+}
+
+.so-data-table__empty {
+  padding-block: var(--so-space-6);
+  text-align: center;
+  color: var(--so-text-muted);
+}

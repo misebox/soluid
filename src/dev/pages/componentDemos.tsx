@@ -60,6 +60,7 @@ import { Stat } from "../../components/ui/soluid/Stat";
 import { Steps } from "../../components/ui/soluid/Steps";
 import { Switch } from "../../components/ui/soluid/Switch";
 import { Table } from "../../components/ui/soluid/Table";
+import { DataTable } from "../../components/ui/soluid/DataTable";
 import { Tab, TabList, TabPanel, Tabs } from "../../components/ui/soluid/Tabs";
 import { Tag } from "../../components/ui/soluid/Tag";
 import { Text } from "../../components/ui/soluid/Text";
@@ -131,6 +132,7 @@ export const CATEGORIES = [
     labelKey: "cat.data",
     components: [
       "Table",
+      "DataTable",
       "Card",
       "Stat",
       "DescriptionList",
@@ -876,6 +878,47 @@ function TableDemo(): JSX.Element {
   );
 }
 
+function DataTableDemo(): JSX.Element {
+  const [loading, setLoading] = createSignal(false);
+  const [selected, setSelected] = createSignal<Set<string>>(new Set());
+
+  const rows = [
+    { id: "1", name: "Tanaka Taro", role: "Admin", age: 32 },
+    { id: "2", name: "Suzuki Hanako", role: "Editor", age: 28 },
+    { id: "3", name: "Sato Jiro", role: "Viewer", age: 45 },
+    { id: "4", name: "Yamada Yuki", role: "Editor", age: 36 },
+    { id: "5", name: "Ito Ken", role: "Viewer", age: 24 },
+    { id: "6", name: "Kato Mai", role: "Admin", age: 41 },
+    { id: "7", name: "Kobayashi Ryo", role: "Editor", age: 30 },
+    { id: "8", name: "Watanabe Aoi", role: "Viewer", age: 27 },
+  ];
+
+  return (
+    <div style={{ display: "flex", "flex-direction": "column", gap: "12px" }}>
+      <div style={{ display: "flex", "align-items": "center", gap: "16px" }}>
+        <Switch checked={loading()} onChange={setLoading} label="Loading" />
+        <span>{selected().size} selected</span>
+      </div>
+      <DataTable
+        aria-label="Members"
+        columns={[
+          { key: "name", header: "Name", sortable: true },
+          { key: "role", header: "Role", sortable: true },
+          { key: "age", header: "Age", align: "end", sortable: true },
+        ]}
+        rows={rows}
+        rowKey={(row) => row.id}
+        selectable
+        selected={selected()}
+        onSelectionChange={setSelected}
+        loading={loading()}
+        maxHeight="240px"
+      />
+      <DataTable aria-label="Invites" columns={[{ key: "email", header: "Email" }]} rows={[]} rowKey={String} />
+    </div>
+  );
+}
+
 function TimelineDemo(): JSX.Element {
   return (
     <Timeline
@@ -1394,6 +1437,7 @@ export const DEMOS: Record<string, () => JSX.Element> = {
   RadioGroup: RadioGroupDemo,
   Switch: SwitchDemo,
   Table: TableDemo,
+  DataTable: DataTableDemo,
   Card: CardDemo,
   DescriptionList: DescriptionListDemo,
   Skeleton: SkeletonDemo,
