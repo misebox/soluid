@@ -1,8 +1,8 @@
-import { autoUpdate, computePosition, flip, offset, shift, size } from "@floating-ui/dom";
 import { createEffect, createMemo, createSignal, createUniqueId, For, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Portal } from "@solidjs/web";
-import { claimEscape, isInsideNewerLayer, takeEscape } from "./core/createFocusTrap";
+import { takeEscape } from "./core/createFocusTrap";
+import { createPopup } from "./core/createPopup";
 import { createValue } from "./core/createValue";
 import type { InteractiveProps } from "./core/types";
 import { cls } from "./core/utils";
@@ -84,7 +84,13 @@ export function ComboboxControl<T extends string = string>(props: ComboboxContro
   const [active, setActive] = createSignal(0);
 
   let inputRef: HTMLInputElement | undefined;
-  const [listRef, setListRef] = createSignal<HTMLUListElement | undefined>(undefined, { ownedWrite: true });
+  const [, setListRef] = createPopup<HTMLUListElement>({
+    id: listId,
+    open,
+    anchor: () => inputRef,
+    listHeight: 240,
+    onPressOutside: closeList,
+  });
 
   const [value, setValue] = createValue(props);
   const selected = () => props.options.find((option) => option.value === value());
@@ -177,61 +183,6 @@ export function ComboboxControl<T extends string = string>(props: ComboboxContro
       closeList();
     }
   }
-
-  function updatePosition(list: HTMLUListElement): void {
-    if (!inputRef) return;
-    computePosition(inputRef, list, {
-      placement: "bottom-start",
-      middleware: [
-        offset(4),
-        flip(),
-        shift({ padding: 8 }),
-        // Match the trigger width so the list lines up with the field.
-        size({
-          apply({ rects, elements, availableHeight }) {
-            elements.floating.style.width = `${rects.reference.width}px`;
-            // A soft keyboard leaves little room; the list shrinks to what is left.
-            elements.floating.style.maxHeight = `${Math.min(240, availableHeight)}px`;
-          },
-        }),
-      ],
-    }).then(({ x, y }) => {
-      list.style.left = `${x}px`;
-      list.style.top = `${y}px`;
-      // Until this runs the list sits at the document origin, so the CSS keeps
-      // it hidden and nothing can focus or measure it there.
-      list.dataset.soPlaced = "";
-    });
-  }
-
-  createEffect(
-    () => [open(), listRef()] as const,
-    ([isOpen, list]) => {
-      if (!isOpen || !inputRef || !list) return;
-      return autoUpdate(inputRef, list, () => updatePosition(list));
-    },
-  );
-
-  function handleClickOutside(e: MouseEvent): void {
-    const target = e.target as Node;
-    if (inputRef?.contains(target)) return;
-    if (listRef()?.contains(target)) return;
-    if (isInsideNewerLayer(listId, e)) return;
-    closeList();
-  }
-
-  createEffect(
-    () => [open(), listRef()] as const,
-    ([isOpen, list]) => {
-      if (!isOpen) return;
-      document.addEventListener("pointerdown", handleClickOutside);
-      const releaseEscape = claimEscape(listId, list, inputRef);
-      return () => {
-        releaseEscape();
-        document.removeEventListener("pointerdown", handleClickOutside);
-      };
-    },
-  );
 
   return (
     <div class={cls("so-combobox", `so-combobox--${props.size ?? "md"}`, props.class)} data-density={props.density}>

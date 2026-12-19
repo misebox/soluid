@@ -1,9 +1,9 @@
-import { autoUpdate, computePosition, flip, offset, shift } from "@floating-ui/dom";
 import type { Placement } from "@floating-ui/dom";
-import { createEffect, createSignal, createUniqueId, omit, Show } from "solid-js";
+import { createEffect, createUniqueId, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Portal } from "@solidjs/web";
-import { claimEscape, isInsideNewerLayer, takeEscape } from "./core/createFocusTrap";
+import { takeEscape } from "./core/createFocusTrap";
+import { createPopup } from "./core/createPopup";
 import type { ButtonVariant, CommonProps, Size } from "./core/types";
 import { buttonLook, cls } from "./core/utils";
 
@@ -59,31 +59,20 @@ export function Menu(props: MenuProps & JSX.HTMLAttributes<HTMLSpanElement>) {
   const menuId = `so-menu-${createUniqueId()}`;
 
   let triggerRef: HTMLButtonElement | undefined;
-  // Set from a ref callback, which runs while the component is rendering.
-  const [panelRef, setPanelRef] = createSignal<HTMLDivElement | undefined>(undefined, { ownedWrite: true });
+  const [panelRef, setPanelRef] = createPopup<HTMLDivElement>({
+    id: menuId,
+    open: () => props.open,
+    anchor: () => triggerRef,
+    placement: () => props.placement,
+    onPressOutside: () => props.onOpenChange(false),
+    onKeyDown: handleKeyDown,
+  });
 
-  function updatePosition(panel: HTMLDivElement) {
-    if (!triggerRef) return;
-
-    computePosition(triggerRef, panel, {
-      placement: props.placement ?? "bottom-start",
-      middleware: [offset(4), flip(), shift({ padding: 8 })],
-    }).then(({ x, y }) => {
-      panel.style.left = `${x}px`;
-      panel.style.top = `${y}px`;
-      // Until this runs the panel sits at the document origin, hidden by the CSS.
-      panel.dataset.soPlaced = "";
-    });
-  }
-
-  // Keep the panel anchored for as long as it is open. A one-shot
-  // computePosition would drift on scroll, resize or layout changes.
   createEffect(
     () => (props.open ? panelRef() : undefined),
     (panel) => {
       if (!triggerRef || !panel) return;
       requestAnimationFrame(focusFirstItem);
-      const stop = autoUpdate(triggerRef, panel, () => updatePosition(panel));
       // The panel is already out of the document when this cleans up, so
       // whether focus was inside is tracked while it is still there.
       let focusInside = panel.contains(document.activeElement);
@@ -94,7 +83,6 @@ export function Menu(props: MenuProps & JSX.HTMLAttributes<HTMLSpanElement>) {
       panel.addEventListener("focusin", handleFocusIn);
       panel.addEventListener("focusout", handleFocusOut);
       return () => {
-        stop();
         panel.removeEventListener("focusin", handleFocusIn);
         panel.removeEventListener("focusout", handleFocusOut);
         // Closed while focus was inside (an item was picked): hand focus
@@ -154,32 +142,6 @@ export function Menu(props: MenuProps & JSX.HTMLAttributes<HTMLSpanElement>) {
       items.at(-1)?.focus();
     }
   }
-
-  function handleClickOutside(e: MouseEvent) {
-    const panel = panelRef();
-    const target = e.target as Node;
-    if (triggerRef?.contains(target)) return;
-    if (panel?.contains(target)) return;
-    if (isInsideNewerLayer(menuId, e)) return;
-    props.onOpenChange(false);
-  }
-
-  // Registering and unregistering inside the same effect ties the listeners to
-  // the open state and disposes them with the component.
-  createEffect(
-    () => ({ open: props.open, panel: panelRef() }),
-    ({ open, panel }) => {
-      if (!open) return;
-      document.addEventListener("pointerdown", handleClickOutside);
-      document.addEventListener("keydown", handleKeyDown);
-      const releaseEscape = claimEscape(menuId, panel, triggerRef);
-      return () => {
-        releaseEscape();
-        document.removeEventListener("pointerdown", handleClickOutside);
-        document.removeEventListener("keydown", handleKeyDown);
-      };
-    },
-  );
 
   function handleTriggerClick() {
     props.onOpenChange(!props.open);

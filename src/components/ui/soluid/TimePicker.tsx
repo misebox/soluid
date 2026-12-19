@@ -1,8 +1,8 @@
-import { autoUpdate, computePosition, flip, offset, shift, size } from "@floating-ui/dom";
 import { createEffect, createMemo, createSignal, createUniqueId, For, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Portal } from "@solidjs/web";
-import { claimEscape, isInsideNewerLayer, takeEscape } from "./core/createFocusTrap";
+import { takeEscape } from "./core/createFocusTrap";
+import { createPopup } from "./core/createPopup";
 import { createValue } from "./core/createValue";
 import type { InteractiveProps } from "./core/types";
 import { cls } from "./core/utils";
@@ -80,7 +80,13 @@ export function TimePickerControl(props: TimePickerControlProps) {
   const [active, setActive] = createSignal(0);
 
   let triggerRef: HTMLButtonElement | undefined;
-  const [listRef, setListRef] = createSignal<HTMLUListElement | undefined>(undefined, { ownedWrite: true });
+  const [listRef, setListRef] = createPopup<HTMLUListElement>({
+    id: listId,
+    open,
+    anchor: () => triggerRef,
+    listHeight: 224,
+    onPressOutside: () => setOpen(false),
+  });
 
   const options = createMemo(() => {
     const requested = props.step ?? 30;
@@ -168,39 +174,6 @@ export function TimePickerControl(props: TimePickerControlProps) {
     }
   }
 
-  function updatePosition(list: HTMLUListElement): void {
-    if (!triggerRef) return;
-    computePosition(triggerRef, list, {
-      placement: "bottom-start",
-      middleware: [
-        offset(4),
-        flip(),
-        shift({ padding: 8 }),
-        size({
-          apply({ rects, elements, availableHeight }) {
-            elements.floating.style.width = `${rects.reference.width}px`;
-            // A soft keyboard leaves little room; the list shrinks to what is left.
-            elements.floating.style.maxHeight = `${Math.min(224, availableHeight)}px`;
-          },
-        }),
-      ],
-    }).then(({ x, y }) => {
-      list.style.left = `${x}px`;
-      list.style.top = `${y}px`;
-      // Until this runs the list sits at the document origin, so the CSS keeps
-      // it hidden and nothing can focus or measure it there.
-      list.dataset.soPlaced = "";
-    });
-  }
-
-  createEffect(
-    () => [open(), listRef()] as const,
-    ([isOpen, list]) => {
-      if (!isOpen || !triggerRef || !list) return;
-      return autoUpdate(triggerRef, list, () => updatePosition(list));
-    },
-  );
-
   // Keep the highlighted time in view as the arrow keys walk the list. Scrolls
   // the list itself rather than calling scrollIntoView, which also scrolls the
   // page while floating-ui has yet to position the list.
@@ -217,27 +190,6 @@ export function TimePickerControl(props: TimePickerControlProps) {
         if (top < list.scrollTop) list.scrollTop = top;
         else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
       });
-    },
-  );
-
-  function handleClickOutside(e: MouseEvent): void {
-    const target = e.target as Node;
-    if (triggerRef?.contains(target)) return;
-    if (listRef()?.contains(target)) return;
-    if (isInsideNewerLayer(listId, e)) return;
-    setOpen(false);
-  }
-
-  createEffect(
-    () => [open(), listRef()] as const,
-    ([isOpen, list]) => {
-      if (!isOpen) return;
-      document.addEventListener("pointerdown", handleClickOutside);
-      const releaseEscape = claimEscape(listId, list, triggerRef);
-      return () => {
-        releaseEscape();
-        document.removeEventListener("pointerdown", handleClickOutside);
-      };
     },
   );
 

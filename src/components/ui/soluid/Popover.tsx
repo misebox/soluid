@@ -1,9 +1,9 @@
-import { autoUpdate, computePosition, flip, offset, shift } from "@floating-ui/dom";
 import type { Placement } from "@floating-ui/dom";
-import { createEffect, createSignal, createUniqueId, omit, Show } from "solid-js";
+import { createUniqueId, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Portal } from "@solidjs/web";
-import { claimEscape, getFocusableElements, isInsideNewerLayer, takeEscape } from "./core/createFocusTrap";
+import { getFocusableElements, takeEscape } from "./core/createFocusTrap";
+import { createPopup } from "./core/createPopup";
 import type { ButtonVariant, CommonProps, Size } from "./core/types";
 import { buttonLook, cls } from "./core/utils";
 
@@ -42,35 +42,15 @@ export function Popover(props: PopoverProps & JSX.HTMLAttributes<HTMLSpanElement
   const panelId = `so-popover-${createUniqueId()}`;
 
   let triggerRef: HTMLButtonElement | undefined;
-  // Set from a ref callback, which runs while the component is rendering.
-  const [panelRef, setPanelRef] = createSignal<HTMLDivElement | undefined>(undefined, { ownedWrite: true });
-
-  function updatePosition(panel: HTMLDivElement) {
-    if (!triggerRef) return;
-
-    computePosition(triggerRef, panel, {
-      placement: props.placement ?? "bottom-start",
-      middleware: [offset(4), flip(), shift({ padding: 8 })],
-    }).then(({ x, y }) => {
-      panel.style.left = `${x}px`;
-      panel.style.top = `${y}px`;
-      // Until this runs the panel sits at the document origin, hidden by the
-      // CSS; focusing it there would scroll the page to the bottom.
-      const firstPlacement = panel.dataset.soPlaced === undefined;
-      panel.dataset.soPlaced = "";
-      if (firstPlacement) focusPanel(panel);
-    });
-  }
-
-  // Keep the panel anchored for as long as it is open. A one-shot
-  // computePosition would drift on scroll, resize or layout changes.
-  createEffect(
-    () => (props.open ? panelRef() : undefined),
-    (panel) => {
-      if (!triggerRef || !panel) return;
-      return autoUpdate(triggerRef, panel, () => updatePosition(panel));
-    },
-  );
+  const [panelRef, setPanelRef] = createPopup<HTMLDivElement>({
+    id: panelId,
+    open: () => props.open,
+    anchor: () => triggerRef,
+    placement: () => props.placement,
+    onPlaced: focusPanel,
+    onPressOutside: () => props.onOpenChange(false),
+    onKeyDown: handleKeyDown,
+  });
 
   // The panel lives at the end of the document, outside the Tab order, so
   // focus is moved in by hand: the first control, else the panel itself.
@@ -110,32 +90,6 @@ export function Popover(props: PopoverProps & JSX.HTMLAttributes<HTMLSpanElement
     if (e.shiftKey) e.preventDefault();
     close();
   }
-
-  function handleClickOutside(e: MouseEvent) {
-    const panel = panelRef();
-    const target = e.target as Node;
-    if (triggerRef?.contains(target)) return;
-    if (panel?.contains(target)) return;
-    if (isInsideNewerLayer(panelId, e)) return;
-    props.onOpenChange(false);
-  }
-
-  // Registering and unregistering inside the same effect ties the listeners to
-  // the open state and disposes them with the component.
-  createEffect(
-    () => ({ open: props.open, panel: panelRef() }),
-    ({ open, panel }) => {
-      if (!open) return;
-      document.addEventListener("pointerdown", handleClickOutside);
-      document.addEventListener("keydown", handleKeyDown);
-      const releaseEscape = claimEscape(panelId, panel, triggerRef);
-      return () => {
-        releaseEscape();
-        document.removeEventListener("pointerdown", handleClickOutside);
-        document.removeEventListener("keydown", handleKeyDown);
-      };
-    },
-  );
 
   function handleTriggerClick() {
     props.onOpenChange(!props.open);

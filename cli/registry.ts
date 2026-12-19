@@ -32,6 +32,16 @@ export const registry: Record<string, RegistryEntry> = {
     npmDependencies: [],
     description: "Type definitions, CSS tokens, theme utilities, primitives",
   },
+  // Apart from core so that only the components with a floating panel bring
+  // in @floating-ui/dom.
+  popup: {
+    name: "popup",
+    category: "core",
+    files: ["soluid/core/createPopup.ts"],
+    dependencies: ["core"],
+    npmDependencies: ["@floating-ui/dom"],
+    description: "Placement, outside press and Escape for floating panels",
+  },
 
   // --- Layout ---
   Stack: {
@@ -301,7 +311,7 @@ export const registry: Record<string, RegistryEntry> = {
     category: "components",
     files: ["soluid/Menu.tsx", "soluid/Menu.css"],
     // Button for its styles, which triggerVariant and triggerSize use.
-    dependencies: ["core", "Button"],
+    dependencies: ["core", "popup", "Button"],
     npmDependencies: ["@floating-ui/dom"],
     description: "Dropdown menu with keyboard navigation",
   },
@@ -319,7 +329,7 @@ export const registry: Record<string, RegistryEntry> = {
     category: "components",
     files: ["soluid/Popover.tsx", "soluid/Popover.css"],
     // Button for its styles, which triggerVariant and triggerSize use.
-    dependencies: ["core", "Button"],
+    dependencies: ["core", "popup", "Button"],
     npmDependencies: ["@floating-ui/dom"],
     description: "Floating element with trigger and panel",
   },
@@ -439,7 +449,7 @@ export const registry: Record<string, RegistryEntry> = {
     name: "Combobox",
     category: "components",
     files: ["soluid/Combobox.tsx", "soluid/Combobox.css"],
-    dependencies: ["core", "FormField", "VisuallyHidden"],
+    dependencies: ["core", "popup", "FormField", "VisuallyHidden"],
     npmDependencies: ["@floating-ui/dom"],
     description: "Filterable single-select with a listbox popup",
   },
@@ -468,7 +478,7 @@ export const registry: Record<string, RegistryEntry> = {
     name: "ContextMenu",
     category: "components",
     files: ["soluid/ContextMenu.tsx", "soluid/ContextMenu.css"],
-    dependencies: ["core", "Menu"],
+    dependencies: ["core", "popup", "Menu"],
     npmDependencies: ["@floating-ui/dom"],
     description: "Right-click menu anchored to the pointer",
   },
@@ -483,7 +493,7 @@ export const registry: Record<string, RegistryEntry> = {
     name: "DatePicker",
     category: "components",
     files: ["soluid/DatePicker.tsx", "soluid/DatePicker.css"],
-    dependencies: ["core", "FormField", "Calendar", "VisuallyHidden"],
+    dependencies: ["core", "popup", "FormField", "Calendar", "VisuallyHidden"],
     npmDependencies: ["@floating-ui/dom"],
     description: "Date field backed by a calendar popover",
   },
@@ -491,7 +501,7 @@ export const registry: Record<string, RegistryEntry> = {
     name: "TimePicker",
     category: "components",
     files: ["soluid/TimePicker.tsx", "soluid/TimePicker.css"],
-    dependencies: ["core", "FormField", "VisuallyHidden"],
+    dependencies: ["core", "popup", "FormField", "VisuallyHidden"],
     npmDependencies: ["@floating-ui/dom"],
     description: "Time field backed by a stepped listbox",
   },
@@ -499,7 +509,7 @@ export const registry: Record<string, RegistryEntry> = {
     name: "ColorPicker",
     category: "components",
     files: ["soluid/ColorPicker.tsx", "soluid/ColorPicker.css"],
-    dependencies: ["core", "FormField", "VisuallyHidden"],
+    dependencies: ["core", "popup", "FormField", "VisuallyHidden"],
     npmDependencies: ["@floating-ui/dom"],
     description: "Swatch palette with a hex field and native picker",
   },
@@ -562,7 +572,7 @@ export function collectNpmDeps(names: string[]): string[] {
   return Array.from(deps).sort();
 }
 
-/** Get all component names (excluding core). */
+/** Get all component names. Core entries come in as dependencies, never by name. */
 export function allComponentNames(): string[] {
-  return Object.keys(registry).filter((k) => k !== "core");
+  return Object.keys(registry).filter((k) => registry[k]?.category === "components");
 }

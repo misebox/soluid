@@ -1,9 +1,9 @@
-import { autoUpdate, computePosition, flip, offset, shift } from "@floating-ui/dom";
 import { createEffect, createSignal, createUniqueId, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Portal } from "@solidjs/web";
 import { Calendar } from "./Calendar";
-import { claimEscape, getFocusableElements, isInsideNewerLayer, takeEscape } from "./core/createFocusTrap";
+import { getFocusableElements, takeEscape } from "./core/createFocusTrap";
+import { createPopup } from "./core/createPopup";
 import { createValue } from "./core/createValue";
 import type { InteractiveProps, WeekStart } from "./core/types";
 import { cls } from "./core/utils";
@@ -67,7 +67,17 @@ export function DatePickerControl(props: DatePickerControlProps) {
 
   const [open, setOpen] = createSignal(false);
   let triggerRef: HTMLButtonElement | undefined;
-  const [panelRef, setPanelRef] = createSignal<HTMLDivElement | undefined>(undefined, { ownedWrite: true });
+  const [panelRef, setPanelRef] = createPopup<HTMLDivElement>({
+    id: panelId,
+    open,
+    anchor: () => triggerRef,
+    // Hand focus to whichever day the calendar made its tab stop. preventScroll
+    // guards the ordering.
+    onPlaced: (panel) =>
+      panel.querySelector<HTMLButtonElement>('[data-so-day][tabindex="0"]')?.focus({ preventScroll: true }),
+    onPressOutside: () => setOpen(false),
+    onKeyDown: handleKeyDown,
+  });
 
   const [value, setValue] = createValue(props);
   const display = () => {
@@ -79,34 +89,6 @@ export function DatePickerControl(props: DatePickerControlProps) {
     setOpen(false);
     triggerRef?.focus();
   }
-
-  function updatePosition(panel: HTMLDivElement): void {
-    if (!triggerRef) return;
-    computePosition(triggerRef, panel, {
-      placement: "bottom-start",
-      middleware: [offset(4), flip(), shift({ padding: 8 })],
-    }).then(({ x, y }) => {
-      panel.style.left = `${x}px`;
-      panel.style.top = `${y}px`;
-      // Until this runs the panel sits at the document origin, so the CSS keeps
-      // it hidden and nothing can focus or measure it there.
-      const firstPlacement = panel.dataset.soPlaced === undefined;
-      panel.dataset.soPlaced = "";
-      // Hand focus to whichever day the calendar made its tab stop, now that
-      // the panel is where it belongs. preventScroll guards the ordering.
-      if (firstPlacement) {
-        panel.querySelector<HTMLButtonElement>('[data-so-day][tabindex="0"]')?.focus({ preventScroll: true });
-      }
-    });
-  }
-
-  createEffect(
-    () => [open(), panelRef()] as const,
-    ([isOpen, panel]) => {
-      if (!isOpen || !triggerRef || !panel) return;
-      return autoUpdate(triggerRef, panel, () => updatePosition(panel));
-    },
-  );
 
   function handleKeyDown(e: KeyboardEvent): void {
     if (e.key === "Escape") {
@@ -126,29 +108,6 @@ export function DatePickerControl(props: DatePickerControlProps) {
     if (e.shiftKey) e.preventDefault();
     close();
   }
-
-  function handleClickOutside(e: MouseEvent): void {
-    const target = e.target as Node;
-    if (triggerRef?.contains(target)) return;
-    if (panelRef()?.contains(target)) return;
-    if (isInsideNewerLayer(panelId, e)) return;
-    setOpen(false);
-  }
-
-  createEffect(
-    () => [open(), panelRef()] as const,
-    ([isOpen, panel]) => {
-      if (!isOpen) return;
-      document.addEventListener("pointerdown", handleClickOutside);
-      document.addEventListener("keydown", handleKeyDown);
-      const releaseEscape = claimEscape(panelId, panel, triggerRef);
-      return () => {
-        releaseEscape();
-        document.removeEventListener("pointerdown", handleClickOutside);
-        document.removeEventListener("keydown", handleKeyDown);
-      };
-    },
-  );
 
   // Disabled while open: drop the panel, or it keeps taking picks.
   createEffect(

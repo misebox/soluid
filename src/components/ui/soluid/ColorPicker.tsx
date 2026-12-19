@@ -1,8 +1,8 @@
-import { autoUpdate, computePosition, flip, offset, shift } from "@floating-ui/dom";
 import { createEffect, createSignal, createUniqueId, For, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Portal } from "@solidjs/web";
-import { claimEscape, getFocusableElements, isInsideNewerLayer, takeEscape } from "./core/createFocusTrap";
+import { getFocusableElements, takeEscape } from "./core/createFocusTrap";
+import { createPopup } from "./core/createPopup";
 import { createValue } from "./core/createValue";
 import type { InteractiveProps } from "./core/types";
 import { cls } from "./core/utils";
@@ -84,7 +84,17 @@ export function ColorPickerControl(props: ColorPickerControlProps) {
   const [draft, setDraft] = createSignal<string | null>(null);
 
   let triggerRef: HTMLButtonElement | undefined;
-  const [panelRef, setPanelRef] = createSignal<HTMLDivElement | undefined>(undefined, { ownedWrite: true });
+  const [panelRef, setPanelRef] = createPopup<HTMLDivElement>({
+    id: panelId,
+    open,
+    anchor: () => triggerRef,
+    onPlaced: focusPanel,
+    onPressOutside: () => {
+      setOpen(false);
+      setDraft(null);
+    },
+    onKeyDown: handleKeyDown,
+  });
 
   const [value, setValue] = createValue(props);
   const color = () => value() ?? "#000000";
@@ -106,35 +116,11 @@ export function ColorPickerControl(props: ColorPickerControlProps) {
     if (HEX.test(text)) commit(text.toLowerCase());
   }
 
-  function updatePosition(panel: HTMLDivElement): void {
-    if (!triggerRef) return;
-    computePosition(triggerRef, panel, {
-      placement: "bottom-start",
-      middleware: [offset(4), flip(), shift({ padding: 8 })],
-    }).then(({ x, y }) => {
-      panel.style.left = `${x}px`;
-      panel.style.top = `${y}px`;
-      // Until this runs the panel sits at the document origin, so the CSS keeps
-      // it hidden and nothing can focus or measure it there.
-      const firstPlacement = panel.dataset.soPlaced === undefined;
-      panel.dataset.soPlaced = "";
-      if (firstPlacement) focusPanel(panel);
-    });
-  }
-
   // The panel lives at the end of the document, outside the Tab order, so
   // focus is moved in by hand: the first control, else the panel itself.
   function focusPanel(panel: HTMLElement): void {
     (getFocusableElements(panel)[0] ?? panel).focus();
   }
-
-  createEffect(
-    () => [open(), panelRef()] as const,
-    ([isOpen, panel]) => {
-      if (!isOpen || !triggerRef || !panel) return;
-      return autoUpdate(triggerRef, panel, () => updatePosition(panel));
-    },
-  );
 
   function handleKeyDown(e: KeyboardEvent): void {
     if (e.key === "Escape") {
@@ -161,30 +147,6 @@ export function ColorPickerControl(props: ColorPickerControlProps) {
     if (e.shiftKey) e.preventDefault();
     close();
   }
-
-  function handleClickOutside(e: MouseEvent): void {
-    const target = e.target as Node;
-    if (triggerRef?.contains(target)) return;
-    if (panelRef()?.contains(target)) return;
-    if (isInsideNewerLayer(panelId, e)) return;
-    setOpen(false);
-    setDraft(null);
-  }
-
-  createEffect(
-    () => [open(), panelRef()] as const,
-    ([isOpen, panel]) => {
-      if (!isOpen) return;
-      document.addEventListener("pointerdown", handleClickOutside);
-      document.addEventListener("keydown", handleKeyDown);
-      const releaseEscape = claimEscape(panelId, panel, triggerRef);
-      return () => {
-        releaseEscape();
-        document.removeEventListener("pointerdown", handleClickOutside);
-        document.removeEventListener("keydown", handleKeyDown);
-      };
-    },
-  );
 
   // Disabled while open: drop the panel, or it keeps taking picks.
   createEffect(

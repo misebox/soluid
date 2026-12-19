@@ -40,9 +40,16 @@ describe("registry", () => {
     expect(collectNpmDeps(["core"])).toEqual([]);
   });
 
+  test("only components with a floating panel bring in createPopup", () => {
+    expect(resolveDependencies(["Combobox"])).toContain("popup");
+    expect(resolveDependencies(["Button"])).not.toContain("popup");
+    expect(collectNpmDeps(resolveDependencies(["Button"]))).toEqual([]);
+  });
+
   test("allComponentNames excludes core", () => {
     const names = allComponentNames();
     expect(names).not.toContain("core");
+    expect(names).not.toContain("popup");
     expect(names.length).toBeGreaterThan(0);
   });
 });

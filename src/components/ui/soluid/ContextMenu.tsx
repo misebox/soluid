@@ -1,9 +1,9 @@
-import { autoUpdate, computePosition, flip, shift } from "@floating-ui/dom";
 import type { VirtualElement } from "@floating-ui/dom";
-import { createEffect, createSignal, createUniqueId, omit, Show } from "solid-js";
+import { createSignal, createUniqueId, omit, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Portal } from "@solidjs/web";
-import { claimEscape, isInsideNewerLayer, takeEscape } from "./core/createFocusTrap";
+import { takeEscape } from "./core/createFocusTrap";
+import { createPopup } from "./core/createPopup";
 import type { CommonProps } from "./core/types";
 import { cls } from "./core/utils";
 
@@ -33,10 +33,16 @@ export function ContextMenu(props: ContextMenuProps & Omit<JSX.HTMLAttributes<HT
 
   const [open, setOpen] = createSignal(false);
   const [anchor, setAnchor] = createSignal<VirtualElement | undefined>(undefined);
-  // Set from a ref callback, which runs while the component is rendering.
-  const [panelRef, setPanelRef] = createSignal<HTMLDivElement | undefined>(undefined, { ownedWrite: true });
-
   let region: HTMLDivElement | undefined;
+  const [panelRef, setPanelRef] = createPopup<HTMLDivElement>({
+    id: menuId,
+    open,
+    anchor: () => region,
+    reference: anchor,
+    onPlaced: (panel) => panel.querySelector<HTMLElement>(ITEM_SELECTOR)?.focus(),
+    onPressOutside: () => setOpen(false),
+    onKeyDown: handleKeyDown,
+  });
 
   function handleContextMenu(e: MouseEvent): void {
     e.preventDefault();
@@ -51,29 +57,6 @@ export function ContextMenu(props: ContextMenuProps & Omit<JSX.HTMLAttributes<HT
     setOpen(false);
     if (focusWithin) region?.focus();
   }
-
-  function updatePosition(reference: VirtualElement, panel: HTMLDivElement): void {
-    computePosition(reference, panel, {
-      placement: "bottom-start",
-      middleware: [flip(), shift({ padding: 8 })],
-    }).then(({ x, y }) => {
-      panel.style.left = `${x}px`;
-      panel.style.top = `${y}px`;
-      // Until this runs the panel sits at the document origin, hidden by the
-      // CSS; focusing an item there would scroll the page to the bottom.
-      const firstPlacement = panel.dataset.soPlaced === undefined;
-      panel.dataset.soPlaced = "";
-      if (firstPlacement) panel.querySelector<HTMLElement>(ITEM_SELECTOR)?.focus();
-    });
-  }
-
-  createEffect(
-    () => ({ open: open(), panel: panelRef(), reference: anchor() }),
-    ({ open, panel, reference }) => {
-      if (!open || !panel || !reference) return;
-      return autoUpdate(reference, panel, () => updatePosition(reference, panel));
-    },
-  );
 
   function handleKeyDown(e: KeyboardEvent): void {
     const panel = panelRef();
@@ -113,26 +96,6 @@ export function ContextMenu(props: ContextMenuProps & Omit<JSX.HTMLAttributes<HT
       items.at(-1)?.focus();
     }
   }
-
-  function handlePointerDown(e: MouseEvent): void {
-    if (panelRef()?.contains(e.target as Node) || isInsideNewerLayer(menuId, e)) return;
-    setOpen(false);
-  }
-
-  createEffect(
-    () => ({ open: open(), panel: panelRef() }),
-    ({ open, panel }) => {
-      if (!open) return;
-      document.addEventListener("pointerdown", handlePointerDown);
-      document.addEventListener("keydown", handleKeyDown);
-      const releaseEscape = claimEscape(menuId, panel, region);
-      return () => {
-        releaseEscape();
-        document.removeEventListener("pointerdown", handlePointerDown);
-        document.removeEventListener("keydown", handleKeyDown);
-      };
-    },
-  );
 
   return (
     <div
