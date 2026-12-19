@@ -184,7 +184,9 @@ export function ChatMessage(props: ChatMessageProps & Omit<JSX.HTMLAttributes<HT
 
 // --- ChatInput ---
 
-/** Native textarea attributes minus the ones this component owns; onKeyDown sends on Enter. */
+export type ChatSendKey = "enter" | "mod+enter" | "none";
+
+/** Native textarea attributes minus the ones this component owns; sendKey decides what onKeyDown does. */
 type ChatInputAttributes = Omit<
   JSX.TextareaHTMLAttributes<HTMLTextAreaElement>,
   "value" | "onInput" | "onKeyDown" | "class" | "disabled" | "rows" | "ref" | "style" | "aria-label"
@@ -193,8 +195,13 @@ type ChatInputAttributes = Omit<
 export interface ChatInputProps extends CommonProps, ChatInputAttributes {
   value?: string | undefined;
   onInput?: ((value: string) => void) | undefined;
-  /** Called with the text on Enter or the send button. The field is then emptied, which calls onInput(""). */
+  /** Called with the text on the send key or the send button. The field is then emptied, which calls onInput(""). */
   onSend?: ((value: string) => void) | undefined;
+  /**
+   * Key that sends (default: "enter"). `mod+enter` is Ctrl+Enter or ⌘+Enter, and `none` leaves
+   * sending to the button; Enter breaks the line in both. Shift+Enter always breaks the line.
+   */
+  sendKey?: ChatSendKey | undefined;
   /** A reply is being written: nothing can be sent, and the send button becomes a stop button */
   busy?: boolean | undefined;
   onStop?: (() => void) | undefined;
@@ -217,6 +224,7 @@ export function ChatInput(props: ChatInputProps) {
     "value",
     "onInput",
     "onSend",
+    "sendKey",
     "busy",
     "onStop",
     "disabled",
@@ -244,6 +252,9 @@ export function ChatInput(props: ChatInputProps) {
   function handleKeyDown(e: KeyboardEvent): void {
     // keyCode 229 is how Safari delivers the Enter that confirms an IME composition.
     if (e.key !== "Enter" || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+    const sendKey = props.sendKey ?? "enter";
+    if (sendKey === "none") return;
+    if (sendKey === "mod+enter" && !e.ctrlKey && !e.metaKey) return;
     e.preventDefault();
     send();
   }

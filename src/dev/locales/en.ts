@@ -152,7 +152,9 @@ export const en: Record<string, string> = {
   "ChatInputProps.value": "Text of the field; omit to let the field keep its own",
   "ChatInputProps.onInput": "Callback when the text changes",
   "ChatInputProps.onSend":
-    'Callback with the text on Enter or the send button; the field is then emptied, which calls onInput("")',
+    'Callback with the text on the send key or the send button; the field is then emptied, which calls onInput("")',
+  "ChatInputProps.sendKey":
+    "Key that sends: Enter, Ctrl+Enter or ⌘+Enter (mod+enter), or the button only (none). Shift+Enter always breaks the line",
   "ChatInputProps.busy": "A reply is being written: nothing can be sent and the send button becomes a stop button",
   "ChatInputProps.onStop": "Callback when the stop button is pressed",
   "ChatInputProps.disabled": "Disable the field and sending",

@@ -151,7 +151,9 @@ export const ja: Record<string, string> = {
   "ChatInputProps.value": "入力欄のテキスト。省略すると部品が自分で持つ",
   "ChatInputProps.onInput": "テキストが変わったときのコールバック",
   "ChatInputProps.onSend":
-    'Enter または送信ボタンで、テキストを渡して呼ばれるコールバック。その後、入力欄は空になり onInput("") が呼ばれる',
+    '送信キーまたは送信ボタンで、テキストを渡して呼ばれるコールバック。その後、入力欄は空になり onInput("") が呼ばれる',
+  "ChatInputProps.sendKey":
+    "送信するキー。Enter、Ctrl+Enter か ⌘+Enter（mod+enter）、ボタンだけ（none）から選ぶ。Shift+Enter は常に改行",
   "ChatInputProps.busy": "返答の途中。送信できず、送信ボタンが停止ボタンになる",
   "ChatInputProps.onStop": "停止ボタンが押されたときのコールバック",
   "ChatInputProps.disabled": "入力と送信を無効化",

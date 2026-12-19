@@ -70,6 +70,34 @@ it("Shift+Enter is left to break the line", () => {
   expect(onSend).not.toHaveBeenCalled();
 });
 
+it("sendKey mod+enter sends on Ctrl+Enter or ⌘+Enter and leaves Enter to break the line", () => {
+  const onSend = vi.fn();
+  mount(() => <ChatInput onSend={onSend} sendKey="mod+enter" />);
+  type("one");
+  expect(press({ key: "Enter" }).defaultPrevented).toBe(false);
+  press({ key: "Enter", ctrlKey: true, isComposing: true });
+  expect(onSend).not.toHaveBeenCalled();
+
+  press({ key: "Enter", ctrlKey: true });
+  type("two");
+  press({ key: "Enter", metaKey: true });
+
+  expect(onSend.mock.calls).toEqual([["one"], ["two"]]);
+});
+
+it("sendKey none sends with the button only", () => {
+  const onSend = vi.fn();
+  mount(() => <ChatInput onSend={onSend} sendKey="none" />);
+  type("hello");
+  expect(press({ key: "Enter" }).defaultPrevented).toBe(false);
+  press({ key: "Enter", ctrlKey: true });
+  expect(onSend).not.toHaveBeenCalled();
+
+  button().click();
+
+  expect(onSend).toHaveBeenCalledExactlyOnceWith("hello");
+});
+
 it("the Enter that confirms an IME composition does not send", () => {
   const onSend = vi.fn();
   mount(() => <ChatInput onSend={onSend} />);

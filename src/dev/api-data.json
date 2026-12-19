@@ -869,6 +869,17 @@
         "optional": true
       },
       {
+        "name": "sendKey",
+        "type": "ChatSendKey",
+        "optional": true,
+        "values": [
+          "\"enter\"",
+          "\"mod+enter\"",
+          "\"none\""
+        ],
+        "default": "\"enter\""
+      },
+      {
         "name": "busy",
         "type": "boolean",
         "optional": true
@@ -3124,9 +3135,9 @@
         "type": "LinkUnderline",
         "optional": true,
         "values": [
+          "\"none\"",
           "\"always\"",
-          "\"hover\"",
-          "\"none\""
+          "\"hover\""
         ],
         "default": "\"hover\""
       },
