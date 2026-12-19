@@ -142,6 +142,8 @@ export type {
   CardProps,
   CardVariant,
 } from "./components/ui/soluid/Card";
+export { ChatInput, ChatMessage, ChatMessages } from "./components/ui/soluid/Chat";
+export type { ChatInputProps, ChatMessageProps, ChatMessagesProps, ChatSide } from "./components/ui/soluid/Chat";
 export { Collapsible } from "./components/ui/soluid/Collapsible";
 export type { CollapsibleProps } from "./components/ui/soluid/Collapsible";
 export { DescriptionList } from "./components/ui/soluid/DescriptionList";

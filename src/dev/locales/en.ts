@@ -129,6 +129,39 @@ export const en: Record<string, string> = {
   "CardProps.class": "Additional CSS class",
   "CardProps.density": "Component density",
 
+  // ChatInputProps
+  "ChatInputProps.value": "Text of the field; omit to let the field keep its own",
+  "ChatInputProps.onInput": "Callback when the text changes",
+  "ChatInputProps.onSend":
+    'Callback with the text on Enter or the send button; the field is then emptied, which calls onInput("")',
+  "ChatInputProps.busy": "A reply is being written: nothing can be sent and the send button becomes a stop button",
+  "ChatInputProps.onStop": "Callback when the stop button is pressed",
+  "ChatInputProps.disabled": "Disable the field and sending",
+  "ChatInputProps.maxRows": "Rows the field grows to before it scrolls",
+  "ChatInputProps.label": "Accessible label for the field",
+  "ChatInputProps.sendLabel": "Accessible label for the send button",
+  "ChatInputProps.stopLabel": "Accessible label for the stop button",
+  "ChatInputProps.class": "Additional CSS class",
+  "ChatInputProps.density": "Component density",
+
+  // ChatMessageProps
+  "ChatMessageProps.side": "sent for the reader's own message, received for the others",
+  "ChatMessageProps.name": "Name of the writer",
+  "ChatMessageProps.avatar": "Avatar element beside the message",
+  "ChatMessageProps.time": "Time shown under the message",
+  "ChatMessageProps.pending": "The text is still being written; screen readers wait until it is done",
+  "ChatMessageProps.pendingLabel": "Accessible label for the writing indicator",
+  "ChatMessageProps.children": "Message content; plain text keeps its line breaks",
+  "ChatMessageProps.class": "Additional CSS class",
+  "ChatMessageProps.density": "Component density",
+
+  // ChatMessagesProps
+  "ChatMessagesProps.label": "Accessible label for the message list",
+  "ChatMessagesProps.jumpLabel": "Accessible label for the button that returns to the newest message",
+  "ChatMessagesProps.children": "ChatMessage elements, oldest first",
+  "ChatMessagesProps.class": "Additional CSS class; set the height here or with style",
+  "ChatMessagesProps.density": "Component density",
+
   // CheckboxGroupProps
   "CheckboxGroupProps.value": "Selected values array",
   "CheckboxGroupProps.onChange": "Callback when selection changes",
@@ -904,6 +937,7 @@ export const en: Record<string, string> = {
   "desc.DescriptionList": "Key-value pair display in a definition list layout.",
   "desc.Skeleton": "Placeholder animation for loading states (text, circle, rect).",
   "desc.EmptyState": "Message displayed when no data is available, with optional action.",
+  "desc.Chat": "Message list that follows new text, message bubbles, and an input that sends on Enter.",
   "desc.Accordion": "Collapsible content sections with open/disabled states.",
   "desc.Alert": "Contextual feedback message with variant and optional dismiss.",
   "desc.Progress": "Visual indicator of completion percentage with variant colors.",
@@ -930,6 +964,9 @@ export const en: Record<string, string> = {
   "apiDesc.CardFooterProps": "",
   "apiDesc.CardHeaderProps": "",
   "apiDesc.CardProps": "Content card with header/body/footer",
+  "apiDesc.ChatInputProps": "Growing text field with a send and stop button",
+  "apiDesc.ChatMessageProps": "One message",
+  "apiDesc.ChatMessagesProps": "Scrolling list that follows the newest message",
   "apiDesc.CheckboxGroupProps": "Checkbox group with shared state",
   "apiDesc.CheckboxProps": "Checkbox with indeterminate support",
   "apiDesc.DescriptionListProps": "Key-value display",

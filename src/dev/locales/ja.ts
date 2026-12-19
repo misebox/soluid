@@ -129,6 +129,39 @@ export const ja: Record<string, string> = {
   "CardProps.class": "追加CSSクラス",
   "CardProps.density": "コンポーネントの密度",
 
+  // ChatInputProps
+  "ChatInputProps.value": "入力欄のテキスト。省略すると部品が自分で持つ",
+  "ChatInputProps.onInput": "テキストが変わったときのコールバック",
+  "ChatInputProps.onSend":
+    'Enter または送信ボタンで、テキストを渡して呼ばれるコールバック。その後、入力欄は空になり onInput("") が呼ばれる',
+  "ChatInputProps.busy": "返答の途中。送信できず、送信ボタンが停止ボタンになる",
+  "ChatInputProps.onStop": "停止ボタンが押されたときのコールバック",
+  "ChatInputProps.disabled": "入力と送信を無効化",
+  "ChatInputProps.maxRows": "入力欄が広がる最大の行数。超えるとスクロールする",
+  "ChatInputProps.label": "入力欄のアクセシブルラベル",
+  "ChatInputProps.sendLabel": "送信ボタンのアクセシブルラベル",
+  "ChatInputProps.stopLabel": "停止ボタンのアクセシブルラベル",
+  "ChatInputProps.class": "追加CSSクラス",
+  "ChatInputProps.density": "コンポーネントの密度",
+
+  // ChatMessageProps
+  "ChatMessageProps.side": "sent は自分のメッセージ、received は相手のメッセージ",
+  "ChatMessageProps.name": "書いた人の名前",
+  "ChatMessageProps.avatar": "メッセージの横に置くアバター要素",
+  "ChatMessageProps.time": "メッセージの下に表示する時刻",
+  "ChatMessageProps.pending": "文章を書いている途中。スクリーンリーダーは書き終わるまで読み上げを待つ",
+  "ChatMessageProps.pendingLabel": "書いている途中の印のアクセシブルラベル",
+  "ChatMessageProps.children": "メッセージの内容。文字だけのときは改行を残す",
+  "ChatMessageProps.class": "追加CSSクラス",
+  "ChatMessageProps.density": "コンポーネントの密度",
+
+  // ChatMessagesProps
+  "ChatMessagesProps.label": "メッセージ一覧のアクセシブルラベル",
+  "ChatMessagesProps.jumpLabel": "最新のメッセージへ戻るボタンのアクセシブルラベル",
+  "ChatMessagesProps.children": "ChatMessage 要素（古い順）",
+  "ChatMessagesProps.class": "追加CSSクラス。高さはここか style で指定する",
+  "ChatMessagesProps.density": "コンポーネントの密度",
+
   // CheckboxGroupProps
   "CheckboxGroupProps.value": "選択中の値の配列",
   "CheckboxGroupProps.onChange": "選択変更時のコールバック",
@@ -903,6 +936,7 @@ export const ja: Record<string, string> = {
   "desc.DescriptionList": "定義リストレイアウトのキー・バリュー表示。",
   "desc.Skeleton": "ローディング状態用のプレースホルダーアニメーション (text, circle, rect)。",
   "desc.EmptyState": "データがない時に表示されるメッセージ（アクション付き可）。",
+  "desc.Chat": "新しい文章に合わせて動くメッセージ一覧、吹き出し、Enter で送信する入力欄。",
   "desc.Accordion": "開閉・無効状態を持つ折りたたみコンテンツセクション。",
   "desc.Alert": "バリアントと閉じるボタン付きのコンテキストフィードバックメッセージ。",
   "desc.Progress": "バリアントカラーによる完了率の視覚的インジケーター。",
@@ -929,6 +963,9 @@ export const ja: Record<string, string> = {
   "apiDesc.CardFooterProps": "",
   "apiDesc.CardHeaderProps": "",
   "apiDesc.CardProps": "ヘッダー/ボディ/フッター付きカード",
+  "apiDesc.ChatInputProps": "送信と停止のボタンを持つ、行数に合わせて広がる入力欄",
+  "apiDesc.ChatMessageProps": "1 件のメッセージ",
+  "apiDesc.ChatMessagesProps": "最新のメッセージに合わせて動く一覧",
   "apiDesc.CheckboxGroupProps": "共有ステートのチェックボックスグループ",
   "apiDesc.CheckboxProps": "不確定状態対応チェックボックス",
   "apiDesc.DescriptionListProps": "キー・バリュー表示",
