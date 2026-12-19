@@ -204,6 +204,23 @@ export const en: Record<string, string> = {
   "ComboboxProps.error": "Error message",
   "ComboboxProps.hint": "Hint text",
 
+  // MultiSelectControlProps
+  "MultiSelectControlProps.value": "Currently selected values",
+  "MultiSelectControlProps.onChange": "Callback with the new values when an option is added or removed",
+  "MultiSelectControlProps.options": "Array of selectable options",
+  "MultiSelectControlProps.placeholder": "Placeholder shown when nothing is selected",
+  "MultiSelectControlProps.required": "Require at least one selected value",
+  "MultiSelectControlProps.id": "Id for the input; a FormField label points at it",
+  "MultiSelectControlProps.name": "Form field name; each selected value is submitted through its own hidden field",
+  "MultiSelectControlProps.emptyLabel": "Text shown when the query matches nothing",
+  "MultiSelectControlProps.filter": "Overrides the default case-insensitive substring match",
+  "MultiSelectControlProps.removeLabel": "Builds the accessible name of a chip's remove button from its label",
+
+  // MultiSelectProps
+  "MultiSelectProps.label": "Field label",
+  "MultiSelectProps.error": "Error message",
+  "MultiSelectProps.hint": "Hint text",
+
   // ContextMenuProps
   "ContextMenuProps.content": "Menu body, composed from MenuItem and MenuSeparator",
   "ContextMenuProps.label": "Accessible label for the menu",
@@ -807,6 +824,7 @@ export const en: Record<string, string> = {
   "desc.Collapsible": "Controlled disclosure section whose open state lives with the caller.",
   "desc.SearchField": "Text input with a search icon and a clear button.",
   "desc.Combobox": "Filterable single-select backed by a listbox popup.",
+  "desc.MultiSelect": "Filterable multi-select that shows picks as removable chips.",
   "desc.Slider": "Range input with an optional formatted value readout.",
   "desc.Rating": "Star rating, interactive or read-only.",
   "desc.PinInput": "One-time code entry with paste and arrow-key support.",

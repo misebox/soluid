@@ -18,6 +18,7 @@ import { Carousel } from "../../components/ui/soluid/Carousel";
 import { Collapsible } from "../../components/ui/soluid/Collapsible";
 import { ColorPicker } from "../../components/ui/soluid/ColorPicker";
 import { Combobox } from "../../components/ui/soluid/Combobox";
+import { MultiSelect } from "../../components/ui/soluid/MultiSelect";
 import type { Command } from "../../components/ui/soluid/CommandPalette";
 import { CommandPalette } from "../../components/ui/soluid/CommandPalette";
 import { Container } from "../../components/ui/soluid/Container";
@@ -107,6 +108,7 @@ export const CATEGORIES = [
       "SearchField",
       "Select",
       "Combobox",
+      "MultiSelect",
       "DatePicker",
       "TimePicker",
       "ColorPicker",
@@ -488,6 +490,27 @@ function ComboboxDemo(): JSX.Element {
         { value: "fr", label: "France" },
         { value: "br", label: "Brazil" },
         { value: "au", label: "Australia (unavailable)", disabled: true },
+      ]}
+    />
+  );
+}
+
+function MultiSelectDemo(): JSX.Element {
+  const [languages, setLanguages] = createSignal(["ts", "rust"]);
+  return (
+    <MultiSelect
+      label="Languages"
+      placeholder="Type to filter"
+      hint="Backspace removes the last one"
+      value={languages()}
+      onChange={setLanguages}
+      options={[
+        { value: "ts", label: "TypeScript" },
+        { value: "rust", label: "Rust" },
+        { value: "go", label: "Go" },
+        { value: "py", label: "Python" },
+        { value: "zig", label: "Zig" },
+        { value: "cobol", label: "COBOL (unavailable)", disabled: true },
       ]}
     />
   );
@@ -1320,6 +1343,7 @@ export const DEMOS: Record<string, () => JSX.Element> = {
   FormField: FormFieldDemo,
   SearchField: SearchFieldDemo,
   Combobox: ComboboxDemo,
+  MultiSelect: MultiSelectDemo,
   DatePicker: DatePickerDemo,
   TimePicker: TimePickerDemo,
   ColorPicker: ColorPickerDemo,

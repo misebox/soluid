@@ -453,6 +453,14 @@ export const registry: Record<string, RegistryEntry> = {
     npmDependencies: ["@floating-ui/dom"],
     description: "Filterable single-select with a listbox popup",
   },
+  MultiSelect: {
+    name: "MultiSelect",
+    category: "components",
+    files: ["soluid/MultiSelect.tsx", "soluid/MultiSelect.css"],
+    dependencies: ["core", "popup", "FormField", "Tag", "VisuallyHidden"],
+    npmDependencies: ["@floating-ui/dom"],
+    description: "Filterable multi-select with chips and a listbox popup",
+  },
   Steps: {
     name: "Steps",
     category: "components",

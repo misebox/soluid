@@ -1017,6 +1017,7 @@
     "description": "Swatch palette with a hex field and native picker",
     "dependencies": [
       "core",
+      "popup",
       "FormField",
       "VisuallyHidden"
     ],
@@ -1129,8 +1130,7 @@
       {
         "name": "value",
         "type": "T",
-        "optional": true,
-        "default": "\"\""
+        "optional": true
       },
       {
         "name": "name",
@@ -1210,6 +1210,7 @@
     "description": "Filterable single-select with a listbox popup",
     "dependencies": [
       "core",
+      "popup",
       "FormField",
       "VisuallyHidden"
     ],
@@ -1232,8 +1233,7 @@
       {
         "name": "value",
         "type": "T",
-        "optional": true,
-        "default": "\"\""
+        "optional": true
       },
       {
         "name": "name",
@@ -1424,6 +1424,7 @@
     "description": "Right-click menu anchored to the pointer",
     "dependencies": [
       "core",
+      "popup",
       "Menu"
     ],
     "props": [
@@ -1466,8 +1467,7 @@
       {
         "name": "value",
         "type": "string",
-        "optional": true,
-        "default": "\"\""
+        "optional": true
       },
       {
         "name": "onChange",
@@ -1566,6 +1566,7 @@
     "description": "Date field backed by a calendar popover",
     "dependencies": [
       "core",
+      "popup",
       "FormField",
       "Calendar",
       "VisuallyHidden"
@@ -1589,8 +1590,7 @@
       {
         "name": "value",
         "type": "string",
-        "optional": true,
-        "default": "\"\""
+        "optional": true
       },
       {
         "name": "onChange",
@@ -2551,6 +2551,7 @@
     "description": "Dropdown menu with keyboard navigation",
     "dependencies": [
       "core",
+      "popup",
       "Button"
     ],
     "props": [
@@ -2581,8 +2582,7 @@
           "\"top-end\"",
           "\"bottom-start\"",
           "\"bottom-end\""
-        ],
-        "default": "\"bottom-start\""
+        ]
       },
       {
         "name": "trigger",
@@ -2649,6 +2649,203 @@
     ]
   },
   {
+    "name": "MultiSelectControlProps",
+    "description": "",
+    "dependencies": [],
+    "props": [
+      {
+        "name": "value",
+        "type": "T[]",
+        "optional": true
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "onChange",
+        "type": "((values: T[]) => void)",
+        "optional": true
+      },
+      {
+        "name": "options",
+        "type": "MultiSelectOption<T>[]",
+        "optional": false
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "optional": true
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "emptyLabel",
+        "type": "string",
+        "optional": true,
+        "default": "\"No results\""
+      },
+      {
+        "name": "filter",
+        "type": "((option: MultiSelectOption<T>, query: string) => boolean)",
+        "optional": true
+      },
+      {
+        "name": "removeLabel",
+        "type": "((label: string) => string)",
+        "optional": true
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true
+      },
+      {
+        "name": "size",
+        "type": "Size",
+        "optional": true,
+        "values": [
+          "\"sm\"",
+          "\"md\"",
+          "\"lg\""
+        ],
+        "default": "\"md\""
+      },
+      {
+        "name": "class",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "density",
+        "type": "Density",
+        "optional": true,
+        "values": [
+          "\"normal\"",
+          "\"dense\""
+        ]
+      }
+    ]
+  },
+  {
+    "name": "MultiSelectProps",
+    "description": "Filterable multi-select with chips and a listbox popup",
+    "dependencies": [
+      "core",
+      "popup",
+      "FormField",
+      "Tag",
+      "VisuallyHidden"
+    ],
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "hint",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "value",
+        "type": "T[]",
+        "optional": true
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "onChange",
+        "type": "((values: T[]) => void)",
+        "optional": true
+      },
+      {
+        "name": "options",
+        "type": "MultiSelectOption<T>[]",
+        "optional": false
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "optional": true
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "emptyLabel",
+        "type": "string",
+        "optional": true,
+        "default": "\"No results\""
+      },
+      {
+        "name": "filter",
+        "type": "((option: MultiSelectOption<T>, query: string) => boolean)",
+        "optional": true
+      },
+      {
+        "name": "removeLabel",
+        "type": "((label: string) => string)",
+        "optional": true
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true
+      },
+      {
+        "name": "size",
+        "type": "Size",
+        "optional": true,
+        "values": [
+          "\"sm\"",
+          "\"md\"",
+          "\"lg\""
+        ],
+        "default": "\"md\""
+      },
+      {
+        "name": "class",
+        "type": "string",
+        "optional": true
+      },
+      {
+        "name": "density",
+        "type": "Density",
+        "optional": true,
+        "values": [
+          "\"normal\"",
+          "\"dense\""
+        ]
+      }
+    ]
+  },
+  {
     "name": "NumberInputProps",
     "description": "Number input with stepper buttons",
     "dependencies": [
@@ -2674,7 +2871,8 @@
       {
         "name": "value",
         "type": "number",
-        "optional": true
+        "optional": true,
+        "default": "\"\""
       },
       {
         "name": "onInput",
@@ -2905,6 +3103,7 @@
     "description": "Floating element with trigger and panel",
     "dependencies": [
       "core",
+      "popup",
       "Button"
     ],
     "props": [
@@ -2940,8 +3139,7 @@
           "\"top-end\"",
           "\"bottom-start\"",
           "\"bottom-end\""
-        ],
-        "default": "\"bottom-start\""
+        ]
       },
       {
         "name": "triggerLabel",
@@ -4676,8 +4874,7 @@
       {
         "name": "value",
         "type": "string",
-        "optional": true,
-        "default": "\"\""
+        "optional": true
       },
       {
         "name": "name",
@@ -4769,6 +4966,7 @@
     "description": "Time field backed by a stepped listbox",
     "dependencies": [
       "core",
+      "popup",
       "FormField",
       "VisuallyHidden"
     ],
@@ -4791,8 +4989,7 @@
       {
         "name": "value",
         "type": "string",
-        "optional": true,
-        "default": "\"\""
+        "optional": true
       },
       {
         "name": "name",

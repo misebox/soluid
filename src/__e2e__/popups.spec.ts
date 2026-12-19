@@ -13,6 +13,7 @@ const POPUPS: Popup[] = [
   { name: "Popover", trigger: ".so-popover-trigger", panel: ".so-popover" },
   { name: "ContextMenu", trigger: ".so-context-menu-region", panel: ".so-context-menu", button: "right" },
   { name: "Combobox", trigger: "[role=combobox]", panel: ".so-combobox__list" },
+  { name: "MultiSelect", trigger: "[role=combobox]", panel: ".so-multi-select__list" },
   { name: "DatePicker", trigger: "[role=combobox]", panel: ".so-date-picker__panel" },
   { name: "TimePicker", trigger: "[role=combobox]", panel: ".so-time-picker__list" },
   { name: "ColorPicker", trigger: "[role=combobox]", panel: ".so-color-picker__panel" },

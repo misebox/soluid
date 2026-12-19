@@ -1,0 +1,156 @@
+.so-multi-select {
+  position: relative;
+  width: 100%;
+}
+
+.so-multi-select__box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--so-space-1);
+  padding: var(--so-space-1) var(--so-space-2);
+  border: 1px solid var(--so-border-control);
+  border-radius: var(--so-radius);
+  background-color: var(--so-bg);
+  color: var(--so-text);
+  cursor: text;
+}
+
+/* The ring sits on the box: the input is only the typing area inside it. */
+.so-multi-select__box:has(.so-multi-select__input:focus) {
+  outline: 2px solid var(--so-ring);
+  outline-offset: -1px;
+  border-color: transparent;
+}
+
+.so-multi-select__box:has([aria-invalid="true"]) {
+  border-color: var(--so-color-danger-base);
+}
+
+.so-multi-select__box:has([aria-invalid="true"]:focus) {
+  outline-color: var(--so-color-danger-base);
+  border-color: transparent;
+}
+
+.so-multi-select--disabled .so-multi-select__box {
+  background-color: var(--so-bg-subtle);
+  opacity: var(--so-disabled-opacity);
+  cursor: not-allowed;
+}
+
+.so-multi-select__chip {
+  max-width: 100%;
+}
+
+.so-multi-select__input {
+  flex: 1 1 6rem;
+  min-width: 6rem;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+}
+
+.so-multi-select__input::placeholder {
+  color: var(--so-text-muted);
+}
+
+.so-multi-select__input:disabled {
+  cursor: not-allowed;
+}
+
+/* --- Sizes: the box grows with the chips, from the control height --- */
+
+.so-multi-select--sm .so-multi-select__box {
+  min-height: var(--so-control-height-sm);
+}
+
+.so-multi-select--sm .so-multi-select__input {
+  height: calc(var(--so-control-height-sm) - 2 * var(--so-space-1) - 2px);
+  font-size: var(--so-font-size-sm);
+}
+
+.so-multi-select--md .so-multi-select__box {
+  min-height: var(--so-control-height-md);
+}
+
+.so-multi-select--md .so-multi-select__input {
+  height: calc(var(--so-control-height-md) - 2 * var(--so-space-1) - 2px);
+  font-size: var(--so-font-size-md);
+}
+
+.so-multi-select--lg .so-multi-select__box {
+  min-height: var(--so-control-height-lg);
+}
+
+.so-multi-select--lg .so-multi-select__input {
+  height: calc(var(--so-control-height-lg) - 2 * var(--so-space-1) - 2px);
+  font-size: var(--so-font-size-lg);
+}
+
+/* --- Listbox (portalled, positioned by floating-ui) --- */
+
+/* Portalled to <body>, so it starts at the document origin until floating-ui
+   writes its coordinates. Hidden until then. */
+.so-multi-select__list:not([data-so-placed]) {
+  visibility: hidden;
+}
+
+.so-multi-select__list {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: var(--so-z-overlay);
+  max-height: 15rem;
+  margin: 0;
+  padding: var(--so-space-1);
+  border: 1px solid var(--so-border);
+  border-radius: var(--so-radius);
+  background-color: var(--so-bg);
+  box-shadow: var(--so-shadow-md);
+  list-style: none;
+  overflow-y: auto;
+}
+
+.so-multi-select__option {
+  display: flex;
+  align-items: center;
+  gap: var(--so-space-2);
+  padding: var(--so-space-1) var(--so-space-2);
+  border-radius: var(--so-radius);
+  color: var(--so-text);
+  font-size: var(--so-font-size-md);
+  cursor: pointer;
+}
+
+.so-multi-select__check {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  visibility: hidden;
+}
+
+.so-multi-select__option[aria-selected="true"] .so-multi-select__check {
+  visibility: visible;
+}
+
+.so-multi-select__option--active {
+  background-color: var(--so-color-primary-subtle);
+  color: var(--so-color-primary-subtle-fg);
+  outline: 2px solid var(--so-ring);
+  outline-offset: -2px;
+}
+
+.so-multi-select__option--disabled {
+  opacity: var(--so-disabled-opacity);
+  cursor: not-allowed;
+}
+
+.so-multi-select__empty {
+  padding: var(--so-space-2);
+  color: var(--so-text-muted);
+  font-size: var(--so-font-size-sm);
+  text-align: center;
+}

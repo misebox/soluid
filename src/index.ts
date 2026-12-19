@@ -84,6 +84,8 @@ export { ColorPicker, ColorPickerControl } from "./components/ui/soluid/ColorPic
 export type { ColorPickerControlProps, ColorPickerProps } from "./components/ui/soluid/ColorPicker";
 export { Combobox, ComboboxControl } from "./components/ui/soluid/Combobox";
 export type { ComboboxControlProps, ComboboxOption, ComboboxProps } from "./components/ui/soluid/Combobox";
+export { MultiSelect, MultiSelectControl } from "./components/ui/soluid/MultiSelect";
+export type { MultiSelectControlProps, MultiSelectOption, MultiSelectProps } from "./components/ui/soluid/MultiSelect";
 export { CheckboxGroup } from "./components/ui/soluid/CheckboxGroup";
 export type { CheckboxGroupProps } from "./components/ui/soluid/CheckboxGroup";
 export { DatePicker, DatePickerControl } from "./components/ui/soluid/DatePicker";

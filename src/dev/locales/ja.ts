@@ -204,6 +204,23 @@ export const ja: Record<string, string> = {
   "ComboboxProps.error": "エラーメッセージ",
   "ComboboxProps.hint": "ヒントテキスト",
 
+  // MultiSelectControlProps
+  "MultiSelectControlProps.value": "現在選択されている値の配列",
+  "MultiSelectControlProps.onChange": "候補を追加または削除したときに、新しい値の配列を受け取るコールバック",
+  "MultiSelectControlProps.options": "選択可能なオプションの配列",
+  "MultiSelectControlProps.placeholder": "未選択時に表示されるプレースホルダー",
+  "MultiSelectControlProps.required": "1 つ以上の選択を必須にする",
+  "MultiSelectControlProps.id": "input の id。FormField のラベルはこれを指す",
+  "MultiSelectControlProps.name": "フォーム送信時の name。選択した値がそれぞれ hidden フィールドで送られる",
+  "MultiSelectControlProps.emptyLabel": "検索結果が0件のときに表示するテキスト",
+  "MultiSelectControlProps.filter": "既定の大文字小文字を無視した部分一致を上書きする関数",
+  "MultiSelectControlProps.removeLabel": "チップの削除ボタンのアクセシブルな名前を、ラベルから作る関数",
+
+  // MultiSelectProps
+  "MultiSelectProps.label": "フィールドラベル",
+  "MultiSelectProps.error": "エラーメッセージ",
+  "MultiSelectProps.hint": "ヒントテキスト",
+
   // ContextMenuProps
   "ContextMenuProps.content": "MenuItem と MenuSeparator で構成するメニュー本体",
   "ContextMenuProps.label": "メニューのアクセシブルラベル",
@@ -807,6 +824,7 @@ export const ja: Record<string, string> = {
   "desc.Collapsible": "開閉状態を呼び出し側が持つ制御された開閉セクション。",
   "desc.SearchField": "検索アイコンとクリアボタン付きのテキスト入力。",
   "desc.Combobox": "リストボックスのポップアップを持つ絞り込み可能な単一選択。",
+  "desc.MultiSelect": "選んだ値を削除できるチップで表示する、絞り込み可能な複数選択。",
   "desc.Slider": "書式指定可能な値表示を持つレンジ入力。",
   "desc.Rating": "操作可能・読み取り専用の両方に対応した星評価。",
   "desc.PinInput": "貼り付けと矢印キー操作に対応したワンタイムコード入力。",
