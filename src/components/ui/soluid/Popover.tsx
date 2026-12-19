@@ -4,8 +4,8 @@ import { createEffect, createSignal, createUniqueId, omit, Show } from "solid-js
 import type { JSX } from "@solidjs/web";
 import { Portal } from "@solidjs/web";
 import { claimEscape, getFocusableElements, isInsideNewerLayer, takeEscape } from "./core/createFocusTrap";
-import type { CommonProps } from "./core/types";
-import { cls } from "./core/utils";
+import type { ButtonVariant, CommonProps, Size } from "./core/types";
+import { buttonLook, cls } from "./core/utils";
 
 export interface PopoverProps extends CommonProps {
   open: boolean;
@@ -13,12 +13,31 @@ export interface PopoverProps extends CommonProps {
   label?: string | undefined;
   onOpenChange: (open: boolean) => void;
   placement?: Placement | undefined;
+  /** Accessible name for the trigger button, needed when the trigger shows only an icon. */
+  triggerLabel?: string | undefined;
+  /** Gives the trigger the look of a `Button` of this variant. Without it or `triggerSize` the trigger is unstyled. */
+  triggerVariant?: ButtonVariant | undefined;
+  /** Gives the trigger the look of a `Button` of this size. */
+  triggerSize?: Size | undefined;
   children: JSX.Element;
   content: JSX.Element;
 }
 
 export function Popover(props: PopoverProps & JSX.HTMLAttributes<HTMLSpanElement>) {
-  const others = omit(props, "class", "density", "open", "onOpenChange", "label", "placement", "content", "children");
+  const others = omit(
+    props,
+    "class",
+    "density",
+    "open",
+    "onOpenChange",
+    "label",
+    "placement",
+    "triggerLabel",
+    "triggerVariant",
+    "triggerSize",
+    "content",
+    "children",
+  );
 
   const panelId = `so-popover-${createUniqueId()}`;
 
@@ -127,7 +146,8 @@ export function Popover(props: PopoverProps & JSX.HTMLAttributes<HTMLSpanElement
       <button
         ref={triggerRef}
         type="button"
-        class="so-popover-trigger"
+        class={cls("so-popover-trigger", buttonLook(props.triggerVariant, props.triggerSize))}
+        aria-label={props.triggerLabel}
         aria-expanded={props.open ? "true" : "false"}
         aria-haspopup="dialog"
         aria-controls={props.open ? panelId : undefined}

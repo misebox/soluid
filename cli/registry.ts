@@ -300,7 +300,8 @@ export const registry: Record<string, RegistryEntry> = {
     name: "Menu",
     category: "components",
     files: ["soluid/Menu.tsx", "soluid/Menu.css"],
-    dependencies: ["core"],
+    // Button for its styles, which triggerVariant and triggerSize use.
+    dependencies: ["core", "Button"],
     npmDependencies: ["@floating-ui/dom"],
     description: "Dropdown menu with keyboard navigation",
   },
@@ -317,7 +318,8 @@ export const registry: Record<string, RegistryEntry> = {
     name: "Popover",
     category: "components",
     files: ["soluid/Popover.tsx", "soluid/Popover.css"],
-    dependencies: ["core"],
+    // Button for its styles, which triggerVariant and triggerSize use.
+    dependencies: ["core", "Button"],
     npmDependencies: ["@floating-ui/dom"],
     description: "Floating element with trigger and panel",
   },

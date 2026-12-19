@@ -300,10 +300,15 @@ export function DashboardApp() {
             <Menu
               open={menuOpen()}
               onOpenChange={setMenuOpen}
+              triggerVariant="neutral"
+              triggerSize="sm"
               trigger={
-                <Button variant="neutral" size="sm" iconRight={<ChevronIcon />}>
+                <>
                   操作
-                </Button>
+                  <span class="so-button__icon" aria-hidden="true">
+                    <ChevronIcon />
+                  </span>
+                </>
               }
             >
               <MenuItem onSelect={handleExport}>CSVエクスポート</MenuItem>
@@ -329,6 +334,7 @@ export function DashboardApp() {
                     <Popover
                       open={popoverOpen()}
                       onOpenChange={setPopoverOpen}
+                      triggerLabel="集計方法"
                       content={
                         <Stack gap={2} class="dash-popover">
                           <Text weight="semibold" size="sm">
@@ -340,7 +346,7 @@ export function DashboardApp() {
                         </Stack>
                       }
                     >
-                      <IconButton variant="ghost" size="sm" icon={<HelpIcon />} aria-label="集計方法" />
+                      <HelpIcon />
                     </Popover>
                   </HStack>
                   <p class="dash-hero__value">¥1,280,000</p>

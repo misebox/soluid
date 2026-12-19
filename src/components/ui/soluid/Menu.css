@@ -3,7 +3,8 @@
   position: relative;
 }
 
-.so-menu-trigger {
+/* A trigger given a Button look keeps Button's styles. */
+.so-menu-trigger:not(.so-button) {
   display: inline-flex;
   align-items: center;
   justify-content: center;

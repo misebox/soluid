@@ -12,7 +12,6 @@ import { Drawer, DrawerHeader } from "../../components/ui/soluid/Drawer";
 import { EmptyState } from "../../components/ui/soluid/EmptyState";
 import { Grid } from "../../components/ui/soluid/Grid";
 import { HStack } from "../../components/ui/soluid/HStack";
-import { IconButton } from "../../components/ui/soluid/IconButton";
 import { NumberInput } from "../../components/ui/soluid/NumberInput";
 import { Pagination } from "../../components/ui/soluid/Pagination";
 import { Popover } from "../../components/ui/soluid/Popover";
@@ -266,6 +265,9 @@ export function ShopApp() {
                       setQuickViewOpen(open);
                       if (open) setQuickViewProduct(product);
                     }}
+                    triggerVariant="neutral"
+                    triggerSize="sm"
+                    triggerLabel="詳細"
                     content={
                       <div style={{ padding: "12px", "max-width": "280px" }}>
                         <p style={{ margin: "0 0 8px", "font-weight": "600" }}>{product.name}</p>
@@ -284,7 +286,7 @@ export function ShopApp() {
                       </div>
                     }
                   >
-                    <IconButton variant="neutral" size="sm" icon={<span>🔍</span>} aria-label="詳細" />
+                    <span aria-hidden="true">🔍</span>
                   </Popover>
                   <Spacer />
                   <Button variant="primary" size="sm" disabled={product.stock === 0} onClick={() => addToCart(product)}>

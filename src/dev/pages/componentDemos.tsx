@@ -1268,6 +1268,7 @@ function PopoverDemo(): JSX.Element {
     <Popover
       open={open()}
       onOpenChange={setOpen}
+      triggerVariant="neutral"
       content={
         <Stack gap={2}>
           <p style={{ margin: "0", "font-size": "var(--so-font-size-sm)" }}>Popover content</p>
@@ -1285,7 +1286,7 @@ function PopoverDemo(): JSX.Element {
 function MenuDemo(): JSX.Element {
   const [open, setOpen] = createSignal(false);
   return (
-    <Menu open={open()} onOpenChange={setOpen} trigger={<>Actions ▾</>}>
+    <Menu open={open()} onOpenChange={setOpen} trigger={<>Actions ▾</>} triggerVariant="neutral">
       <MenuItem onSelect={() => setOpen(false)}>Edit</MenuItem>
       <MenuItem onSelect={() => setOpen(false)}>Duplicate</MenuItem>
       <MenuSeparator />
