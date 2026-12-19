@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createSignal, flush } from "solid-js";
+import { createSignal, flush, For } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { afterEach, expect, it, vi } from "vitest";
@@ -178,9 +178,12 @@ function mountList() {
     vi.restoreAllMocks();
     Reflect.deleteProperty(HTMLElement.prototype, "scrollTo");
   });
+  const [messages, setMessages] = createSignal<{ side: "sent" | "received"; text: string }[]>([
+    { side: "received", text: "one" },
+  ]);
   const dispose = mount(() => (
     <ChatMessages>
-      <ChatMessage>one</ChatMessage>
+      <For each={messages()}>{(message) => <ChatMessage side={message.side}>{message.text}</ChatMessage>}</For>
     </ChatMessages>
   ));
   const viewport = q(".so-chat-messages__viewport");
@@ -188,6 +191,7 @@ function mountList() {
     viewport,
     disconnect,
     dispose,
+    setMessages,
     grow(height: number) {
       size.scrollHeight = height;
       resized();
@@ -244,6 +248,34 @@ it("keeps following when text arrives before the event of its own scroll", () =>
 
   expect(list.viewport.scrollTop).toBe(800);
   expect(jumpButton()).toBeNull();
+});
+
+it("shows a message the reader sends after scrolling up, with the reply begun in the same update", async () => {
+  const list = mountList();
+  list.scroll(400);
+  list.scroll(150);
+
+  list.setMessages((old) => [...old, { side: "sent", text: "mine" }, { side: "received", text: "" }]);
+  flush();
+  await Promise.resolve();
+  flush();
+
+  expect(list.viewport.scrollTop).toBe(400);
+  expect(jumpButton()).toBeNull();
+});
+
+it("holds still when a reply arrives or older messages are added above", async () => {
+  const list = mountList();
+  list.scroll(400);
+  list.scroll(150);
+
+  list.setMessages((old) => [{ side: "sent", text: "older" }, ...old, { side: "received", text: "reply" }]);
+  flush();
+  await Promise.resolve();
+  flush();
+
+  expect(list.viewport.scrollTop).toBe(150);
+  expect(jumpButton()).not.toBeNull();
 });
 
 it("stops observing once removed", () => {

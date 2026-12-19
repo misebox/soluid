@@ -19,7 +19,8 @@ export interface ChatMessagesProps extends CommonProps {
 
 /**
  * A scrolling list that stays at the newest message while the reader is there,
- * and holds still once they scroll up. Its height comes from the caller.
+ * and holds still once they scroll up, until they send one. Its height comes
+ * from the caller.
  */
 export function ChatMessages(props: ChatMessagesProps & Omit<JSX.HTMLAttributes<HTMLDivElement>, "children">) {
   const others = omit(props, "class", "density", "label", "jumpLabel", "children");
@@ -61,7 +62,25 @@ export function ChatMessages(props: ChatMessagesProps & Omit<JSX.HTMLAttributes<
     });
     observer.observe(viewport);
     observer.observe(list);
-    return () => observer.disconnect();
+
+    // A message the reader just sent is shown even when they had scrolled up.
+    const messages = list;
+    const additions = new MutationObserver((records) => {
+      const added = new Set(records.flatMap((record) => [...record.addedNodes]));
+      // Only those added at the end; older messages loaded above hold still.
+      for (let el = messages.lastElementChild; el && added.has(el); el = el.previousElementSibling) {
+        if (!el.classList.contains("so-chat-message--sent")) continue;
+        setFollowing(true);
+        toEnd("auto");
+        return;
+      }
+    });
+    additions.observe(messages, { childList: true });
+
+    return () => {
+      observer.disconnect();
+      additions.disconnect();
+    };
   });
 
   return (
