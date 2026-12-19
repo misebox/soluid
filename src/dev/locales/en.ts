@@ -593,6 +593,21 @@ export const en: Record<string, string> = {
   "SpinnerProps.class": "Additional CSS class",
   "SpinnerProps.density": "Component density",
 
+  // SplitterProps
+  "SplitterProps.first": "Content of the left or upper pane",
+  "SplitterProps.second": "Content of the right or lower pane",
+  "SplitterProps.orientation":
+    "horizontal puts the panes side by side, vertical stacks them and needs a height (default: horizontal)",
+  "SplitterProps.size": "Share of the first pane in percent",
+  "SplitterProps.defaultSize": "Share of the first pane while size is not given (default: 50)",
+  "SplitterProps.onChange": "Callback with the new share of the first pane, during a drag as well",
+  "SplitterProps.min": "Smallest share of the first pane in percent (default: 10)",
+  "SplitterProps.max": "Largest share of the first pane in percent (default: 90)",
+  "SplitterProps.step": "Percent moved by one press of an arrow key (default: 5)",
+  "SplitterProps.label": "Accessible label for the separator",
+  "SplitterProps.class": "Additional CSS class",
+  "SplitterProps.density": "Component density",
+
   // StackProps
   "StackProps.gap": "Gap spacing level (1-6)",
   "StackProps.align": "Cross-axis alignment",
@@ -882,6 +897,7 @@ export const en: Record<string, string> = {
   "desc.Carousel": "Scroll-snapping slides with arrows and dots.",
   "desc.Divider": "Visual separator line between content sections.",
   "desc.Spacer": "Flexible space that fills available room in flex containers.",
+  "desc.Splitter": "Two panes resized by dragging the separator between them, or with the arrow keys.",
   "desc.Button": "Clickable action trigger with variant, size, loading, and disabled states.",
   "desc.IconButton": "Compact button containing only an icon with an accessible label.",
   "desc.Badge": "Small colored label for status, category, or count display.",

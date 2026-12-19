@@ -55,6 +55,7 @@ import { Skeleton } from "../../components/ui/soluid/Skeleton";
 import { Slider } from "../../components/ui/soluid/Slider";
 import { Spacer } from "../../components/ui/soluid/Spacer";
 import { Spinner } from "../../components/ui/soluid/Spinner";
+import { Splitter } from "../../components/ui/soluid/Splitter";
 import { Stack } from "../../components/ui/soluid/Stack";
 import { Stat } from "../../components/ui/soluid/Stat";
 import { Steps } from "../../components/ui/soluid/Steps";
@@ -79,7 +80,7 @@ export const CATEGORIES = [
   {
     slug: "layout",
     labelKey: "cat.layout",
-    components: ["Stack", "Grid", "Container", "AspectRatio", "Divider", "Spacer"],
+    components: ["Stack", "Grid", "Container", "AspectRatio", "Divider", "Spacer", "Splitter"],
   },
   {
     slug: "general",
@@ -247,6 +248,33 @@ function SpacerDemo(): JSX.Element {
       <Spacer />
       <Badge variant="neutral">Right</Badge>
     </HStack>
+  );
+}
+
+function SplitterDemo(): JSX.Element {
+  return (
+    <Stack gap={4}>
+      <div style={{ height: "160px" }}>
+        <Splitter
+          label="Resize the list"
+          defaultSize={35}
+          min={20}
+          max={80}
+          first={<div class="demo-tile">List</div>}
+          second={<div class="demo-tile">Detail</div>}
+        />
+      </div>
+      <div style={{ height: "200px" }}>
+        <Splitter
+          label="Resize the editor"
+          orientation="vertical"
+          min={30}
+          max={70}
+          first={<div class="demo-tile">Editor</div>}
+          second={<div class="demo-tile">Output</div>}
+        />
+      </div>
+    </Stack>
   );
 }
 
@@ -1393,6 +1421,7 @@ export const DEMOS: Record<string, () => JSX.Element> = {
   AspectRatio: AspectRatioDemo,
   Divider: DividerDemo,
   Spacer: SpacerDemo,
+  Splitter: SplitterDemo,
   Button: ButtonDemo,
   ButtonGroup: ButtonGroupDemo,
   IconButton: IconButtonDemo,
