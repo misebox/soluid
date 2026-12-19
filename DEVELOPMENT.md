@@ -25,6 +25,15 @@ bun run build:catalog        # build catalog site to docs/
 bun run build:cli            # build CLI to dist/
 ```
 
+## Solid 1.9
+
+The components are written for Solid 2 and reach Solid 1 through
+`core/solid1.ts`. `bun run test:solid1` copies `src/` to a temporary project
+with Solid 1.9, points the imports at that adapter, then type-checks the
+components and runs the tests there. `bun run verify` includes it.
+
+The versions come from `scripts/solid1/package.json` and its lockfile.
+
 ## Component audit
 
 `bun run audit` statically checks every component against the rules in
